@@ -1,0 +1,24 @@
+{
+  "name": "",
+  "title": "",
+  "location": "",
+  "email": "",
+  "github": {
+    "url": "",
+    "blurb": ""
+  },
+  "linkedin": {
+    "url": "",
+    "headline": ""
+  },
+  "resume": {
+    "blurb": ""
+  },
+  "interests": [],
+  "highlight_projects": [],
+  "tone_preference": "",
+  "signature": {
+    "text": ""
+  },
+  "_note": "Copy to ~/.scout/you.json and fill in. The real file stays on your machine, never in this repository."
+}
