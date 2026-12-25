@@ -17,6 +17,9 @@ requests>=2.32.3
 # config
 python-dotenv>=1.1.0
 
+# the watch: RSS and Atom feeds, arXiv's API
+feedparser>=6.0.11
+
 # tests
 pytest>=8.4.0
 pytest-cov>=6.1.1

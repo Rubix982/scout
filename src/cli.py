@@ -34,6 +34,7 @@ from src.db.roles import (
 from src.sources.ats.resolve import Status, resolve_all_employers
 from src.sources.ats.snapshot import run_snapshot
 from src.sources.eighty_k.feed import SOURCE as FEED_SOURCE
+from src.watch import commands as watch_commands
 
 BAR_WIDTH = 24
 
@@ -364,7 +365,9 @@ def cmd_run(args) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="scout", description="Company hiring intelligence")
+    parser = argparse.ArgumentParser(
+        prog="scout", description="Company hiring intelligence, and a watch over research"
+    )
     sub = parser.add_subparsers(dest="command")
     sub.add_parser("sync", help="sync the sheet and resolve employer boards")
     sub.add_parser("snapshot", help="fetch roles and record a snapshot")
@@ -375,11 +378,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     compass.add_argument("--area", nargs="+", required=True, help="e.g. --area security")
     compass.add_argument("--limit", type=int, default=8, help="roles to show (default 8)")
+    build_parser.watch_handlers = watch_commands.register(sub)
     return parser
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.command == "watch":
+        return build_parser.watch_handlers[args.watch_command](args)
     handlers = {
         "sync": cmd_sync,
         "snapshot": cmd_snapshot,

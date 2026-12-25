@@ -41,6 +41,45 @@ report:
 compass:
 	$(PY) -m src.cli compass --area $(AREA)
 
+# --- the watch: what researchers and labs publish -------------------------------
+# Everything personal (inbox, notes, the database) lives in ~/.scout.
+
+.PHONY: watch
+watch:          # seed, inbox, fetch, then draft today's note
+	$(PY) -m src.cli watch daily
+
+.PHONY: watch-add
+watch-add:      # make watch-add URL=https://... [WHY="..."]
+	$(PY) -m src.cli watch add "$(URL)" $(if $(WHY),--why "$(WHY)")
+
+.PHONY: watch-note
+watch-note:     # draft today's note again from what has come in
+	$(PY) -m src.cli watch note --force
+
+.PHONY: watch-sources
+watch-sources:
+	$(PY) -m src.cli watch sources
+
+# Run `scout watch daily` every day at WATCH_HOUR (default 7) with launchd.
+# `make unschedule` unloads the job; the plist file it leaves in
+# ~/Library/LaunchAgents is inert once unloaded and can be deleted by hand.
+WATCH_HOUR ?= 7
+PLIST := $(HOME)/Library/LaunchAgents/local.scout.watch.plist
+
+.PHONY: schedule
+schedule:
+	mkdir -p $(HOME)/.scout/logs $(HOME)/Library/LaunchAgents
+	sed -e "s|@REPO@|$(CURDIR)|g" -e "s|@DATA@|$(HOME)/.scout|g" -e "s|@HOUR@|$(WATCH_HOUR)|g" \
+	  ops/scout-watch.plist.in > $(PLIST)
+	launchctl bootout gui/$$(id -u) $(PLIST) 2>/dev/null || true
+	launchctl bootstrap gui/$$(id -u) $(PLIST)
+	@echo "scheduled: scout watch daily at $(WATCH_HOUR):00; log in ~/.scout/logs/watch.log"
+
+.PHONY: unschedule
+unschedule:
+	launchctl bootout gui/$$(id -u) $(PLIST) 2>/dev/null || true
+	@echo "unscheduled"
+
 # Note: there is deliberately no `activate` target. Each recipe line runs in its
 # own subshell, so `source .venv/bin/activate` in a Makefile cannot affect the
 # caller's shell -- the old target silently did nothing. Use `make venv` to build
