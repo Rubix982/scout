@@ -13,6 +13,11 @@ policy and biosecurity.
 
 It also tells you what it *cannot* see, which matters more than it sounds.
 
+And it keeps a **watch** over what researchers and labs publish in
+interpretability, knowledge editing, AI safety, model safety and AI ethics: it
+follows their blogs, arXiv searches, authors and pages, and drafts a short dated
+note each day from what came in. See [The watch](#the-watch).
+
 ---
 
 ## What it produces
@@ -153,6 +158,113 @@ make report     # re-print the last report without re-fetching
 | `make lock` | re-resolve `requirements.in` and re-pin `requirements.txt` |
 
 Equivalent to `python -m src.cli <sync|snapshot|report|run>`.
+
+For the watch: `make watch` (the daily run), `make watch-add URL=...`,
+`make watch-note`, `make watch-sources`, `make schedule` and `make unschedule`.
+See [The watch](#the-watch).
+
+---
+
+## The watch
+
+The watch follows what researchers, labs and companies publish, and turns it into
+a short dated note: a handful of items kept, the rest set aside for good so
+nothing piles up. It is built to feed a daily field note on a blog, with each
+item marked by how far you went with it (read, ran or checked) and a line in
+your own words.
+
+### Every day
+
+```bash
+make watch            # = python -m src.cli watch daily
+```
+
+That adds the default sources, reads your inbox, fetches every source, and
+drafts `~/.scout/notes/YYYY-MM-DD.md`. Run `make schedule` once to have launchd
+do it every morning at 7 (`make schedule WATCH_HOUR=9` for another hour). If the
+Mac is asleep then, it runs when it wakes. The log is `~/.scout/logs/watch.log`.
+
+The note is MDX for the Open Concept Lab blog and starts as `draft: true`. To
+finish it: under each item keep one depth word and write your line, or delete
+the item. `python -m src.cli watch check` counts what is left to do.
+
+### Adding sources
+
+Paste links into `~/.scout/inbox.txt`, one per line, whenever you find them:
+
+```
+https://example.org/blog/some-post
+https://example.org/blog/some-post | why it caught me
+https://lnkd.in/abc123 | why | the post I found it in
+author: Jane Doe | why
+```
+
+The next run (or `python -m src.cli watch inbox`) adds them. Lines that work
+move to `inbox-done.txt`; lines that fail stay with the reason. One at a time:
+`make watch-add URL=... WHY="..."`.
+
+| You paste | Scout |
+| :-- | :-- |
+| a blog post | follows the blog's feed and saves the post for the next note |
+| a blog with no feed | watches the listing page for new posts (and reads each new post's title), or for a change in its text |
+| an arXiv or Hugging Face paper | saves it for the next note |
+| an arXiv author page, a GitHub repo or user, a Substack, a Medium author, a YouTube channel | follows its feed |
+| `author: Name` | follows the first OpenAlex match; `watch add-author Name` lists matches to pick from |
+| a LinkedIn, X or Google Scholar page | nothing; it says what to add instead |
+
+LinkedIn, X and Google Scholar don't allow automated reading, so the watch
+never reads them. A LinkedIn short link (`lnkd.in`) is followed once, like a
+click, to the page it points to. The reason you give and the post you found a
+link in stay in the local database; they never go into a note.
+
+### Followed closely
+
+Some sources you want every word of. These go into the note in full, in their
+own section and outside the ten-item cap, and a Mac notification tells you when
+they publish. By default that is **80,000 Hours** (its articles and its
+podcast) and **Goodfire** (its research page). Make any source one with
+`python -m src.cli watch follow NAME`; undo it with `--off`.
+
+The notification comes from AppleScript, so nothing leaves the machine. macOS
+treats it as coming from Script Editor, and drops it silently until Script Editor
+is allowed to notify. Script Editor only appears in System Settings →
+Notifications after it has asked once, so on a new Mac: open Script Editor, run
+`display notification "test"`, and click Allow. `SCOUT_NOTIFY=0` turns
+notifications off. A
+post that reaches Scout through two feeds (80,000 Hours publishes each episode in
+both of its feeds) notifies once and appears once.
+
+80,000 Hours' job board is separate: Scout already reads it as a role feed (see
+[The 80,000 Hours feed](#the-80000-hours-feed)).
+
+### What it follows by default, and how it ranks
+
+[`src/watch/seeds.toml`](src/watch/seeds.toml) lists the default sources
+(research groups and newsletters with feeds, pages without one, five arXiv
+searches) and the topic terms. An item's score is 3 for each term in its title
+and 1 for each in its summary. Fields take turns filling the note, at most three
+items come from one source, and cross-posts with the same title appear once.
+Edit the file to change any of it; `python -m src.cli watch remove NAME` stops
+a default source and keeps it stopped.
+
+On a source's first fetch, only items from the last seven days count as new;
+older ones are kept as background, so adding a blog with a long archive doesn't
+flood the next note.
+
+| | |
+| :-- | :-- |
+| `watch daily` | seed, inbox, fetch, then draft today's note |
+| `watch add URL [--why] [--via]` | follow a source or save an item |
+| `watch add-author NAME [--pick N]` | follow an author's papers through OpenAlex |
+| `watch inbox` | add everything in `~/.scout/inbox.txt` |
+| `watch fetch [--only NAME]` | fetch every source |
+| `watch note [--date] [--force] [--keep N]` | draft a day's note |
+| `watch sources [-v] [--all]` | list sources, their last fetch and errors |
+| `watch remove NAME` | stop following a source |
+| `watch follow NAME [--off]` | follow a source closely: every item, and a notification |
+| `watch check [PATH]` | count items still missing a depth word or your line |
+
+All as `python -m src.cli watch <command>`.
 
 ---
 

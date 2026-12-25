@@ -1,0 +1,242 @@
+"""Fetch a source and return its items. One function per kind of source."""
+
+from __future__ import annotations
+
+import calendar
+import hashlib
+import re
+from datetime import datetime, timezone
+from typing import Dict, List, Optional, Tuple
+from urllib.parse import urlparse
+
+import feedparser
+
+from src.watch import net, page
+from src.watch.models import ARXIV, FEED, OPENALEX, PAGE, ItemSpec
+
+MAX_ITEMS_PER_FETCH = 100
+SUMMARY_CHARS = 1200
+
+ARXIV_API = "https://export.arxiv.org/api/query"
+OPENALEX_WORKS = "https://api.openalex.org/works"
+
+# Links on a watched page that are never articles.
+_SKIP_HOSTS = (
+    "x.com",
+    "twitter.com",
+    "linkedin.com",
+    "facebook.com",
+    "instagram.com",
+    "youtube.com",
+    "bsky.app",
+    "threads.net",
+    "mastodon.social",
+)
+_SKIP_SCHEMES = ("mailto", "javascript", "tel")
+_ARXIV_ID = re.compile(r"(\d{4}\.\d{4,5})(v\d+)?")
+
+
+class FetchError(Exception):
+    pass
+
+
+def _when(entry) -> Optional[datetime]:
+    for key in ("published_parsed", "updated_parsed", "created_parsed"):
+        value = entry.get(key)
+        if value:
+            return datetime.fromtimestamp(calendar.timegm(value), tz=timezone.utc).replace(tzinfo=None)
+    return None
+
+
+def items_from_feed(content: bytes) -> List[ItemSpec]:
+    parsed = feedparser.parse(content)
+    if parsed.bozo and not parsed.entries:
+        raise FetchError(f"not a readable feed ({type(parsed.bozo_exception).__name__})")
+    items = []
+    for entry in parsed.entries[:MAX_ITEMS_PER_FETCH]:
+        link = entry.get("link")
+        key = entry.get("id") or link or entry.get("title", "")
+        summary = page.strip_html(entry.get("summary", ""))[:SUMMARY_CHARS]
+        authors = [a.get("name", "") for a in entry.get("authors", []) if a.get("name")]
+        items.append(
+            ItemSpec(
+                key=key,
+                url=link,
+                title=" ".join(entry.get("title", "").split()) or (link or "untitled"),
+                summary=summary,
+                authors=authors,
+                published_at=_when(entry),
+            )
+        )
+    return items
+
+
+def fetch_feed(fetch_url: str) -> List[ItemSpec]:
+    return items_from_feed(net.get(fetch_url).content)
+
+
+def arxiv_params(query: str, max_results: int = 30) -> Dict[str, str]:
+    return {
+        "search_query": query,
+        "sortBy": "submittedDate",
+        "sortOrder": "descending",
+        "max_results": str(max_results),
+    }
+
+
+def fetch_arxiv(query: str) -> List[ItemSpec]:
+    items = items_from_feed(net.get(ARXIV_API, params=arxiv_params(query)).content)
+    for item in items:
+        match = _ARXIV_ID.search(item.key or "")
+        if match:
+            # Key on the id without its version, so a v2 is not a new item.
+            item.key = f"arxiv:{match.group(1)}"
+            item.url = f"https://arxiv.org/abs/{match.group(1)}"
+    return items
+
+
+def arxiv_paper(arxiv_id: str) -> Optional[ItemSpec]:
+    items = items_from_feed(net.get(ARXIV_API, params={"id_list": arxiv_id}).content)
+    if not items or not items[0].title or items[0].title.lower() == "error":
+        return None
+    item = items[0]
+    item.key = f"arxiv:{arxiv_id}"
+    item.url = f"https://arxiv.org/abs/{arxiv_id}"
+    return item
+
+
+def _abstract(inverted: Optional[dict]) -> str:
+    if not inverted:
+        return ""
+    positions = [(i, word) for word, places in inverted.items() for i in places]
+    return " ".join(word for _, word in sorted(positions))
+
+
+def fetch_openalex(author_id: str) -> List[ItemSpec]:
+    params = {
+        "filter": f"author.id:{author_id}",
+        "sort": "publication_date:desc",
+        "per-page": "25",
+    }
+    works = net.get(OPENALEX_WORKS, params=params).json().get("results", [])
+    items = []
+    for work in works:
+        location = work.get("primary_location") or {}
+        url = location.get("landing_page_url") or work.get("doi") or work.get("id")
+        published = work.get("publication_date")
+        items.append(
+            ItemSpec(
+                key=work.get("id"),
+                url=url,
+                title=" ".join((work.get("title") or "untitled").split()),
+                summary=_abstract(work.get("abstract_inverted_index"))[:SUMMARY_CHARS],
+                authors=[
+                    (a.get("author") or {}).get("display_name", "")
+                    for a in work.get("authorships", [])
+                ],
+                published_at=datetime.fromisoformat(published) if published else None,
+            )
+        )
+    return items
+
+
+def page_links(base: str, html: str, match_prefix: Optional[str]) -> List[ItemSpec]:
+    """Article-like links on a page: same site under `match_prefix` when one is
+    set, otherwise any link that is not navigation, social media or the page itself."""
+    site = urlparse(base).netloc.removeprefix("www.")
+    seen: Dict[str, ItemSpec] = {}
+    for href, text in page.read(html, base).links:
+        parsed = urlparse(href)
+        if parsed.scheme in _SKIP_SCHEMES or not parsed.scheme.startswith("http"):
+            continue
+        host = parsed.netloc.removeprefix("www.")
+        if any(host == h or host.endswith("." + h) for h in _SKIP_HOSTS):
+            continue
+        clean = parsed._replace(fragment="", query=parsed.query).geturl().rstrip("/")
+        if clean == base.rstrip("/"):
+            continue
+        if match_prefix:
+            if host != site or not parsed.path.startswith(match_prefix):
+                continue
+            if parsed.path.rstrip("/") == match_prefix.rstrip("/"):
+                continue
+        elif host == site and parsed.path.count("/") <= 1 and len(parsed.path) < 2:
+            continue  # the site root
+        if clean in seen:
+            if len(text) > len(seen[clean].title):
+                seen[clean].title = text
+            continue
+        title = text or parsed.path.rstrip("/").rsplit("/", 1)[-1].replace("-", " ")
+        seen[clean] = ItemSpec(key=clean, url=clean, title=title[:300])
+    return list(seen.values())
+
+
+def page_paths(base: str, html: str, match_prefix: str) -> List[ItemSpec]:
+    """Paths under `match_prefix` mentioned anywhere in the page, links or not.
+
+    For sites that build their links in the browser from data embedded in the page:
+    the article paths are in the HTML even though no <a> tag holds them."""
+    parsed = urlparse(base)
+    host = re.escape(parsed.netloc.removeprefix("www."))
+    pattern = re.compile(
+        r"(?:https?://(?:www\.)?" + host + r")?(" + re.escape(match_prefix) + r"[a-z0-9][a-z0-9\-_/]*)",
+        re.I,
+    )
+    seen: Dict[str, ItemSpec] = {}
+    for path in pattern.findall(html):
+        path = path.rstrip("/")
+        url = f"{parsed.scheme}://{parsed.netloc}{path}"
+        if url not in seen:
+            title = path.rsplit("/", 1)[-1].replace("-", " ").strip().capitalize()
+            seen[url] = ItemSpec(key=url, url=url, title=title)
+    return list(seen.values())
+
+
+def describe(url: str) -> Tuple[Optional[str], Optional[str], Optional[datetime]]:
+    """(title, description, published) from an article's own page."""
+    found = page.read(net.get(url).text, url)
+    when = found.meta.get("article:published_time") or found.meta.get("citation_publication_date")
+    published = None
+    if when:
+        try:
+            published = datetime.fromisoformat(when.replace("Z", "+00:00").replace("/", "-"))
+            if published.tzinfo:
+                published = published.astimezone(timezone.utc).replace(tzinfo=None)
+        except ValueError:
+            published = None
+    return (found.best_title or None, found.description[:SUMMARY_CHARS] or None, published)
+
+
+def page_fingerprint(base: str, html: str, name: str) -> List[ItemSpec]:
+    text = page.read(html, base).text
+    digest = hashlib.sha1(text.encode()).hexdigest()
+    return [
+        ItemSpec(
+            key=f"hash:{digest}",
+            url=base,
+            title=f"{name}: the page changed",
+            summary="This page has no feed and builds its links in the browser, so Scout only "
+            "knows its text changed. Open it to see what is new.",
+        )
+    ]
+
+
+def fetch_page(url: str, mode: Optional[str], match_prefix: Optional[str], name: str) -> List[ItemSpec]:
+    html = net.get(url).text
+    if mode == "hash":
+        return page_fingerprint(url, html, name)
+    if mode == "paths":
+        return page_paths(url, html, match_prefix or "/")
+    return page_links(url, html, match_prefix)
+
+
+def fetch(kind: str, fetch_url: str, mode: Optional[str], match_prefix: Optional[str], name: str) -> List[ItemSpec]:
+    if kind == FEED:
+        return fetch_feed(fetch_url)
+    if kind == ARXIV:
+        return fetch_arxiv(fetch_url)
+    if kind == OPENALEX:
+        return fetch_openalex(fetch_url)
+    if kind == PAGE:
+        return fetch_page(fetch_url, mode, match_prefix, name)
+    raise FetchError(f"kind {kind!r} is not fetched")

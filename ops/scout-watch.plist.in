@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The daily watch run, for launchd. `make schedule` fills in the paths and loads it;
+     `make unschedule` unloads it. If the Mac is asleep at the time, it runs on wake. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>local.scout.watch</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>@REPO@/.venv/bin/python</string>
+    <string>-m</string>
+    <string>src.cli</string>
+    <string>watch</string>
+    <string>daily</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>@REPO@</string>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>@HOUR@</integer>
+    <key>Minute</key>
+    <integer>0</integer>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>@DATA@/logs/watch.log</string>
+  <key>StandardErrorPath</key>
+  <string>@DATA@/logs/watch.log</string>
+  <key>LowPriorityIO</key>
+  <true/>
+  <key>Nice</key>
+  <integer>10</integer>
+</dict>
+</plist>

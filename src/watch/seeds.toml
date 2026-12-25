@@ -1,0 +1,304 @@
+# What the watch follows by default, and the topics it ranks by.
+#
+# Sources here are added by `scout watch seed` (run as part of `scout watch daily`).
+# Removing one with `scout watch remove` keeps it removed even though it is still
+# listed here. Your own additions go through `scout watch add` or the inbox file,
+# and stay in the local database.
+#
+# priority = true: followed closely. Every new item goes into the note (outside
+# the cap) and a Mac notification says it arrived. `scout watch follow NAME`
+# does the same for any source; `--off` undoes it.
+# focused = true: everything the source publishes is a candidate for the note.
+# Otherwise an item needs at least one topic term to be considered.
+# topic: the field an item goes under when none of its words match a topic.
+
+[note]
+author = "saif"
+tag = "field-notes"
+keep = 10          # items kept in one note
+per_source = 3     # at most this many from one source
+
+# ---------------------------------------------------------------------------
+# Topics. A term in an item's title counts 3, in its summary 1; each term once.
+# ALL-CAPS terms match case-sensitively as whole words (SAE, ROME). A trailing *
+# matches any ending (interpretab* catches interpretability, interpretable).
+
+[topics.interpretability]
+label = "Interpretability"
+terms = [
+  "mechanistic interpretab*", "interpretab*", "sparse autoencoder*", "SAE", "SAEs",
+  "transcoder*", "crosscoder*", "circuit*", "activation patching", "causal tracing",
+  "attribution graph*", "logit lens", "probing", "linear probe*", "steering vector*",
+  "activation steering", "superposition", "monosemantic*", "polysemantic*",
+  "feature attribution", "explainab*", "XAI", "saliency",
+]
+
+[topics.knowledge]
+label = "Knowledge and latent information"
+terms = [
+  "knowledge editing", "model editing", "fact editing", "ROME", "MEMIT", "unlearning",
+  "latent knowledge", "eliciting latent", "ELK", "factual recall", "factual knowledge",
+  "memoriz*", "world model*", "belief*", "latent representation*",
+  "internal representation*", "truthful*", "hallucinat*",
+]
+
+[topics.safety]
+label = "AI safety"
+terms = [
+  "AI safety", "alignment", "misalign*", "scheming", "deceptive", "deception",
+  "sandbagging", "reward hacking", "oversight", "AI control", "chain of thought monitor*",
+  "CoT monitor*", "situational awareness", "dangerous capabilit*", "frontier AI",
+  "frontier model*", "safety evaluation*", "evals", "red team*", "sycophan*", "honesty", "corrigib*",
+]
+
+[topics.model-safety]
+label = "Model safety and security"
+terms = [
+  "jailbreak*", "prompt injection", "adversarial", "backdoor*", "data poisoning",
+  "robustness", "safeguard*", "refusal*", "misuse", "guardrail*", "watermark*",
+  "model weights security", "safety filter*",
+]
+
+[topics.ethics]
+label = "AI ethics and governance"
+terms = [
+  "AI ethics", "ethic*", "fairness", "bias", "discriminat*", "privacy",
+  "accountab*", "transparen*", "governance", "regulation", "AI Act", "AI policy",
+  "responsible AI", "human rights", "labor", "labour", "copyright", "consent",
+  "surveillance",
+]
+
+# ---------------------------------------------------------------------------
+# Followed closely.
+
+[[source]]
+name = "80,000 Hours"
+topic = "safety"
+kind = "feed"
+url = "https://80000hours.org/latest/"
+fetch_url = "https://80000hours.org/feed/"
+focused = true
+priority = true
+
+[[source]]
+name = "80,000 Hours podcast"
+topic = "safety"
+kind = "feed"
+url = "https://80000hours.org/podcast/"
+fetch_url = "https://feeds.transistor.fm/80000-hours-podcast"
+focused = true
+priority = true
+
+# ---------------------------------------------------------------------------
+# Research groups and newsletters with a feed.
+
+[[source]]
+name = "Transformer Circuits"
+topic = "interpretability"
+kind = "feed"
+url = "https://transformer-circuits.pub/"
+fetch_url = "https://transformer-circuits.pub/feed.xml"
+focused = true
+
+[[source]]
+name = "Alignment Forum"
+topic = "safety"
+kind = "feed"
+url = "https://www.alignmentforum.org/"
+fetch_url = "https://www.alignmentforum.org/feed.xml"
+focused = true
+
+[[source]]
+name = "Redwood Research"
+topic = "safety"
+kind = "feed"
+url = "https://blog.redwoodresearch.org/"
+fetch_url = "https://blog.redwoodresearch.org/feed"
+focused = true
+
+[[source]]
+name = "METR"
+topic = "safety"
+kind = "feed"
+url = "https://metr.org/blog"
+fetch_url = "https://metr.org/feed.xml"
+focused = true
+
+[[source]]
+name = "AI Safety Newsletter"
+topic = "safety"
+kind = "feed"
+url = "https://newsletter.safe.ai/"
+fetch_url = "https://newsletter.safe.ai/feed"
+focused = true
+
+[[source]]
+name = "Montreal AI Ethics Institute"
+topic = "ethics"
+kind = "feed"
+url = "https://montrealethics.ai/"
+fetch_url = "https://montrealethics.ai/feed/"
+focused = true
+
+[[source]]
+name = "AI Now Institute"
+topic = "ethics"
+kind = "feed"
+url = "https://ainowinstitute.org/"
+fetch_url = "https://ainowinstitute.org/feed"
+focused = true
+
+[[source]]
+name = "EleutherAI"
+kind = "feed"
+url = "https://blog.eleuther.ai/"
+fetch_url = "https://blog.eleuther.ai/index.xml"
+
+[[source]]
+name = "Import AI"
+kind = "feed"
+url = "https://importai.substack.com/"
+fetch_url = "https://importai.substack.com/feed"
+
+[[source]]
+name = "LessWrong (curated)"
+kind = "feed"
+url = "https://www.lesswrong.com/"
+fetch_url = "https://www.lesswrong.com/feed.xml?view=curated-rss"
+
+[[source]]
+name = "Google DeepMind"
+kind = "feed"
+url = "https://deepmind.google/blog/"
+fetch_url = "https://deepmind.google/blog/rss.xml"
+
+[[source]]
+name = "OpenAI"
+kind = "feed"
+url = "https://openai.com/news/"
+fetch_url = "https://openai.com/news/rss.xml"
+
+[[source]]
+name = "Hugging Face"
+kind = "feed"
+url = "https://huggingface.co/blog"
+fetch_url = "https://huggingface.co/blog/feed.xml"
+
+# ---------------------------------------------------------------------------
+# Pages with no feed. "links": new links under match_prefix are new posts.
+# "paths": the page builds its links in the browser, but the article paths are
+# in the data it ships, so paths under match_prefix anywhere in the page count.
+# "hash": nothing usable in the page, so only a change in its text can be seen.
+# New posts from "links" and "paths" pages get their title from the post itself.
+
+[[source]]
+name = "Anthropic research"
+topic = "safety"
+kind = "page"
+url = "https://www.anthropic.com/research"
+mode = "links"
+match_prefix = "/research/"
+focused = true
+
+[[source]]
+name = "Apollo Research"
+topic = "safety"
+kind = "page"
+url = "https://www.apolloresearch.ai/blog"
+mode = "links"
+match_prefix = "/blog/"
+focused = true
+
+[[source]]
+name = "UK AI Security Institute"
+topic = "model-safety"
+kind = "page"
+url = "https://www.aisi.gov.uk/blog"
+mode = "links"
+match_prefix = "/blog/"
+focused = true
+
+[[source]]
+name = "Transluce"
+topic = "interpretability"
+kind = "page"
+url = "https://transluce.org/"
+mode = "links"
+focused = true
+
+[[source]]
+name = "Goodfire research"
+topic = "interpretability"
+kind = "page"
+url = "https://www.goodfire.ai/research"
+mode = "paths"
+match_prefix = "/research/"
+focused = true
+priority = true
+
+[[source]]
+name = "Neel Nanda"
+topic = "interpretability"
+kind = "page"
+url = "https://www.neelnanda.io/"
+mode = "links"
+focused = true
+
+[[source]]
+name = "Bau lab"
+topic = "interpretability"
+kind = "page"
+url = "https://baulab.info/"
+mode = "links"
+focused = true
+
+[[source]]
+name = "NDIF"
+topic = "interpretability"
+kind = "page"
+url = "https://ndif.us/"
+mode = "links"
+focused = true
+
+# ---------------------------------------------------------------------------
+# arXiv searches: newest 30 submissions each time. Field names: abs (abstract),
+# ti (title), cat (category).
+
+[[source]]
+name = "arXiv: interpretability"
+topic = "interpretability"
+kind = "arxiv"
+url = "https://arxiv.org/"
+fetch_url = 'abs:"mechanistic interpretability" OR abs:"sparse autoencoders" OR abs:"activation patching" OR abs:"attribution graphs"'
+focused = true
+
+[[source]]
+name = "arXiv: knowledge editing and latent knowledge"
+topic = "knowledge"
+kind = "arxiv"
+url = "https://arxiv.org/"
+fetch_url = 'abs:"knowledge editing" OR abs:"model editing" OR abs:"latent knowledge" OR abs:"factual recall"'
+focused = true
+
+[[source]]
+name = "arXiv: AI safety"
+topic = "safety"
+kind = "arxiv"
+url = "https://arxiv.org/"
+fetch_url = 'abs:"AI safety" OR abs:"scheming" OR abs:"deceptive alignment" OR abs:"reward hacking" OR abs:"sandbagging"'
+focused = true
+
+[[source]]
+name = "arXiv: model safety"
+topic = "model-safety"
+kind = "arxiv"
+url = "https://arxiv.org/"
+fetch_url = '(abs:jailbreak OR abs:"prompt injection" OR abs:"backdoor attack") AND (cat:cs.CL OR cat:cs.LG OR cat:cs.CR OR cat:cs.AI)'
+
+[[source]]
+name = "arXiv: AI ethics"
+topic = "ethics"
+kind = "arxiv"
+url = "https://arxiv.org/"
+fetch_url = '(abs:"AI ethics" OR abs:"algorithmic fairness" OR abs:"AI governance" OR abs:"responsible AI") AND (cat:cs.CY OR cat:cs.AI OR cat:cs.CL OR cat:cs.LG)'
+focused = true

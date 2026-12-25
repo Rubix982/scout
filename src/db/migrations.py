@@ -292,6 +292,65 @@ _MULTI_SOURCE = (
     "CREATE INDEX IF NOT EXISTS idx_companies_source ON companies(source);",
 )
 
+# --- 007: the watch -------------------------------------------------------------
+# Sources Scout follows for new writing (feeds, arXiv searches, authors, pages)
+# and the items they produce. `via` records which post or page led to a source;
+# it stays in this local database and never goes into a note.
+#
+# `baseline` marks items seen on a source's first fetch, so adding a blog with a
+# hundred old posts does not put a hundred posts in the next note. `noted_on` is
+# set for every candidate a note considered, kept or not (`in_note`): what is not
+# picked expires instead of piling up.
+_WATCH = (
+    """
+    CREATE TABLE IF NOT EXISTS watch_sources (
+      source_id TEXT PRIMARY KEY,
+      kind TEXT NOT NULL,
+      name TEXT NOT NULL,
+      url TEXT NOT NULL,
+      fetch_url TEXT,
+      mode TEXT,
+      match_prefix TEXT,
+      focused BOOLEAN DEFAULT FALSE,
+      topic TEXT,
+      why TEXT,
+      via TEXT,
+      origin TEXT DEFAULT 'user',
+      active BOOLEAN DEFAULT TRUE,
+      added_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      last_fetched_at TIMESTAMP,
+      last_status TEXT,
+      last_error TEXT,
+      last_new INTEGER
+    );
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS watch_items (
+      item_id TEXT PRIMARY KEY,
+      source_id TEXT NOT NULL,
+      url TEXT,
+      title TEXT,
+      summary TEXT,
+      authors TEXT,
+      published_at TIMESTAMP,
+      first_seen_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      baseline BOOLEAN DEFAULT FALSE,
+      why TEXT,
+      noted_on DATE,
+      in_note BOOLEAN
+    );
+    """,
+    "CREATE INDEX IF NOT EXISTS idx_watch_items_source ON watch_items(source_id);",
+    "CREATE INDEX IF NOT EXISTS idx_watch_items_noted ON watch_items(noted_on);",
+)
+
+# --- 008: sources followed closely ------------------------------------------------
+# A priority source has every new item put in the note, outside the cap, and a
+# Mac notification when something new arrives.
+_WATCH_PRIORITY = (
+    "ALTER TABLE watch_sources ADD COLUMN IF NOT EXISTS priority BOOLEAN DEFAULT FALSE;",
+)
+
 MIGRATIONS: Tuple[Migration, ...] = (
     Migration(version=1, name="baseline", statements=_BASELINE),
     Migration(version=2, name="companies", statements=_COMPANIES),
@@ -299,6 +358,8 @@ MIGRATIONS: Tuple[Migration, ...] = (
     Migration(version=4, name="board_url_and_ats", statements=_BOARD_URL_AND_ATS),
     Migration(version=5, name="roles_and_runs", statements=_ROLES_AND_RUNS),
     Migration(version=6, name="multi_source", statements=_MULTI_SOURCE),
+    Migration(version=7, name="watch", statements=_WATCH),
+    Migration(version=8, name="watch_priority", statements=_WATCH_PRIORITY),
 )
 
 
