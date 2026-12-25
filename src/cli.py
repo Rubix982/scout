@@ -17,9 +17,11 @@ import argparse
 from collections import Counter, defaultdict
 from typing import Dict, List, Optional, Sequence
 
+from requests import RequestException
+
 from src.clients import SheetAccessError
 from src.common.models import is_evergreen
-from src.compass import composition, find_roles
+from src.compass import composition, find_roles, sample_roles
 from src.db import companies as company_queries
 from src.db.init import db_path, init_tables, schema_version
 from src.db.insert import SyncError, sync_companies
@@ -34,6 +36,7 @@ from src.db.roles import (
 from src.sources.ats.resolve import Status, resolve_all_employers
 from src.sources.ats.snapshot import run_snapshot
 from src.sources.eighty_k.feed import SOURCE as FEED_SOURCE
+from src.sources.sample import sample_jobs
 
 BAR_WIDTH = 24
 
@@ -308,16 +311,24 @@ def _composition_banner() -> None:
 
 
 def cmd_compass(args) -> int:
-    init_tables()
     term = " ".join(args.area).strip()
     if not term:
         print("Give an area to check, e.g. `scout compass --area security`.")
         return 1
 
     print(f"Heading-check: roles mentioning {term!r}")
-    _composition_banner()
-
-    roles = find_roles(term, limit=args.limit)
+    if getattr(args, "sample", False):
+        try:
+            jobs = sample_jobs()
+            roles = sample_roles(jobs, term, limit=args.limit)
+        except (RequestException, ValueError, KeyError, TypeError, AttributeError):
+            print("Could not read the daily sample. Please retry.")
+            return 1
+        print(f"  Corpus: {len(jobs)} US sample jobs from The Jobs API. No local roles included.")
+    else:
+        init_tables()
+        _composition_banner()
+        roles = find_roles(term, limit=args.limit)
     if not roles:
         print(f"\n  No open roles match {term!r} in the current corpus.")
         print("  That is a statement about the corpus, not about demand.")
@@ -374,6 +385,7 @@ def build_parser() -> argparse.ArgumentParser:
         "compass", help="print roles in an area, as reading material for a heading-check"
     )
     compass.add_argument("--area", nargs="+", required=True, help="e.g. --area security")
+    compass.add_argument("--sample", action="store_true", help="try with free US sample jobs, no key required")
     compass.add_argument("--limit", type=int, default=8, help="roles to show (default 8)")
     return parser
 

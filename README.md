@@ -217,6 +217,14 @@ proves nothing.
 
 ## Heading-checks
 
+To try Compass before setting up Google Sheets or taking a snapshot, run
+`python -m src.cli compass --sample --area engineering` after installing dependencies.
+This reads the daily US sample from The [Jobs API](https://thejobsapi.com/)
+without a login or key. Matching runs locally. The sample never enters DuckDB,
+affects closure tracking or measures demand across your employer list.
+
+To search your own snapshot:
+
 ```bash
 make compass AREA=security
 ```

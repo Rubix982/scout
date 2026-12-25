@@ -157,14 +157,40 @@ def find_roles(term: str, limit: int = 8) -> List[CompassRole]:
         .fetchall()
     )
 
+    return _rank_roles(((*row[:-1], _jd_text(row[-1])) for row in rows), term, limit)
+
+
+def _sample_text(value: str) -> str:
+    """Keep terminal controls out of displayed fields, including extracted needs."""
+    return "".join(c for c in value if c.isprintable() or c == "\n")
+
+
+def sample_roles(jobs, term: str, limit: int = 8) -> List[CompassRole]:
+    """Use the same ranking and one-role-per-company rule as the saved corpus."""
+    rows = []
+    for job in jobs:
+        text = _sample_text(job.get("description_text") or "")
+        title = _sample_text(job["title"]).replace("\n", " ")
+        if term.lower() not in title.lower() and term.lower() not in text.lower():
+            continue
+        locations = ", ".join(loc["label"] for loc in job.get("locations") or [] if loc.get("label"))
+        rows.append((
+            _sample_text(job["organization"]).replace("\n", " "), "The Jobs API", title,
+            _sample_text(locations).replace("\n", " "), "", None,
+            _sample_text(job["url"]).replace("\n", ""), text,
+        ))
+    return _rank_roles(rows, term, limit)
+
+
+def _rank_roles(rows, term: str, limit: int) -> List[CompassRole]:
     lowered = term.lower()
     candidates: List[CompassRole] = []
-    for company, platform, title, location, department, tags, url, raw in rows:
+    for company, platform, title, location, department, tags, url, text in rows:
         try:
             tag_list = list(json.loads(tags)) if tags else []
         except Exception:
             tag_list = []
-        needs = extract_needs(_jd_text(raw), term)
+        needs = extract_needs(text, term)
 
         # Rank by how much the role actually SAYS about the area, not by whether
         # the word appears somewhere in the payload. Searching "security"
