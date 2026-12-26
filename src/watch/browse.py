@@ -1,7 +1,8 @@
 """What the watch page shows: every item collected, and the items picked for a writeup.
 
 New items are those found after a source's first fetch; the archive is what a first
-fetch found already published. An item's field is the one its title and summary match
+fetch found already published. Items of a source no longer followed (`watch remove`)
+leave both, though a pick of one stays under Picked. An item's field is the one its title and summary match
 best, as in the daily note, else its source's field.
 """
 
@@ -45,6 +46,7 @@ class Item:
     field: str
     matched: List[str]
     pick: Optional[dict]
+    source_active: bool = True
 
     @property
     def status(self) -> str:
@@ -73,7 +75,7 @@ def all_items() -> List[Item]:
         SELECT i.item_id, i.url, i.title, COALESCE(i.summary, ''), COALESCE(i.authors, ''),
                i.published_at, i.first_seen_at, i.baseline, i.why, i.noted_on, i.in_note,
                s.source_id, s.name, s.kind, COALESCE(s.priority, FALSE), s.topic,
-               p.picked_at, p.why, p.status, p.folder, p.status_at
+               p.picked_at, p.why, p.status, p.folder, p.status_at, COALESCE(s.active, TRUE)
         FROM watch_items i
         JOIN watch_sources s USING (source_id)
         LEFT JOIN watch_picks p USING (item_id)
@@ -91,11 +93,15 @@ def all_items() -> List[Item]:
             published=_day(r[5]), first_seen=r[6].isoformat(timespec="minutes"), baseline=bool(r[7]),
             why=r[8], noted_on=_day(r[9]), in_note=r[10], source_id=r[11], source=r[12],
             saved_by_hand=r[13] == PASTED, followed_closely=bool(r[14]), field=field, matched=matched, pick=pick,
+            source_active=bool(r[21]),
         ))
     return out
 
 
-def _tab_of(item: Item) -> str:
+def _tab_of(item: Item) -> Optional[str]:
+    """new or archive; None for an item of a source no longer followed."""
+    if not item.source_active:
+        return None
     return "archive" if item.baseline else "new"
 
 
@@ -140,8 +146,11 @@ def meta() -> dict:
     per_field: Dict[str, Dict[str, int]] = {}
     for i in rows:
         for table, key in ((per_source, i.source_id), (per_field, i.field)):
+            if _tab_of(i) is None and not i.pick:
+                continue
             counts = table.setdefault(key, {"new": 0, "archive": 0, "picked": 0})
-            counts[_tab_of(i)] += 1
+            if _tab_of(i):
+                counts[_tab_of(i)] += 1
             counts["picked"] += bool(i.pick)
     last = con.execute(
         """SELECT max(last_fetched_at), count(*) FILTER (WHERE last_status = 'ok'),
@@ -151,8 +160,8 @@ def meta() -> dict:
     ).fetchone()
     return {
         "tabs": {
-            "new": sum(not i.baseline for i in rows),
-            "archive": sum(i.baseline for i in rows),
+            "new": sum(_tab_of(i) == "new" for i in rows),
+            "archive": sum(_tab_of(i) == "archive" for i in rows),
             "picked": sum(bool(i.pick) for i in rows),
         },
         "fields": [{"key": k, "label": labels.get(k, k), "counts": per_field[k]}

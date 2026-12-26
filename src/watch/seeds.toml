@@ -244,12 +244,14 @@ url = "https://www.neelnanda.io/"
 mode = "links"
 focused = true
 
+# The Bau lab's papers, through OpenAlex. Watching baulab.info's links caught its
+# navigation too (CV, Scholar, Khoury pages), so the lab is followed by its author.
 [[source]]
-name = "Bau lab"
+name = "David Bau"
 topic = "interpretability"
-kind = "page"
-url = "https://baulab.info/"
-mode = "links"
+kind = "openalex"
+url = "https://openalex.org/A5033305045"
+fetch_url = "A5033305045"
 focused = true
 
 [[source]]
