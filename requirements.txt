@@ -20,7 +20,7 @@ pycparser==3.0
 Pygments==2.21.1
 pytest==9.1.1
 pytest-cov==7.1.0
-python-dotenv==1.2.4
+python-dotenv==1.2.5
 requests==2.34.2
 requests-oauthlib==2.0.0
 urllib3==2.8.1
