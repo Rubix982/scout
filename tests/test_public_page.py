@@ -86,6 +86,48 @@ def test_hiring_shows_only_boards_scout_follows(snapshot, tmp_path):
     assert [r["title"] for r in by_name["Acme"]["roles"]] == ["Research Engineer"]   # not the talent pool
     assert by_name["Crux"]["roles"] == [] and by_name["Crux"]["reason"] == "no_board_url"
     assert by_name["Some Lab"]["roles"][0]["tags"] == "Research, Software engineering"
+    (role,) = by_name["Acme"]["roles"]
+    assert (role["kind"], role["level"], role["place"]) == ("Research", "Not stated", "Not stated")
     assert hiring["open"] == {"list": 1, "feed": 1}
     assert [(c["change"], c["title"]) for c in hiring["changes"]] == [("appeared", "Research Engineer")]
     assert hiring["run"]["id"] == 1
+
+
+@pytest.mark.parametrize("title, department, tags, kind", [
+    ("Research Engineer, Interpretability", "", "", "Research"),
+    ("Sales Engineer, EMEA", "", "", "Sales and partnerships"),
+    ("AI Policy Associate / AI Policy Researcher", "", "", "Policy and governance"),
+    ("Senior Security Analyst", "", "", "Security"),
+    ("Data Scientist", "", "", "Data and analytics"),
+    ("Software Engineer I, Backend", "", "", "Engineering"),
+    ("Senior Product Manager", "", "", "Product and design"),
+    ("RN - Cardiology", "", "", "Clinical and care"),
+    ("Internal Auditor I, Early Career", "", "", "Operations, finance and legal"),
+    ("Odysea", "Order Fulfillment", "", "Other"),
+    ("Generalist", "", "Research, Information security", "Research"),   # the 80,000 Hours tag decides
+])
+def test_kind_of_work_is_read_from_the_title_first(title, department, tags, kind):
+    assert public_page.kind_of(title, department, tags) == kind
+
+
+@pytest.mark.parametrize("title, level", [
+    ("Research Intern", "Intern or fellow"),
+    ("Software Engineer I, Backend", "Junior or entry"),
+    ("Compensation Analyst I, Early Career", "Junior or entry"),
+    ("Staff Software Engineer", "Senior, staff or lead"),
+    ("Director of Communications", "Head, director or above"),
+    ("Product Manager", "Not stated"),      # a product manager manages a product, not people
+])
+def test_level_is_read_from_the_title(title, level):
+    assert public_page.level_of(title) == level
+
+
+@pytest.mark.parametrize("location, place", [
+    ("San Francisco Bay Area", "San Francisco Bay Area"), ("San Francisco", "San Francisco Bay Area"),
+    ("New York City", "New York"), ("Hybrid: New York, NY", "New York"),
+    ("Remote, Global", "Remote"), ("Remote US", "Remote"), ("Remote - Americas", "Remote"),
+    ("London, UK", "London"), ("Stockholm HQ", "Stockholm"), ("Berlin, Germany", "Berlin"),
+    ("Helsinki, Finland", "Helsinki"), ("", "Not stated"),
+])
+def test_one_place_whatever_the_spelling(location, place):
+    assert public_page.place_of(location) == place
