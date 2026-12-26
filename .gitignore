@@ -208,3 +208,6 @@ secrets/gcp/.env
 
 # personal data lives in ~/.scout, never here
 meta/you.json
+
+# the public page, built by `make page` (and by the pages workflow)
+_site/

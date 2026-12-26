@@ -11,6 +11,9 @@ Scout keeps two watches for one person, on their own Mac.
   and compares every run with the last, so new, closed and reopened roles show up
   on their own. It also says which companies it cannot see.
 
+A read-only copy of both, built from the latest database snapshot in this repository,
+is at **[rubix982.github.io/scout](https://rubix982.github.io/scout/)**.
+
 **Personal data never goes in this repository.** The code and the company list are
 public; anything about people (names, contact details, your own profile, your inbox,
 notes and the reasons you give for saving or picking things) lives in `~/.scout` on
@@ -574,6 +577,15 @@ not exist yet; the next `make snapshot` fetches the ad text again for roles stil
 
 What a backup cannot bring back is what only your machine has: the private fields
 above, and the ad text of roles that have closed since.
+
+**The public page.** `make page` builds a read-only copy of the watch page from
+`data/snapshot/` into `_site/`: the research watch's items with the same filters, your
+picks without your reasons, and a Hiring tab with every company, its open roles and
+what changed in the last run. Roles on a board Scout has stopped following are left
+out, since nothing closes them. The `pages` workflow builds it the same way and
+publishes it with GitHub Pages whenever a new snapshot reaches `main`, so
+`make backup`, a commit and a merge update the page. The Hiring tab is on the local
+watch page too.
 
 ---
 

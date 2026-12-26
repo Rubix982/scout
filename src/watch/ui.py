@@ -18,7 +18,7 @@ from urllib.parse import parse_qs, urlparse
 
 import duckdb
 
-from src.db import close_con
+from src.db import close_con, get_con
 from src.watch import browse, store
 
 PAGE = Path(__file__).parent / "static" / "index.html"
@@ -82,6 +82,10 @@ class Handler(BaseHTTPRequestHandler):
                 status=q.get("status", ""), closely=q.get("closely") == "1", q=q.get("q", ""),
                 limit=min(int(q.get("limit", 60)), 200), offset=int(q.get("offset", 0)),
             ))
+        if url.path == "/api/hiring":
+            from src.public_page import hiring
+
+            return self._run(lambda: hiring(get_con()))
         if url.path == "/api/suggest-folder":
             return self._json(200, {"folder": browse.suggest_folder(q.get("title", ""))})
         return self._send(404, b"not found", "text/plain")
