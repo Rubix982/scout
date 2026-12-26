@@ -31,6 +31,16 @@ sync:
 snapshot:
 	$(PY) -m src.cli snapshot
 
+.PHONY: backup
+# A compressed copy of the database, without private fields, in data/snapshot/.
+backup:
+	$(PY) -m src.cli backup
+
+.PHONY: restore
+# Load data/snapshot/ into a new database file: make restore TO=~/.scout/restored.db
+restore:
+	$(PY) -m src.cli restore $(TO)
+
 .PHONY: report
 report:
 	$(PY) -m src.cli report

@@ -203,6 +203,8 @@ make report     # re-print the last report without re-fetching
 | `make snapshot` | fetch roles, record a snapshot, diff against the previous run |
 | `make report` | print the report for the latest completed run |
 | `make compass AREA=security` | print roles in an area with their stated requirements |
+| `make backup` | write a compressed copy of the database, without private fields, to `data/snapshot/` |
+| `make restore TO=<file>` | load `data/snapshot/` into a new database file |
 | `make tests` | pytest with coverage |
 | `make lock` | re-resolve `requirements.in` and re-pin `requirements.txt` |
 
@@ -477,6 +479,17 @@ since the heuristic runs on free text. "Talent Acquisition Partner" and
 
 Everything lands in `~/.scout/scout.db` (DuckDB), outside the repo. Override with
 `SCOUT_DB_PATH`.
+
+`make backup` keeps a copy in the repository, at `data/snapshot/`: every table as
+Parquet with zstd compression (under a megabyte, where the database file is
+hundreds), plus DuckDB's `schema.sql` and `load.sql`. Because the repository is
+public, the copy leaves out the reason you gave for saving or picking an item,
+where you found a link, the full path of a writeup folder (only its name is kept),
+and the full text of job ads (`roles.raw`, which names recruiters and staff, with
+their emails and profiles). Run it when you want a new copy and commit the result.
+`make restore TO=~/.scout/scout.db` rebuilds a database from it, into a file that
+does not exist yet; the next `make snapshot` fetches the ad text again for roles
+still open.
 
 | Table | |
 | :-- | :-- |

@@ -1,0 +1,17 @@
+COPY api_errors_log FROM 'api_errors_log.parquet' (FORMAT 'parquet', COMPRESSION 'ZSTD');
+COPY companies FROM 'companies.parquet' (FORMAT 'parquet', COMPRESSION 'ZSTD');
+COPY company_ats FROM 'company_ats.parquet' (FORMAT 'parquet', COMPRESSION 'ZSTD');
+COPY company_contacts FROM 'company_contacts.parquet' (FORMAT 'parquet', COMPRESSION 'ZSTD');
+COPY company_research FROM 'company_research.parquet' (FORMAT 'parquet', COMPRESSION 'ZSTD');
+COPY contact_profiles FROM 'contact_profiles.parquet' (FORMAT 'parquet', COMPRESSION 'ZSTD');
+COPY email_drafts FROM 'email_drafts.parquet' (FORMAT 'parquet', COMPRESSION 'ZSTD');
+COPY processed_companies FROM 'processed_companies.parquet' (FORMAT 'parquet', COMPRESSION 'ZSTD');
+COPY replies_log FROM 'replies_log.parquet' (FORMAT 'parquet', COMPRESSION 'ZSTD');
+COPY roles FROM 'roles.parquet' (FORMAT 'parquet', COMPRESSION 'ZSTD');
+COPY role_changes FROM 'role_changes.parquet' (FORMAT 'parquet', COMPRESSION 'ZSTD');
+COPY runs FROM 'runs.parquet' (FORMAT 'parquet', COMPRESSION 'ZSTD');
+COPY schema_version FROM 'schema_version.parquet' (FORMAT 'parquet', COMPRESSION 'ZSTD');
+COPY send_log FROM 'send_log.parquet' (FORMAT 'parquet', COMPRESSION 'ZSTD');
+COPY watch_items FROM 'watch_items.parquet' (FORMAT 'parquet', COMPRESSION 'ZSTD');
+COPY watch_picks FROM 'watch_picks.parquet' (FORMAT 'parquet', COMPRESSION 'ZSTD');
+COPY watch_sources FROM 'watch_sources.parquet' (FORMAT 'parquet', COMPRESSION 'ZSTD');
