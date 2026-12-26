@@ -373,6 +373,37 @@ def cmd_run(args) -> int:
     return cmd_report(args)
 
 
+def cmd_backup(_args) -> int:
+    from src.db import backup
+
+    try:
+        counts = backup.backup()
+    except backup.BusyError as exc:
+        print(f"no snapshot written: {exc}")
+        return 1
+    size = sum(f.stat().st_size for f in backup.SNAPSHOT_DIR.iterdir()) / 1e6
+    kept = {t: n for t, n in counts.items() if n}
+    print(f"snapshot written to {backup.SNAPSHOT_DIR.relative_to(backup.ROOT)} ({size:.1f} MB): "
+          + ", ".join(f"{t} {n:,}" for t, n in kept.items()))
+    print("left out: why you saved or picked an item, where a link was found, writeup folder paths,")
+    print("and the full text of job ads (it names recruiters and staff); `make snapshot` fetches it again")
+    return 0
+
+
+def cmd_restore(args) -> int:
+    from pathlib import Path
+
+    from src.db import backup
+
+    try:
+        counts = backup.restore(Path(args.to))
+    except (FileExistsError, FileNotFoundError) as exc:
+        print(f"not restored: {exc}")
+        return 1
+    print(f"restored into {args.to}: " + ", ".join(f"{t} {n:,}" for t, n in counts.items() if n))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="scout", description="Company hiring intelligence, and a watch over research"
@@ -387,6 +418,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     compass.add_argument("--area", nargs="+", required=True, help="e.g. --area security")
     compass.add_argument("--limit", type=int, default=8, help="roles to show (default 8)")
+    sub.add_parser("backup", help="write a compressed copy of the database, without private fields, to data/snapshot/")
+    restore = sub.add_parser("restore", help="load data/snapshot/ into a new database file")
+    restore.add_argument("to", help="the database file to create (it must not exist yet)")
     build_parser.watch_handlers = watch_commands.register(sub)
     return parser
 
@@ -401,6 +435,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "report": cmd_report,
         "run": cmd_run,
         "compass": cmd_compass,
+        "backup": cmd_backup,
+        "restore": cmd_restore,
         None: cmd_run,
     }
     return handlers[args.command](args)
