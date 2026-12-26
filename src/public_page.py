@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import tempfile
 from dataclasses import asdict
@@ -36,6 +37,91 @@ REPO = "https://github.com/Rubix982/scout"
 FOLLOWED_BOARDS = "(SELECT platform, token FROM company_ats WHERE status = 'resolved' AND token IS NOT NULL)"
 
 
+# --- what a role is, read from its title (then department, then 80,000 Hours' tags) -----
+# Rules, not judgement: a title that names nothing below falls to "Other". The page says
+# these are read from the title.
+
+KINDS = [  # (label, pattern on the title), first match wins
+    ("Security", r"\bsecurity\b|infosec|threat|red team|pen ?test"),
+    ("Policy and governance", r"\bpolic(y|ies)\b|governance|regulat|government|public affairs|legislat|congression"),
+    ("Data and analytics", r"data scien|data engineer|data analy|analytics|\bdata\b"),
+    ("Research", r"research|scientist"),
+    ("Clinical and care", r"physician|\brn\b|nurse|clinic|care (navigator|coordinator)|medic|cardiolog|neurolog|endocrinolog|rheumatolog|otolaryngolog|therapist|patient"),
+    ("Sales and partnerships", r"sales|solutions (engineer|architect|consultant)|accounts? (executive|manager|management)|success manager|implementation|business development|\b[bs]dr\b|partner|\bgtm\b|go[- ]to[- ]market|revenue|customer success|engagement manager|deal desk|licensing"),
+    ("Engineering", r"engineer|developer|software|\bswe\b|\bsre\b|devops|technical staff|architect|programmer|firmware|hardware"),
+    ("Product and design", r"\bproduct\b|design|\bux\b|\bui\b"),
+    ("Communications and marketing", r"marketing|communicat|\bcomms\b|content|brand|growth|\bpress\b|correspondent|writer|editor|social media|community|video|creator"),
+    ("Operations, finance and legal", r"operations|\bops\b|financ|account(ant|ing)|controller|legal|counsel|attorney|lawyer|paralegal|compliance|people|recruit|talent|\bhr\b|human resources|chief of staff|program manager|project manager|support|admin|office|procurement|\brisk\b|strategy|audit|treasur|internal control|compensation|capital markets"),
+]
+_TAG_KINDS = {
+    "research": "Research", "software engineering": "Engineering", "engineering": "Engineering",
+    "information security": "Security", "policy": "Policy and governance", "congressional staffer": "Policy and governance",
+    "strategy": "Operations, finance and legal", "operations": "Operations, finance and legal", "management": "Operations, finance and legal",
+    "finance": "Operations, finance and legal", "legal": "Operations, finance and legal",
+    "communications": "Communications and marketing", "data": "Data and analytics",
+}
+LEVELS = [
+    ("Intern or fellow", r"\bintern(ship)?\b|\bfellow(ship)?\b|apprentice|\bco-?op\b"),
+    ("Head, director or above", r"director|\bhead\b|\bvp\b|vice president|\bchief\b|\bc[etfo]o\b|founder"),
+    ("Senior, staff or lead", r"senior|\bsr\b|\bstaff\b|principal|distinguished|\blead\b"),
+    ("Junior or entry", r"junior|\bjr\b|entry|early career|graduate|new grad|assistant"),
+]
+_PLACES = [  # (label, pattern on the location) for the places most roles name, in several spellings
+    ("San Francisco Bay Area", r"san francisco|\bsf\b|bay area|palo alto|mountain view|berkeley|oakland|san jose|menlo park|redwood city"),
+    ("New York", r"new york|\bnyc\b|brooklyn"),
+    ("Washington, DC", r"washington,? ?d\.?c|\bdc\b"),
+    ("London", r"london"),
+    ("Boston", r"boston|cambridge, ma"),
+    ("Seattle", r"seattle"),
+    ("Stockholm", r"stockholm"),
+    ("Berlin", r"berlin"),
+    ("Toronto", r"toronto"),
+]
+
+
+def kind_of(title: str, department: str = "", tags: str = "") -> str:
+    for text in (title, department):
+        for label, pattern in KINDS:
+            if text and re.search(pattern, text, re.I):
+                return label
+    for tag in (t.strip().lower() for t in (tags or "").split(",")):
+        if tag in _TAG_KINDS:
+            return _TAG_KINDS[tag]
+    return "Other"
+
+
+def level_of(title: str) -> str:
+    for label, pattern in LEVELS:
+        if re.search(pattern, title or "", re.I):
+            return label
+    if re.search(r"\bI\b(?=,|\s|$)", title or ""):  # "Software Engineer I"
+        return "Junior or entry"
+    return "Not stated"
+
+
+def is_remote(location: str) -> bool:
+    return bool(re.search(r"\bremote\b|anywhere", location or "", re.I))
+
+
+def place_of(location: str) -> str:
+    """One label per place, whatever the spelling; "Remote" for a remote role."""
+    if is_remote(location):
+        return "Remote"
+    for label, pattern in _PLACES:
+        if re.search(pattern, location or "", re.I):
+            return label
+    first = re.split(r"[,;/|(]| - ", re.sub(r"^\s*hybrid:?\s*|\bHQ\b", "", location or "", flags=re.I))[0].strip()
+    return first or "Not stated"
+
+
+def _day(value) -> Optional[str]:
+    if not value:
+        return None
+    if isinstance(value, str):
+        return value[:10]
+    return (value.date() if hasattr(value, "date") else value).isoformat()[:10]
+
+
 def _tags(tags) -> str:
     """80,000 Hours' skill tags are stored as a JSON list; show them as words."""
     if not tags:
@@ -51,16 +137,22 @@ def hiring(con: duckdb.DuckDBPyConnection) -> dict:
     """Companies with their open roles, and what changed in the last run."""
     live = f"(r.platform = '{FEED_PLATFORM}' OR (r.platform, r.token) IN {FOLLOWED_BOARDS})"
     roles: Dict[str, List[dict]] = {}
-    for company, platform, title, location, department, url, first_seen, tags in con.execute(
-        f"""SELECT r.company_name, r.platform, r.title, r.location, r.department, r.url, r.first_seen, r.tags
+    for company, platform, title, location, department, url, first_seen, tags, published in con.execute(
+        f"""SELECT r.company_name, r.platform, r.title, r.location, r.department, r.url, r.first_seen, r.tags,
+                   r.first_published
             FROM roles r
             WHERE r.closed_at IS NULL AND NOT COALESCE(r.is_evergreen, FALSE) AND {live}
             ORDER BY r.first_seen DESC, r.title"""
     ).fetchall():
+        tag_words = _tags(tags)
         roles.setdefault(company, []).append({
             "title": title, "location": location or "", "department": department or "",
             "url": url, "first_seen": first_seen.date().isoformat() if first_seen else None,
-            "tags": _tags(tags), "feed": platform == FEED_PLATFORM,
+            # when the board says it was posted; when Scout first saw it if the board doesn't say
+            "posted": _day(published) or (first_seen.date().isoformat() if first_seen else None),
+            "tags": tag_words, "feed": platform == FEED_PLATFORM,
+            "kind": kind_of(title, department or "", tag_words), "level": level_of(title),
+            "place": place_of(location or ""),
         })
     companies = []
     for name, kind, link, board_url, source, platform, status, reason in con.execute(
