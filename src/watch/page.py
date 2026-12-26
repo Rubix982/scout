@@ -2,6 +2,9 @@
 
 Feed links (<link rel="alternate">), anchors with their text, the title and
 description, and the visible text (for pages watched by a change in their text).
+`content_links` leaves out the site's own furniture: anchors in a <nav>, and in a
+<header> or <footer> outside the page's <main> or <article> (a post's own header,
+which often holds its title link, is kept).
 """
 
 from __future__ import annotations
@@ -29,6 +32,7 @@ _META_KEYS = (
 class Page:
     feeds: List[str] = field(default_factory=list)
     links: List[Tuple[str, str]] = field(default_factory=list)
+    content_links: List[Tuple[str, str]] = field(default_factory=list)
     title: str = ""
     meta: Dict[str, str] = field(default_factory=dict)
     text: str = ""
@@ -60,6 +64,10 @@ class _Reader(HTMLParser):
         self._in_title = False
         self._skip_depth = 0
         self._text: List[str] = []
+        self._nav_depth = 0       # inside <nav>
+        self._content_depth = 0   # inside <main> or <article>
+        self._chrome: List[str] = []  # open <header>/<footer> tags that are site furniture
+        self._anchor_in_chrome = False
 
     def handle_starttag(self, tag, attrs):
         a = {k.lower(): (v or "") for k, v in attrs}
@@ -73,18 +81,34 @@ class _Reader(HTMLParser):
             key = (a.get("property") or a.get("name") or "").lower()
             if key in _META_KEYS and a.get("content"):
                 self.page.meta.setdefault(key, a["content"].strip())
+        elif tag == "nav":
+            self._nav_depth += 1
+        elif tag in ("main", "article"):
+            self._content_depth += 1
+        elif tag in ("header", "footer"):
+            self._chrome.append("chrome" if not self._content_depth else "content")
         elif tag == "a" and a.get("href"):
             self._href = urljoin(self.base, a["href"])
             self._anchor_text = []
+            self._anchor_in_chrome = bool(self._nav_depth) or "chrome" in self._chrome
         elif tag == "title":
             self._in_title = True
 
     def handle_endtag(self, tag):
         if tag in ("script", "style", "noscript") and self._skip_depth:
             self._skip_depth -= 1
+        elif tag == "nav" and self._nav_depth:
+            self._nav_depth -= 1
+        elif tag in ("main", "article") and self._content_depth:
+            self._content_depth -= 1
+        elif tag in ("header", "footer") and self._chrome:
+            self._chrome.pop()
         elif tag == "a" and self._href is not None:
-            text = " ".join("".join(self._anchor_text).split())
+            # pieces from nested elements ("Blog", "22 December", "Title") are separate words
+            text = " ".join(" ".join(self._anchor_text).split())
             self.page.links.append((self._href, text))
+            if not self._anchor_in_chrome:
+                self.page.content_links.append((self._href, text))
             self._href = None
         elif tag == "title":
             self._in_title = False

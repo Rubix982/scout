@@ -5,11 +5,12 @@ from __future__ import annotations
 import calendar
 import hashlib
 import re
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Dict, List, Optional, Tuple
 from urllib.parse import urlparse
 
 import feedparser
+import requests
 
 from src.watch import net, page
 from src.watch.models import ARXIV, FEED, OPENALEX, PAGE, ItemSpec
@@ -19,6 +20,9 @@ SUMMARY_CHARS = 1200
 
 ARXIV_API = "https://export.arxiv.org/api/query"
 OPENALEX_WORKS = "https://api.openalex.org/works"
+# arXiv as a source in OpenAlex: the second road to arXiv papers when arXiv's own API refuses.
+ARXIV_IN_OPENALEX = "S4306400194"
+ARXIV_FALLBACK_DAYS = 14
 
 # Links on a watched page that are never articles.
 _SKIP_HOSTS = (
@@ -84,15 +88,57 @@ def arxiv_params(query: str, max_results: int = 30) -> Dict[str, str]:
     }
 
 
+# Set once arXiv's API has refused in this run; the remaining searches go to OpenAlex
+# straight away, since a refusing arXiv can take a minute to answer each one.
+_arxiv_refusing = False
+
+
+def _key_on_arxiv_id(item: ItemSpec, text: Optional[str]) -> ItemSpec:
+    match = _ARXIV_ID.search(text or "")
+    if match:
+        # Key on the id without its version, so a v2 is not a new item, and so the
+        # same paper from arXiv and from OpenAlex is one item.
+        item.key = f"arxiv:{match.group(1)}"
+        item.url = f"https://arxiv.org/abs/{match.group(1)}"
+    return item
+
+
 def fetch_arxiv(query: str) -> List[ItemSpec]:
-    items = items_from_feed(net.get(ARXIV_API, params=arxiv_params(query)).content)
-    for item in items:
-        match = _ARXIV_ID.search(item.key or "")
-        if match:
-            # Key on the id without its version, so a v2 is not a new item.
-            item.key = f"arxiv:{match.group(1)}"
-            item.url = f"https://arxiv.org/abs/{match.group(1)}"
-    return items
+    """An arXiv search, newest first; through OpenAlex when arXiv's API refuses or times out."""
+    global _arxiv_refusing
+    if not _arxiv_refusing:
+        try:
+            items = items_from_feed(net.get(ARXIV_API, params=arxiv_params(query)).content)
+            return [_key_on_arxiv_id(item, item.key) for item in items]
+        except requests.Timeout:
+            pass
+        except requests.HTTPError as exc:
+            if getattr(exc.response, "status_code", None) not in net.RETRY_STATUSES:
+                raise
+        _arxiv_refusing = True
+        print("  arXiv's API refused; its searches go through OpenAlex for the rest of this run")
+    return arxiv_via_openalex(query)
+
+
+def openalex_terms(query: str) -> str:
+    """The abs: terms of an arXiv query as an OpenAlex search ('"a b" OR c'). Category
+    clauses have no OpenAlex equivalent and are dropped; the note's topic terms still apply."""
+    return " OR ".join(re.findall(r'abs:("[^"]+"|[^\s()"]+)', query))
+
+
+def arxiv_via_openalex(query: str, today: Optional[date] = None) -> List[ItemSpec]:
+    terms = openalex_terms(query)
+    if not terms:
+        raise FetchError(f"no abs: terms in {query!r} to search OpenAlex with")
+    since = (today or date.today()) - timedelta(days=ARXIV_FALLBACK_DAYS)
+    params = {
+        "filter": f"primary_location.source.id:{ARXIV_IN_OPENALEX},from_publication_date:{since.isoformat()},"
+                  f"title_and_abstract.search:{terms}",
+        "sort": "publication_date:desc",
+        "per-page": "30",
+    }
+    works = net.get(OPENALEX_WORKS, params=params).json().get("results", [])
+    return [_key_on_arxiv_id(_work_item(w), (w.get("primary_location") or {}).get("landing_page_url")) for w in works]
 
 
 def arxiv_paper(arxiv_id: str) -> Optional[ItemSpec]:
@@ -112,32 +158,29 @@ def _abstract(inverted: Optional[dict]) -> str:
     return " ".join(word for _, word in sorted(positions))
 
 
-def fetch_openalex(author_id: str) -> List[ItemSpec]:
+def fetch_openalex(openalex_id: str) -> List[ItemSpec]:
+    """An author's works (an A... id), or the works citing a paper (a W... id), newest first."""
+    field = "cites" if openalex_id.upper().startswith("W") else "author.id"
     params = {
-        "filter": f"author.id:{author_id}",
+        "filter": f"{field}:{openalex_id}",
         "sort": "publication_date:desc",
         "per-page": "25",
     }
     works = net.get(OPENALEX_WORKS, params=params).json().get("results", [])
-    items = []
-    for work in works:
-        location = work.get("primary_location") or {}
-        url = location.get("landing_page_url") or work.get("doi") or work.get("id")
-        published = work.get("publication_date")
-        items.append(
-            ItemSpec(
-                key=work.get("id"),
-                url=url,
-                title=" ".join((work.get("title") or "untitled").split()),
-                summary=_abstract(work.get("abstract_inverted_index"))[:SUMMARY_CHARS],
-                authors=[
-                    (a.get("author") or {}).get("display_name", "")
-                    for a in work.get("authorships", [])
-                ],
-                published_at=datetime.fromisoformat(published) if published else None,
-            )
-        )
-    return items
+    return [_work_item(work) for work in works]
+
+
+def _work_item(work: dict) -> ItemSpec:
+    location = work.get("primary_location") or {}
+    published = work.get("publication_date")
+    return ItemSpec(
+        key=work.get("id"),
+        url=location.get("landing_page_url") or work.get("doi") or work.get("id"),
+        title=" ".join((work.get("title") or "untitled").split()),
+        summary=_abstract(work.get("abstract_inverted_index"))[:SUMMARY_CHARS],
+        authors=[(a.get("author") or {}).get("display_name", "") for a in work.get("authorships", [])],
+        published_at=datetime.fromisoformat(published) if published else None,
+    )
 
 
 def page_links(base: str, html: str, match_prefix: Optional[str]) -> List[ItemSpec]:
@@ -145,7 +188,7 @@ def page_links(base: str, html: str, match_prefix: Optional[str]) -> List[ItemSp
     set, otherwise any link that is not navigation, social media or the page itself."""
     site = urlparse(base).netloc.removeprefix("www.")
     seen: Dict[str, ItemSpec] = {}
-    for href, text in page.read(html, base).links:
+    for href, text in page.read(html, base).content_links:  # not the site's menus and footers
         parsed = urlparse(href)
         if parsed.scheme in _SKIP_SCHEMES or not parsed.scheme.startswith("http"):
             continue
