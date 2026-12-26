@@ -7,7 +7,7 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import List, Optional, Tuple
 
-from src.watch import fetch, note, notify, resolve, store
+from src.watch import fetch, note, notify, ready, resolve, store
 from src.watch.models import OPENALEX, PAGE, SourceSpec
 from src.watch.topics import seed_sources
 
@@ -283,14 +283,27 @@ def cmd_check(args) -> int:
 
 
 def cmd_daily(args) -> int:
+    if getattr(args, "when_ready", False) and ready.not_ready(args.after):
+        return 0  # the schedule tries again in 15 minutes
     print(f"scout watch daily, {datetime.now():%Y-%m-%d %H:%M}")
     cmd_seed(args)
     ok, failed = run_inbox()
     print(f"inbox: {ok} added, {failed} failed")
     n, new, errors = run_fetch()
     print(f"fetched {n} sources: {new} new items, {errors} errors")
+    if n and errors == n:
+        print("every source failed, so no note was drafted; the next try runs again")
+        return 1
     args.date, args.force, args.keep = None, False, None
-    return cmd_note(args)
+    result = cmd_note(args)
+    ready.mark_done()
+    return result
+
+
+def cmd_ui(args) -> int:
+    from src.watch import ui
+
+    return ui.serve(port=args.port, open_browser=not args.no_open)
 
 
 def register(sub: argparse._SubParsersAction) -> dict:
@@ -334,7 +347,14 @@ def register(sub: argparse._SubParsersAction) -> dict:
     p = wsub.add_parser("check", help="count items in a note still missing your depth word or line")
     p.add_argument("path", nargs="?")
 
-    wsub.add_parser("daily", help="seed, inbox, fetch, then draft the note (what the schedule runs)")
+    p = wsub.add_parser("ui", help="browse everything collected and pick items to write up (this machine only)")
+    p.add_argument("--port", type=int, default=8765)
+    p.add_argument("--no-open", action="store_true", help="do not open the browser")
+
+    p = wsub.add_parser("daily", help="seed, inbox, fetch, then draft the note (what the schedule runs)")
+    p.add_argument("--when-ready", action="store_true",
+                   help="only once a day, after --after, logged in with the screen unlocked, and online")
+    p.add_argument("--after", type=int, default=7, metavar="HOUR", help="earliest hour for --when-ready (default 7)")
 
     return {
         "seed": cmd_seed,
@@ -348,4 +368,5 @@ def register(sub: argparse._SubParsersAction) -> dict:
         "follow": cmd_follow,
         "check": cmd_check,
         "daily": cmd_daily,
+        "ui": cmd_ui,
     }

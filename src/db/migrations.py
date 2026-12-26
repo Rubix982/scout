@@ -351,6 +351,22 @@ _WATCH_PRIORITY = (
     "ALTER TABLE watch_sources ADD COLUMN IF NOT EXISTS priority BOOLEAN DEFAULT FALSE;",
 )
 
+# --- 009: picks for a writeup -----------------------------------------------------
+# Items chosen on the watch page (`scout watch ui`) to be written up. status runs
+# picked -> started (a writeup folder exists) -> done, or dropped at any point.
+_WATCH_PICKS = (
+    """
+    CREATE TABLE IF NOT EXISTS watch_picks (
+        item_id    VARCHAR PRIMARY KEY,
+        picked_at  TIMESTAMP NOT NULL,
+        why        VARCHAR,
+        status     VARCHAR NOT NULL DEFAULT 'picked',
+        folder     VARCHAR,
+        status_at  TIMESTAMP
+    );
+    """,
+)
+
 MIGRATIONS: Tuple[Migration, ...] = (
     Migration(version=1, name="baseline", statements=_BASELINE),
     Migration(version=2, name="companies", statements=_COMPANIES),
@@ -360,6 +376,7 @@ MIGRATIONS: Tuple[Migration, ...] = (
     Migration(version=6, name="multi_source", statements=_MULTI_SOURCE),
     Migration(version=7, name="watch", statements=_WATCH),
     Migration(version=8, name="watch_priority", statements=_WATCH_PRIORITY),
+    Migration(version=9, name="watch_picks", statements=_WATCH_PICKS),
 )
 
 
