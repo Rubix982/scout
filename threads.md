@@ -45,7 +45,7 @@ v1, but the question is unexamined and no ticket covers it.
 **Opened:** 2026-09-08
 **Question:** The original motivation was finding companies that align. v1
 deliberately ships no scoring. When it does: title matching? JD keyword overlap
-against `meta/you.json`? Embedding similarity? Each has a different failure mode,
+against `~/.scout/you.json`? Embedding similarity? Each has a different failure mode,
 and picking one before the role corpus exists would be designing against
 imagined data.
 **Answer:** —

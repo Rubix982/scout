@@ -205,3 +205,6 @@ secrets/gcp/gcloud_service_account.json
 # The local secrets file the config layer actually reads (E-008). Listed
 # explicitly rather than relying on the bare `.env` rule above.
 secrets/gcp/.env
+
+# personal data lives in ~/.scout, never here
+meta/you.json

@@ -2,8 +2,8 @@
 
 Tracks what companies are actually hiring for.
 
-You keep a list of companies in a Google Sheet. Scout resolves each one's job
-board, pulls every open role into a local DuckDB, and diffs it run over run — so
+You keep a list of companies in [`companies/`](companies/), one Markdown file each.
+Scout resolves each one's job board, pulls every open role into a local DuckDB, and diffs it run over run — so
 new, closed and reopened roles surface on their own instead of you re-reading a
 spreadsheet that quietly went stale.
 
@@ -12,6 +12,10 @@ curated feed — ~937 roles across ~386 organisations, weighted toward AI safety
 policy and biosecurity.
 
 It also tells you what it *cannot* see, which matters more than it sounds.
+
+**Personal data never goes in this repository.** The code and the company list
+are public; anything about people (names, contact details, your own profile, the
+inbox and notes) lives in `~/.scout` on your machine.
 
 And it keeps a **watch** over what researchers and labs publish in
 interpretability, knowledge editing, AI safety, model safety and AI ethics: it
@@ -94,17 +98,62 @@ comparison if you also know how much of the list is missing.
 
 ## Quickstart
 
-Requires Python 3.11+ (developed on 3.14) and a Google Cloud project.
+Requires Python 3.11+ (developed on 3.14).
 
 ```bash
 git clone git@github.com:Rubix982/scout.git
 cd scout
 make venv            # creates .venv and installs pinned deps
+make run             # sync companies/ -> resolve boards -> snapshot roles -> report
 ```
 
-### 1. Google credentials
+### 1. The company list
 
-Scout reads one Google Sheet, read-only. Follow
+Each file in `companies/` is one company: a few fields between `---` lines, then
+whatever you know about it.
+
+```markdown
+---
+name: "Wolt"
+type: "employer"
+link: "https://wolt.com"
+board_url: "https://boards.greenhouse.io/wolt"
+comments: ""
+origin: "sheet"
+---
+
+## About
+
+What the company does, how to apply, how to reach it.
+```
+
+The fields are the columns described under [The sheet](#3-the-sheet-optional).
+Names must be unique. Only company-level information goes here: shared inboxes
+like careers@ are fine, people's names and personal contact details are not.
+
+`scripts/import_company_research.py FILE.xlsx` imports the "Company Research" tab
+of a spreadsheet (Company, Company Info, Contact Info) into this folder. It reads
+no other tab, and it takes out personal emails, phone numbers, personal LinkedIn
+profiles, whole "Key People" sections, and the names listed in
+`~/.scout/private-names.txt` (a private file: a list of names is personal data
+too). `--names` lists the name-like words still in the text, to review before
+importing.
+
+`scripts/check_companies.py` then checks each imported company against its own
+website and writes a dated "Checked" section above the original notes: whether
+the site loads, a line in the company's own words, and its job board, whose
+address goes into `board_url` so `make snapshot` follows it. Where several sites
+share a company's name it keeps the address the notes give, unless another site
+matches the notes clearly better, and flags the close calls for you. Once you
+settle one, write the answer in the file's "Reviewed" section and the check
+follows it from then on. Run it again whenever you like; it replaces its own
+section and leaves the review and the notes alone. See
+[`companies/README.md`](companies/README.md).
+
+### 2. Google credentials (optional)
+
+Without files in `companies/`, or with `SCOUT_COMPANIES=sheet`, Scout reads the
+list from one Google Sheet instead, read-only. Follow
 [`docs/google_auth_setup.md`](docs/google_auth_setup.md), then:
 
 ```bash
@@ -122,7 +171,7 @@ You must also enable the **Google Sheets API** on the project. Scout does not us
 the Drive API, and its OAuth scope is a single read-only Sheets scope — it can
 never modify your data.
 
-### 2. The sheet
+### 3. The sheet (optional)
 
 One worksheet (default `Sheet1`) with these columns:
 
@@ -136,10 +185,10 @@ One worksheet (default `Sheet1`) with these columns:
 
 `Type` is the important one. See [Employers vs sources](#employers-vs-sources).
 
-### 3. Run
+### 4. Run
 
 ```bash
-make run        # sync sheet -> resolve boards -> snapshot roles -> report
+make run        # sync companies -> resolve boards -> snapshot roles -> report
 make report     # re-print the last report without re-fetching
 ```
 
@@ -150,7 +199,7 @@ make report     # re-print the last report without re-fetching
 | | |
 | :-- | :-- |
 | `make run` | full pipeline: sync, resolve, snapshot, report |
-| `make sync` | read the sheet, resolve employer boards |
+| `make sync` | read `companies/` (or the sheet), resolve employer boards |
 | `make snapshot` | fetch roles, record a snapshot, diff against the previous run |
 | `make report` | print the report for the latest completed run |
 | `make compass AREA=security` | print roles in an area with their stated requirements |
@@ -432,7 +481,7 @@ Schema changes go through ordered, transactional migrations in
 The five outreach-era tables (`email_drafts`, `company_contacts`, …) remain from
 the original design — nothing reads or writes them.
 
-The database is rebuildable from the sheet in one `make run`, with one exception:
+The database is rebuildable from `companies/` (or the sheet) in one `make run`, with one exception:
 **accumulated run history cannot be re-fetched.** If you wipe it you lose the
 diffs.
 

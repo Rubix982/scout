@@ -14,9 +14,11 @@ company simply posts a lot of everything (plan.md lens 6/7).
 from __future__ import annotations
 
 import argparse
+import os
 from collections import Counter, defaultdict
 from typing import Dict, List, Optional, Sequence
 
+from src import companies as company_files
 from src.clients import SheetAccessError
 from src.common.models import is_evergreen
 from src.compass import composition, find_roles
@@ -52,14 +54,21 @@ def _rule(title: str) -> str:
 
 
 def cmd_sync(_args) -> int:
+    """Sync the company list: from companies/*.md when that folder has files,
+    otherwise from the Google Sheet (or force the sheet with SCOUT_COMPANIES=sheet)."""
     init_tables()
+    use_files = bool(company_files.load_companies()) and os.environ.get("SCOUT_COMPANIES") != "sheet"
     try:
-        plan = sync_companies()
+        if use_files:
+            print(f"companies from {company_files.COMPANIES_DIR.name}/")
+            plan = company_files.sync_from_files()
+        else:
+            plan = sync_companies()
     except SheetAccessError as exc:
         print(f"Could not read the sheet:\n  {exc}")
         return 1
-    except SyncError as exc:
-        print(f"Sheet contains a value Scout cannot interpret:\n  {exc}")
+    except (SyncError, ValueError) as exc:
+        print(f"The company list contains a value Scout cannot interpret:\n  {exc}")
         return 1
 
     print(
