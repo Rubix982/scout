@@ -60,7 +60,8 @@ watch-note:     # draft today's note again from what has come in
 watch-sources:
 	$(PY) -m src.cli watch sources
 
-# Run `scout watch daily` every day at WATCH_HOUR (default 7) with launchd.
+# Run `scout watch daily` once a day with launchd, the first time after WATCH_HOUR
+# (default 7) that you are logged in, unlocked and online; it checks every 15 minutes.
 # `make unschedule` unloads the job; the plist file it leaves in
 # ~/Library/LaunchAgents is inert once unloaded and can be deleted by hand.
 WATCH_HOUR ?= 7
@@ -73,7 +74,7 @@ schedule:
 	  ops/scout-watch.plist.in > $(PLIST)
 	launchctl bootout gui/$$(id -u) $(PLIST) 2>/dev/null || true
 	launchctl bootstrap gui/$$(id -u) $(PLIST)
-	@echo "scheduled: scout watch daily at $(WATCH_HOUR):00; log in ~/.scout/logs/watch.log"
+	@echo "scheduled: scout watch daily, once a day after $(WATCH_HOUR):00 when you are logged in and online; log in ~/.scout/logs/watch.log"
 
 .PHONY: unschedule
 unschedule:

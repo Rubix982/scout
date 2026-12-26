@@ -181,8 +181,11 @@ make watch            # = python -m src.cli watch daily
 
 That adds the default sources, reads your inbox, fetches every source, and
 drafts `~/.scout/notes/YYYY-MM-DD.md`. Run `make schedule` once to have launchd
-do it every morning at 7 (`make schedule WATCH_HOUR=9` for another hour). If the
-Mac is asleep then, it runs when it wakes. The log is `~/.scout/logs/watch.log`.
+do it every day: the first time after 7 (`make schedule WATCH_HOUR=9` for another
+hour) that you are logged in with the screen unlocked and the network is up.
+launchd checks every 15 minutes and at login, so a Mac that wakes locked waits
+for you instead of fetching offline. If every source still fails, no note is
+drafted and the next check tries again. The log is `~/.scout/logs/watch.log`.
 
 The note is MDX for the Open Concept Lab blog and starts as `draft: true`. To
 finish it: under each item keep one depth word and write your line, or delete
