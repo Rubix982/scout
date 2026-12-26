@@ -6,10 +6,14 @@ board_url: ""
 comments: ""
 origin: "company-research"
 ---
+## Reviewed (26 December 2026)
+
+- **Website:** https://www.withcanopy.com/. Canopy Innovations: language access and medical-language training for healthcare. The 2025 notes below describe an AI workflow-automation company, which is not this one.
+- **Not this company:** https://canopy.ai/ (AI medical coding)
+
 ## Checked (26 December 2026)
 
-- **Website:** https://www.withcanopy.com/ (loads; address from the 2025 notes)
-- **Also at this name:** https://canopy.ai/. Check which site is this company
+- **Website:** https://www.withcanopy.com/ (loads; address confirmed by hand)
 - **Its home page title:** “Home | Canopy Innovations” (https://www.withcanopy.com/)
 - **Jobs:** no careers page or job board found from the home page
 

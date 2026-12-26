@@ -6,13 +6,17 @@ board_url: "https://jobs.ashbyhq.com/knownwell"
 comments: ""
 origin: "company-research"
 ---
+## Reviewed (26 December 2026)
+
+- **Website:** https://www.knownwell.co/. The weight-inclusive primary care clinic. One sentence of the 2025 notes, about AI client intelligence, describes knownwell.com, a different company.
+- **Not this company:** https://knownwell.com/ (an AI client-retention platform)
+- **Job board:** https://jobs.ashbyhq.com/knownwell. Its job ads are for clinicians and nurses.
+
 ## Checked (26 December 2026)
 
-- **Website:** https://www.knownwell.co/ (loads; address mentioned in the 2025 notes)
-- https://knownwell.health now redirects to https://www.knownwell.co/
-- **Also at this name:** https://knownwell.com/. Check which site is this company
+- **Website:** https://www.knownwell.co/ (loads; address confirmed by hand)
 - **In its own words:** “Searching for primary care or obesity medicine, we are here to serve you with warmth and expertise. No shame. No blame. Just care. Become a Patient Today!” (https://www.knownwell.co/)
-- **Jobs:** 4 open on its Ashby board, https://jobs.ashbyhq.com/knownwell
+- **Jobs:** 4 open on its Ashby board, https://jobs.ashbyhq.com/knownwell (confirmed by hand)
 
 ## Notes from 2025
 

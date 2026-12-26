@@ -6,11 +6,15 @@ board_url: "https://boards.greenhouse.io/lightrun"
 comments: ""
 origin: "company-research"
 ---
+## Reviewed (26 December 2026)
+
+- **Job board:** https://boards.greenhouse.io/lightrun. The board is named "Lightrun".
+
 ## Checked (26 December 2026)
 
 - **Website:** https://lightrun.com/ (loads; address from the 2025 notes)
 - **In its own words:** “Lightrun builds AI agents with operational context to prevent and resolve failures across your enterprise software, systems, and processes.” (https://lightrun.com/)
-- **Jobs:** 1 open on its Greenhouse board, https://boards.greenhouse.io/lightrun (found by trying the company's name on the hiring system; confirm it is theirs)
+- **Jobs:** 1 open on its Greenhouse board, https://boards.greenhouse.io/lightrun (confirmed by hand)
 
 ## Notes from 2025
 

@@ -6,11 +6,15 @@ board_url: "https://jobs.ashbyhq.com/astronomer"
 comments: ""
 origin: "company-research"
 ---
+## Reviewed (26 December 2026)
+
+- **Job board:** https://jobs.ashbyhq.com/astronomer. All 19 job ads mention Airflow or astronomer.io.
+
 ## Checked (26 December 2026)
 
 - **Website:** https://www.astronomer.io/ (loads; address from the 2025 notes)
 - **In its own words:** “Apache Airflow® orchestrates the world’s data, ML, and AI pipelines. Astro is the best way to build, run, and observe them at scale.” (https://www.astronomer.io/)
-- **Jobs:** 19 open on its Ashby board, https://jobs.ashbyhq.com/astronomer (found by trying the company's name on the hiring system; confirm it is theirs)
+- **Jobs:** 19 open on its Ashby board, https://jobs.ashbyhq.com/astronomer (confirmed by hand)
 
 ## Notes from 2025
 

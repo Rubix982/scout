@@ -2,17 +2,21 @@
 name: "Crux"
 type: "employer"
 link: "https://www.cruxdata.com/"
-board_url: "https://jobs.ashbyhq.com/crux"
+board_url: ""
 comments: ""
 origin: "company-research"
 ---
+## Reviewed (26 December 2026)
+
+- **Website:** https://www.cruxdata.com/. It matches the 2025 notes (external data onboarding), and the old cruxinformatics.com address redirects to it.
+- **Not this company:** https://www.crux.com/ (finance for clean energy and critical infrastructure)
+- **Not its job board:** https://jobs.ashbyhq.com/crux. Its 30 job ads are for data-centre roles in Palo Alto, and none mentions Cruxdata.
+
 ## Checked (26 December 2026)
 
-- **Website:** https://www.cruxdata.com/ (loads; address from the 2025 notes)
-- https://cruxinformatics.com now redirects to https://www.cruxdata.com/
-- **Also at this name:** https://www.crux.com/. Check which site is this company
+- **Website:** https://www.cruxdata.com/ (loads; address confirmed by hand)
 - **Its home page title:** “Cruxdata - Home” (https://www.cruxdata.com/)
-- **Jobs:** 30 open on its Ashby board, https://jobs.ashbyhq.com/crux (found by trying the company's name on the hiring system; confirm it is theirs)
+- **Jobs:** careers page at https://www.cruxdata.com/careers; no job board Scout recognises
 
 ## Notes from 2025
 

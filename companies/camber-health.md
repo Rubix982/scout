@@ -1,14 +1,21 @@
 ---
 name: "Camber Health"
 type: "employer"
-link: "https://camberhealth.com"
+link: "https://camber.health/"
 board_url: "https://jobs.ashbyhq.com/camber"
 comments: ""
 origin: "company-research"
 ---
+## Reviewed (26 December 2026)
+
+- **Website:** https://camber.health/. Camber, billing software for specialty care clinics; its job ads give this address. camberhealth.com, the address in the 2025 notes, did not answer, and the notes describe care management rather than billing.
+- **Job board:** https://jobs.ashbyhq.com/camber. Its job ads name camber.health.
+
 ## Checked (26 December 2026)
 
-- **Website:** https://camberhealth.com did not load (ConnectTimeout: HTTPSConnectionPool(host='camberhealth.com', port=443): Max retries exceeded wit); address from the 2025 notes
+- **Website:** https://camber.health/ (loads; address confirmed by hand)
+- **In its own words:** “Purpose-built billing software for specialty care clinics and group practices. Reduce claim denials, automate revenue cycle management, and get care providers paid faster.” (https://camber.health/)
+- **Jobs:** 7 open on its Ashby board, https://jobs.ashbyhq.com/camber (confirmed by hand)
 
 ## Notes from 2025
 

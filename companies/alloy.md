@@ -6,12 +6,16 @@ board_url: "https://boards.greenhouse.io/alloy"
 comments: ""
 origin: "company-research"
 ---
+## Reviewed (26 December 2026)
+
+- **Website:** https://www.alloy.com/. alloy.co serves the same site.
+- **Job board:** https://boards.greenhouse.io/alloy. The board is named "Alloy", and all 28 job ads describe its fraud and identity platform.
+
 ## Checked (26 December 2026)
 
-- **Website:** https://www.alloy.com/ (loads; address from the 2025 notes)
-- **Also at this name:** https://alloy.co/. Check which site is this company
+- **Website:** https://www.alloy.com/ (loads; address confirmed by hand)
 - **In its own words:** “Alloy is the global AI-powered risk management platform that accelerates onboarding, stops financial crime, and simplifies compliance.” (https://www.alloy.com/)
-- **Jobs:** 28 open on its Greenhouse board, https://boards.greenhouse.io/alloy (found by trying the company's name on the hiring system; confirm it is theirs)
+- **Jobs:** 28 open on its Greenhouse board, https://boards.greenhouse.io/alloy (confirmed by hand)
 
 ## Notes from 2025
 

@@ -2,15 +2,19 @@
 name: "Sentra"
 type: "employer"
 link: "https://sentra.io/"
-board_url: "https://jobs.ashbyhq.com/sentra"
+board_url: ""
 comments: ""
 origin: "company-research"
 ---
+## Reviewed (26 December 2026)
+
+- **Not its job board:** https://jobs.ashbyhq.com/sentra. Its job ads describe a San Francisco startup hiring for LLM work, and none mentions sentra.io or data security.
+
 ## Checked (26 December 2026)
 
 - **Website:** https://sentra.io/ (loads; address from the 2025 notes)
 - **In its own words:** “Sentra's agentic data security platform shows what sensitive data every AI agent can reach, right-sizes access, and enforces controls—inside your environment.” (https://sentra.io/)
-- **Jobs:** 3 open on its Ashby board, https://jobs.ashbyhq.com/sentra (found by trying the company's name on the hiring system; confirm it is theirs)
+- **Jobs:** careers page at https://sentra.io/careers; no job board Scout recognises
 
 ## Notes from 2025
 

@@ -6,11 +6,15 @@ board_url: "https://boards.greenhouse.io/thenuclearcompany"
 comments: ""
 origin: "company-research"
 ---
+## Reviewed (26 December 2026)
+
+- **Job board:** https://boards.greenhouse.io/thenuclearcompany. The board is named "The Nuclear Company".
+
 ## Checked (26 December 2026)
 
 - **Website:** https://www.thenuclearcompany.com/ (loads; address from the 2025 notes)
 - **Its home page title:** “The Nuclear Company | America’s nuclear infrastructure platform” (https://www.thenuclearcompany.com/)
-- **Jobs:** 54 open on its Greenhouse board, https://boards.greenhouse.io/thenuclearcompany (found by trying the company's name on the hiring system; confirm it is theirs)
+- **Jobs:** 54 open on its Greenhouse board, https://boards.greenhouse.io/thenuclearcompany (confirmed by hand)
 
 ## Notes from 2025
 

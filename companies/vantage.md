@@ -1,14 +1,22 @@
 ---
 name: "Vantage"
 type: "employer"
-link: "https://vantagemarkets.com"
+link: "https://www.vantage.sh/"
 board_url: "https://jobs.ashbyhq.com/vantage"
 comments: ""
 origin: "company-research"
 ---
+## Reviewed (26 December 2026)
+
+- **Website:** https://www.vantage.sh/. Vantage, the cloud-cost platform. The 2025 notes below describe Vantage Markets, a forex and CFD broker, which is a different company.
+- **Not this company:** https://www.vantagemarkets.com/ (a forex and CFD broker)
+- **Job board:** https://jobs.ashbyhq.com/vantage. Its job ads describe Vantage's infrastructure-cost platform.
+
 ## Checked (26 December 2026)
 
-- **Website:** https://vantagemarkets.com did not load (HTTPError: 403 Client Error: Forbidden for url: https://vantagemarkets.com/); address from the 2025 notes
+- **Website:** https://www.vantage.sh/ (loads; address confirmed by hand)
+- **In its own words:** “Vantage is a self-service cloud cost platform that gives developers the tools they need to analyze, report on and optimize AWS, Azure, and GCP costs.” (https://www.vantage.sh/)
+- **Jobs:** 4 open on its Ashby board, https://jobs.ashbyhq.com/vantage (confirmed by hand)
 
 ## Notes from 2025
 

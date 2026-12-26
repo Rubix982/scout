@@ -6,11 +6,15 @@ board_url: "https://boards.greenhouse.io/phasev"
 comments: ""
 origin: "company-research"
 ---
+## Reviewed (26 December 2026)
+
+- **Job board:** https://boards.greenhouse.io/phasev. The board is named "PhaseV", and all 11 job ads mention PhaseV or clinical trials.
+
 ## Checked (26 December 2026)
 
 - **Website:** https://phasevtrials.com/ (loads; address from the 2025 notes)
 - **In its own words:** “PhaseV brings statistical, causal and simulation methods and AI-assisted workflows into one clinical development platform to reduce risk, rework and delays.” (https://phasevtrials.com/)
-- **Jobs:** 11 open on its Greenhouse board, https://boards.greenhouse.io/phasev (found by trying the company's name on the hiring system; confirm it is theirs)
+- **Jobs:** 11 open on its Greenhouse board, https://boards.greenhouse.io/phasev (confirmed by hand)
 
 ## Notes from 2025
 

@@ -2,16 +2,22 @@
 name: "Nous Research"
 type: "employer"
 link: "https://nousresearch.com/"
-board_url: "https://jobs.ashbyhq.com/nous"
+board_url: "https://jobs.ashbyhq.com/nousresearch"
 comments: ""
 origin: "company-research"
 ---
+## Reviewed (26 December 2026)
+
+- **Website:** https://nousresearch.com/
+- **Not this company:** https://nous.dev/ (a Russian-language site offering AI development)
+- **Job board:** https://jobs.ashbyhq.com/nousresearch. 11 of its 12 job ads mention Nous Research or Hermes.
+- **Not its job board:** https://jobs.ashbyhq.com/nous, which belongs to Nous, a UK company that handles household bills.
+
 ## Checked (26 December 2026)
 
-- **Website:** https://nousresearch.com/ (loads; address guessed from the name)
-- **Also at this name:** https://nous.dev/. Check which site is this company
+- **Website:** https://nousresearch.com/ (loads; address confirmed by hand)
 - **In its own words:** “Nous Research is a pioneer in open AI training and research. We created Hermes Agent, the most widely used open source agent harness in the world. We are on a mission to create and proliferate open access to intelligence.” (https://nousresearch.com/)
-- **Jobs:** 12 open on its Ashby board, https://jobs.ashbyhq.com/nousresearch (found by trying the company's name on the hiring system; confirm it is theirs)
+- **Jobs:** 12 open on its Ashby board, https://jobs.ashbyhq.com/nousresearch (confirmed by hand)
 
 ## Notes from 2025
 

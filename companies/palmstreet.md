@@ -6,12 +6,16 @@ board_url: "https://jobs.ashbyhq.com/palmstreet"
 comments: ""
 origin: "company-research"
 ---
+## Reviewed (26 December 2026)
+
+- **Job board:** https://jobs.ashbyhq.com/palmstreet. All 8 job ads mention Palmstreet, live shopping or auctions.
+
 ## Checked (26 December 2026)
 
 - **Website:** https://palmstreet.com/ (loads; address mentioned in the 2025 notes)
 - https://palmstreet.app now redirects to https://palmstreet.com/
 - **In its own words:** “Palmstreet is a live shopping and selling community, for hobbyists who love plants, critters, handbags, jewelry, and collectibles, with real human support and fair fees.” (https://palmstreet.com/)
-- **Jobs:** 8 open on its Ashby board, https://jobs.ashbyhq.com/palmstreet (found by trying the company's name on the hiring system; confirm it is theirs)
+- **Jobs:** 8 open on its Ashby board, https://jobs.ashbyhq.com/palmstreet (confirmed by hand)
 
 ## Notes from 2025
 

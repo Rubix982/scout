@@ -6,12 +6,16 @@ board_url: "https://jobs.ashbyhq.com/legora"
 comments: ""
 origin: "company-research"
 ---
+## Reviewed (26 December 2026)
+
+- **Job board:** https://jobs.ashbyhq.com/legora. All 325 job ads name Legora.
+
 ## Checked (26 December 2026)
 
 - **Website:** https://legora.com/ (loads; address mentioned in the 2025 notes)
 - The address in the 2025 notes, https://legora.net/, describes a different business (“Legora – Legora”); this one matches the notes better
 - **In its own words:** “Legal work, without limits. Legora is the collaborative AI that helps lawyers research, review, and draft faster. Book a demo and see it live.” (https://legora.com/)
-- **Jobs:** 320 open on its Ashby board, https://jobs.ashbyhq.com/legora (found by trying the company's name on the hiring system; confirm it is theirs)
+- **Jobs:** 325 open on its Ashby board, https://jobs.ashbyhq.com/legora (confirmed by hand)
 
 ## Notes from 2025
 

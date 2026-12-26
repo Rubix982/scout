@@ -6,12 +6,16 @@ board_url: "https://boards.greenhouse.io/ethic"
 comments: ""
 origin: "company-research"
 ---
+## Reviewed (26 December 2026)
+
+- **Job board:** https://boards.greenhouse.io/ethic. The board is named "Ethic", and its job ads are about direct indexing for financial advisers.
+
 ## Checked (26 December 2026)
 
 - **Website:** https://www.ethic.com/ (loads; address from the 2025 notes)
 - https://ethic.com now redirects to https://www.ethic.com/
 - **In its own words:** “Customized, tax-smart, and values-aligned investing for advisors and institutions. Learn more about Ethic today.” (https://www.ethic.com/)
-- **Jobs:** 2 open on its Greenhouse board, https://boards.greenhouse.io/ethic (found by trying the company's name on the hiring system; confirm it is theirs)
+- **Jobs:** 2 open on its Greenhouse board, https://boards.greenhouse.io/ethic (confirmed by hand)
 
 ## Notes from 2025
 

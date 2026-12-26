@@ -2,13 +2,19 @@
 name: "Bestow"
 type: "employer"
 link: "https://bestow.com"
-board_url: ""
+board_url: "https://jobs.ashbyhq.com/bestow"
 comments: ""
 origin: "company-research"
 ---
+## Reviewed (26 December 2026)
+
+- **Website:** https://bestow.com. It refuses automated visits, so the check cannot load it.
+- **Job board:** https://jobs.ashbyhq.com/bestow. All 7 job ads describe Bestow's life-insurance platform.
+
 ## Checked (26 December 2026)
 
-- **Website:** https://bestow.com did not load (HTTPError: 403 Client Error: Forbidden for url: https://bestow.com/); address from the 2025 notes
+- **Website:** https://bestow.com did not load (HTTPError: 403 Client Error: Forbidden for url: https://bestow.com/); address confirmed by hand
+- **Jobs:** 7 open on its Ashby board, https://jobs.ashbyhq.com/bestow (confirmed by hand)
 
 ## Notes from 2025
 

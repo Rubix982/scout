@@ -2,15 +2,19 @@
 name: "Universal"
 type: "employer"
 link: "https://www.universal.xyz/"
-board_url: "https://boards.greenhouse.io/universal"
+board_url: ""
 comments: ""
 origin: "company-research"
 ---
+## Reviewed (26 December 2026)
+
+- **Not its job board:** https://boards.greenhouse.io/universal, which belongs to an architecture and interiors studio in London.
+
 ## Checked (26 December 2026)
 
 - **Website:** https://www.universal.xyz/ (loads; address from the 2025 notes)
 - **In its own words:** “Trade any token from your onchain wallet” (https://www.universal.xyz/)
-- **Jobs:** 2 open on its Greenhouse board, https://boards.greenhouse.io/universal (found by trying the company's name on the hiring system; confirm it is theirs)
+- **Jobs:** no careers page or job board found from the home page
 
 ## Notes from 2025
 

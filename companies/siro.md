@@ -6,11 +6,15 @@ board_url: "https://jobs.ashbyhq.com/siro"
 comments: ""
 origin: "company-research"
 ---
+## Reviewed (26 December 2026)
+
+- **Job board:** https://jobs.ashbyhq.com/siro. All 14 job ads name Siro.
+
 ## Checked (26 December 2026)
 
 - **Website:** https://www.siro.ai/ (loads; address from the 2025 notes)
 - **In its own words:** “Siro is AI sales coaching for in-person sales teams. Record every customer conversation and use AI to run, evaluate, and improve your business.” (https://www.siro.ai/)
-- **Jobs:** 14 open on its Ashby board, https://jobs.ashbyhq.com/siro (found by trying the company's name on the hiring system; confirm it is theirs)
+- **Jobs:** 14 open on its Ashby board, https://jobs.ashbyhq.com/siro (confirmed by hand)
 
 ## Notes from 2025
 
