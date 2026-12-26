@@ -54,7 +54,9 @@ SUPPORTED_PLATFORMS = frozenset(
 
 ENDPOINTS: Dict[Platform, str] = {
     Platform.GREENHOUSE: "https://boards-api.greenhouse.io/v1/boards/{token}/jobs",
-    Platform.GREENHOUSE_EU: "https://boards-api.eu.greenhouse.io/v1/boards/{token}/jobs",
+    # There is no EU API host (boards-api.eu.greenhouse.io does not resolve, checked
+    # 2026-12-25); the main API serves EU boards, with job links on the EU host.
+    Platform.GREENHOUSE_EU: "https://boards-api.greenhouse.io/v1/boards/{token}/jobs",
     Platform.LEVER: "https://api.lever.co/v0/postings/{token}?mode=json",
     Platform.ASHBY: "https://api.ashbyhq.com/posting-api/job-board/{token}",
     Platform.WORKABLE: "https://apply.workable.com/api/v1/widget/accounts/{token}?details=true",

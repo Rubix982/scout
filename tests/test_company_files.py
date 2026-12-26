@@ -82,3 +82,22 @@ def test_website_is_read_from_the_research():
     assert imp.website("Headquarters: Austin\nWebsite: flowai.tech") == "https://flowai.tech"
     assert imp.website("- Website: https://www.example.com/about.") == "https://www.example.com/about"
     assert imp.website("no address here") == ""
+
+
+def test_a_company_the_feed_found_first_is_claimed_by_your_list(tmp_path):
+    init_tables()
+    con = get_con()
+    con.execute("DELETE FROM companies WHERE company_name = 'Example Lab'")
+    con.execute(
+        "INSERT INTO companies (company_name, comments, link, entity_type, board_url, source) "
+        "VALUES ('Example Lab', '', '', 'employer', '', '80000hours')"
+    )
+    companies.write_company(companies.CompanyFile(name="Example Lab", type="employer",
+                                                  board_url="https://jobs.ashbyhq.com/examplelab"), tmp_path)
+    first = companies.sync_from_files(tmp_path)
+    assert [r["company_name"] for r in first.to_insert] == ["Example Lab"]
+    assert con.execute("SELECT source, board_url FROM companies WHERE company_name = 'Example Lab'").fetchone() == (
+        "sheet", "https://jobs.ashbyhq.com/examplelab")
+    second = companies.sync_from_files(tmp_path)
+    assert not second.to_insert and second.unchanged == 1
+    con.execute("DELETE FROM companies WHERE company_name = 'Example Lab'")

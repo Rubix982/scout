@@ -35,6 +35,10 @@ class SheetTable:
     #: outside it are neither compared nor deleted -- without this, companies
     #: discovered from a feed would be deleted as "absent from the sheet".
     owns: str = ""
+    #: SET clause that marks a row as this sync's. A company on your own list
+    #: that a feed registered first is claimed, or it would count as "new" on
+    #: every sync while staying invisible to it (the feed never updates rows).
+    claim: str = ""
     # db column -> validator. Applied after `normalize`; raising ValueError
     # fails the sync with the offending row named, rather than coercing a bad
     # value into something plausible.
@@ -61,6 +65,7 @@ COMPANIES = SheetTable(
     table="companies",
     primary_key="company_name",
     owns="source = 'sheet'",
+    claim="source = 'sheet'",
     columns={
         "Company Name": "company_name",
         "Comments": "comments",
@@ -171,6 +176,11 @@ def apply_plan(spec: SheetTable, plan: SyncPlan) -> None:
 
     for record in plan.to_insert + plan.to_update:
         con.execute(upsert, [record[c] for c in spec.db_columns])
+        if spec.claim:
+            con.execute(
+                f"UPDATE {spec.table} SET {spec.claim} WHERE {spec.primary_key} = ?",
+                [record[spec.primary_key]],
+            )
     guard = f" AND {spec.owns}" if spec.owns else ""
     for key in plan.to_delete:
         con.execute(
