@@ -2,11 +2,17 @@
 name: "Camber Health"
 type: "employer"
 link: "https://camberhealth.com"
-board_url: ""
+board_url: "https://jobs.ashbyhq.com/camber"
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://camberhealth.com did not load (ConnectTimeout: HTTPSConnectionPool(host='camberhealth.com', port=443): Max retries exceeded wit); address from the 2025 notes
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Camber Health is a healthcare technology company focused on transforming care delivery for people with complex health needs, particularly those living with chronic conditions. The company’s mission is to make high-quality, personalized care accessible and effective by leveraging technology, data, and a patient-centered approach.
 
@@ -31,7 +37,7 @@ General Inquiries: info@camberhealth.com (Standard format; confirm on official s
 
 Headquarters: San Francisco, California, United States
 
-## Contact
+### Contact
 
 Current Role Openings at Camber Health
 Camber Health is growing and often seeks talent in the following areas (roles may vary, check their LinkedIn Jobs page or company website for the most current listings):

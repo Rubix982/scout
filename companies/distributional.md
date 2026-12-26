@@ -1,12 +1,20 @@
 ---
 name: "Distributional"
 type: "employer"
-link: "https://www.distributional.com"
+link: "https://distributional.com/"
 board_url: ""
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://distributional.com/ (loads; address from the 2025 notes)
+- **In its own words:** “Distributional is now Talaria Scientific. Read the announcement, and browse the selected archive of technical writing from the Distributional era.” (https://distributional.com/)
+- **Jobs:** no careers page or job board found from the home page
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Distributional is a technology company specializing in artificial intelligence (AI) testing and evaluation. Founded in 2023, the company offers a modern enterprise platform designed to make AI systems safe, reliable, and secure by enabling comprehensive testing and risk assessment before deployment. Their platform helps AI product teams identify, understand, and mitigate AI risks at scale, ensuring high-quality AI products.
 
@@ -29,7 +37,7 @@ LinkedIn: Distributional LinkedIn
 
 The company operates as a fully remote organization with employees across the US and Canada.
 
-## Contact
+### Contact
 
 Current Role Openings at Distributional
 Distributional is actively growing and hires across various functions including:

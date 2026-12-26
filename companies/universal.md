@@ -1,12 +1,20 @@
 ---
 name: "Universal"
 type: "employer"
-link: "https://universal.xyz"
-board_url: ""
+link: "https://www.universal.xyz/"
+board_url: "https://boards.greenhouse.io/universal"
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://www.universal.xyz/ (loads; address from the 2025 notes)
+- **In its own words:** “Trade any token from your onchain wallet” (https://www.universal.xyz/)
+- **Jobs:** 2 open on its Greenhouse board, https://boards.greenhouse.io/universal (found by trying the company's name on the hiring system; confirm it is theirs)
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Universal is a pioneering technology company building the infrastructure for creators and brands to launch, manage, and scale digital communities and experiences across web3 and the broader internet. The company’s platform empowers artists, creators, and brands to connect directly with their audiences through innovative tools for membership, engagement, and monetization.
 
@@ -31,7 +39,7 @@ General Inquiries: hello@universal.xyz (standard format; confirm via website)
 
 Headquarters: Los Angeles, California, United States
 
-## Contact
+### Contact
 
 Current Role Openings at Universal
 Universal is a fast-growing startup and regularly seeks talent in the following areas (roles may vary; check their LinkedIn Jobs page or company website for current listings):

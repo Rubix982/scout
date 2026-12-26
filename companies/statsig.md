@@ -1,12 +1,20 @@
 ---
 name: "Statsig"
 type: "employer"
-link: ""
+link: "https://statsig.com/"
 board_url: ""
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://statsig.com/ (loads; address mentioned in the 2025 notes)
+- **In its own words:** “Statsig is your modern product development platform, with an integrated toolkit for experimentation, feature management, product analytics, session replays, and much more. Trusted by thousands of companies, from OpenAI to series A startups.” (https://statsig.com/)
+- **Jobs:** careers page at https://statsig.com/careers; no job board Scout recognises
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Statsig is a product development platform founded in 2021 and headquartered in Bellevue, Washington. It offers integrated tools for experimentation, feature flagging, product analytics, and session replays, helping companies like OpenAI, Microsoft, and Notion accelerate product growth by making data-driven decisions. Statsig was founded by ex-Facebook engineers and has raised over $153 million in funding, including a recent Series C round.
 
@@ -23,7 +31,7 @@ Additional Notes
 - Employees work onsite in Bellevue, Washington, with some remote flexibility depending on the role.
 - Investors include Sequoia Capital, Madrona Venture Group, and ICONIQ Growth.
 
-## Contact
+### Contact
 
 Contact Information
 - Headquarters Address:

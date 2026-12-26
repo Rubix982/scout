@@ -1,12 +1,20 @@
 ---
 name: "Everyrealm Inc."
 type: "employer"
-link: "https://everyrealm.com"
+link: "https://everyrealm.com/"
 board_url: ""
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://everyrealm.com/ (loads; address from the 2025 notes)
+- **In its own words:** “Everyrealm invests in, owns, and operates technology that connects communities and assets using cutting-edge technology infrastructure, including AI and blockchain.” (https://everyrealm.com/)
+- **Jobs:** no careers page or job board found from the home page
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Everyrealm is a technology company specializing in creating innovative solutions for avid social gamers within the web3 domain . Since 2021, they have focused on developing tools for identity, ranking, relationships, and events in virtual worlds, working across various platforms, chains, and protocols to enhance online social experiences . Their offerings include publishing community-driven video game titles and investing in and developing virtual land plots in NFT-based metaverse game worlds . Everyrealm aims to build online realms where people can live their best lives by replicating the magnetism of thoughtfully designed physical spaces in online worlds .
 
@@ -32,7 +40,7 @@ Marketing and Communications
 
 Interested candidates should check the company's LinkedIn page or website for the most up-to-date job listings.
 
-## Contact
+### Contact
 
 Current Role Openings at Everyrealm Inc.
 Specific current role openings are not detailed in the search results, but Everyrealm typically hires in the following areas:

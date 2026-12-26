@@ -1,12 +1,20 @@
 ---
 name: "OrcaAI"
 type: "employer"
-link: "https://orca-ai.io"
+link: "https://www.orca-ai.io/"
 board_url: ""
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://www.orca-ai.io/ (loads; address from the 2025 notes)
+- **In its own words:** “The Orca AI platform empowers crews with enhanced vision and operation teams with actionable insights” (https://www.orca-ai.io/)
+- **Jobs:** careers page at https://orcaai.teamme.link/; no job board Scout recognises
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Company Details
 - Industry: Maritime Technology / Autonomous Shipping / AI & Computer Vision

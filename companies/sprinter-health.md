@@ -1,12 +1,20 @@
 ---
 name: "Sprinter Health"
 type: "employer"
-link: "https://sprinterhealth.com"
+link: "https://sprinterhealth.com/"
 board_url: ""
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://sprinterhealth.com/ (loads; address from the 2025 notes)
+- **In its own words:** “Sprinter Health combines technology and a full-stack medical practice to reimagine care at home. We partner with healthcare organizations to drive engagement with preventive care by providing convenient in-home visits that close care gaps and equip providers with actionable data to support better health.” (https://sprinterhealth.com/)
+- **Jobs:** no careers page or job board found from the home page
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Company Details
 - Industry: Healthcare / Mobile Healthcare / At-Home Preventive Care

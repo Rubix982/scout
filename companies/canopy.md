@@ -1,12 +1,21 @@
 ---
 name: "Canopy"
 type: "employer"
-link: "https://withcanopy.com"
+link: "https://www.withcanopy.com/"
 board_url: ""
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://www.withcanopy.com/ (loads; address from the 2025 notes)
+- **Also at this name:** https://canopy.ai/. Check which site is this company
+- **Its home page title:** “Home | Canopy Innovations” (https://www.withcanopy.com/)
+- **Jobs:** no careers page or job board found from the home page
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Company Details
 - Industry: Software Development / AI / Workflow Automation / Productivity Tools

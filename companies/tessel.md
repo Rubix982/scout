@@ -1,12 +1,20 @@
 ---
 name: "Tessel"
 type: "employer"
-link: "https://tessel.dev"
+link: "https://tessel.dev/"
 board_url: ""
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://tessel.dev/ (loads; address from the 2025 notes)
+- **Also at this name:** https://tessel.com/en. Check which site is this company
+- **Jobs:** no careers page or job board found from the home page
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Company Details
 - Industry: Software Development / Cloud Infrastructure / DevOps

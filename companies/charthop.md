@@ -1,12 +1,20 @@
 ---
 name: "ChartHop"
 type: "employer"
-link: "https://www.charthop.com"
-board_url: ""
+link: "https://www.charthop.com/"
+board_url: "https://jobs.ashbyhq.com/ChartHop"
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://www.charthop.com/ (loads; address from the 2025 notes)
+- **In its own words:** “ChartHop is the organizational intelligence company. We connect your people and business data from any source into a living model of your whole organization, with HCM and planning workflows, analytics and agentic AI throughout.” (https://www.charthop.com/)
+- **Jobs:** 1 open on its Ashby board, https://jobs.ashbyhq.com/ChartHop
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 ChartHop is a dynamic People Operations Platform that connects and visualizes all your people data to empower organizations through insights, alignment, and action. Founded in 2018, ChartHop provides tools for integration, compensation reviews, headcount planning, performance evaluations, and employee engagement. Their platform serves a broad range of users including people operations teams, finance leaders, talent acquisition teams, managers, employees, and executives across various sectors.
 
@@ -31,7 +39,7 @@ Website: www.charthop.com
 
 LinkedIn: ChartHop LinkedIn
 
-## Contact
+### Contact
 
 Current Role Openings at ChartHop
 ChartHop regularly hires for roles across various functions including:

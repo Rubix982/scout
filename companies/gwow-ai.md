@@ -1,12 +1,20 @@
 ---
 name: "Gwow AI"
 type: "employer"
-link: "https://getgrowai.com"
+link: "https://gwowai.com/"
 board_url: ""
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://gwowai.com/ (loads; address mentioned in the 2025 notes)
+- **In its own words:** “Customize your own stories for your child using GWOW AI !!” (https://gwowai.com/)
+- **Jobs:** no careers page or job board found from the home page
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Company Details
 - Industry: Artificial Intelligence / AI-Powered Solutions
@@ -42,7 +50,7 @@ Additional Context
 Summary
 Gwow AI is a remote-friendly AI startup riding the wave of strong AI funding and innovation in (phone number removed). Focused on building scalable AI-powered automation and analytics tools, Gwow AI offers potential part-time or flexible roles in AI engineering, data science, and product management. To explore opportunities, monitor LinkedIn and AI job platforms, and proactively network with their team.
 
-## Contact
+### Contact
 
 Gwow AI: Contact and Networking Information
 Official Website and Social Media

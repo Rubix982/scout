@@ -1,12 +1,21 @@
 ---
 name: "Alloy"
 type: "employer"
-link: "https://alloy.com"
-board_url: ""
+link: "https://www.alloy.com/"
+board_url: "https://boards.greenhouse.io/alloy"
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://www.alloy.com/ (loads; address from the 2025 notes)
+- **Also at this name:** https://alloy.co/. Check which site is this company
+- **In its own words:** “Alloy is the global AI-powered risk management platform that accelerates onboarding, stops financial crime, and simplifies compliance.” (https://www.alloy.com/)
+- **Jobs:** 28 open on its Greenhouse board, https://boards.greenhouse.io/alloy (found by trying the company's name on the hiring system; confirm it is theirs)
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Alloy is a fintech software company founded in 2015 that provides identity verification and fraud prevention solutions to banks, credit unions, and fintech companies. Their platform connects businesses to over 200 data sources to automate customer identity verification during onboarding, monitor transactions for suspicious activity, and support credit and compliance decisions. Alloy’s goal is to reduce fraud and streamline risk management processes for financial institutions.
 
@@ -33,7 +42,7 @@ Headquarters: New York, NY, USA
 
 LinkedIn: Alloy LinkedIn
 
-## Contact
+### Contact
 
 Current Role Openings at Alloy
 Alloy frequently hires for roles in areas such as:

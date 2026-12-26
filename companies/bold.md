@@ -1,12 +1,20 @@
 ---
 name: "Bold"
 type: "employer"
-link: "https://agebold.com"
-board_url: ""
+link: "https://www.agebold.com/"
+board_url: "https://boards.greenhouse.io/agebold"
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://www.agebold.com/ (loads; address from the 2025 notes)
+- **In its own words:** “Bold is your home for personalized, science-backed workouts shown to reduce fall risk. Assess your strength, mobility, and balance with a free 1-minute test.” (https://www.agebold.com/)
+- **Jobs:** 4 open on its Greenhouse board, https://boards.greenhouse.io/agebold
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Bold is a digital health company dedicated to healthy aging, with a mission to help older adults live stronger, longer lives. Founded in 2019 and based in Santa Monica, California, Bold delivers personalized, evidence-based exercise programs designed to prevent falls, manage chronic conditions, and improve overall quality of life for older adults. The company partners with health plans, providers, and employers to scale access to preventive care and support healthy, independent aging.
 
@@ -33,7 +41,7 @@ Company Size: 11-50 employees
 
 Founders: (name removed) (CEO), (name removed)
 
-## Contact
+### Contact
 
 Current Role Openings at Bold
 Bold is a fast-growing company and typically hires for roles in:

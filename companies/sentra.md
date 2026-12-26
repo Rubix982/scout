@@ -1,12 +1,20 @@
 ---
 name: "Sentra"
 type: "employer"
-link: "https://sentra.io"
-board_url: ""
+link: "https://sentra.io/"
+board_url: "https://jobs.ashbyhq.com/sentra"
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://sentra.io/ (loads; address from the 2025 notes)
+- **In its own words:** “Sentra's agentic data security platform shows what sensitive data every AI agent can reach, right-sizes access, and enforces controls—inside your environment.” (https://sentra.io/)
+- **Jobs:** 3 open on its Ashby board, https://jobs.ashbyhq.com/sentra (found by trying the company's name on the hiring system; confirm it is theirs)
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Company Details
 - Industry: Data Security / Cloud Security / AI-Powered Data Protection

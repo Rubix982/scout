@@ -1,12 +1,21 @@
 ---
 name: "Ethic"
 type: "employer"
-link: "https://ethic.com"
-board_url: ""
+link: "https://www.ethic.com/"
+board_url: "https://boards.greenhouse.io/ethic"
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://www.ethic.com/ (loads; address from the 2025 notes)
+- https://ethic.com now redirects to https://www.ethic.com/
+- **In its own words:** “Customized, tax-smart, and values-aligned investing for advisors and institutions. Learn more about Ethic today.” (https://www.ethic.com/)
+- **Jobs:** 2 open on its Greenhouse board, https://boards.greenhouse.io/ethic (found by trying the company's name on the hiring system; confirm it is theirs)
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Company Details
 - Industry: Financial Services / Fintech / ESG Investing

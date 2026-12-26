@@ -30,7 +30,7 @@ def _get_session() -> requests.Session:
     return _session
 
 
-def get(url: str, params: Optional[dict] = None) -> requests.Response:
+def get(url: str, params: Optional[dict] = None, timeout: float = TIMEOUT_SECONDS) -> requests.Response:
     """GET with the pause, the timeout and raise_for_status."""
     host = urlparse(url).netloc
     gap = _MIN_GAP_SECONDS.get(host, _DEFAULT_GAP_SECONDS)
@@ -38,7 +38,7 @@ def get(url: str, params: Optional[dict] = None) -> requests.Response:
     if wait > 0:
         time.sleep(wait)
     try:
-        response = _get_session().get(url, params=params, timeout=TIMEOUT_SECONDS)
+        response = _get_session().get(url, params=params, timeout=timeout)
     finally:
         _last_call[host] = time.monotonic()
     response.raise_for_status()

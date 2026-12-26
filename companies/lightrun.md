@@ -1,12 +1,20 @@
 ---
 name: "LightRun"
 type: "employer"
-link: "https://lightrun.com"
-board_url: ""
+link: "https://lightrun.com/"
+board_url: "https://boards.greenhouse.io/lightrun"
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://lightrun.com/ (loads; address from the 2025 notes)
+- **In its own words:** “Lightrun builds AI agents with operational context to prevent and resolve failures across your enterprise software, systems, and processes.” (https://lightrun.com/)
+- **Jobs:** 1 open on its Greenhouse board, https://boards.greenhouse.io/lightrun (found by trying the company's name on the hiring system; confirm it is theirs)
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Company Details
 Industry: Software Development / Developer Observability / DevOps

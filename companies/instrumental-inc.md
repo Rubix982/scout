@@ -1,12 +1,20 @@
 ---
 name: "Instrumental Inc"
 type: "employer"
-link: "https://instrumental.com"
+link: "https://instrumental.com/"
 board_url: ""
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://instrumental.com/ (loads; address from the 2025 notes)
+- **In its own words:** “Find and fix known and unknown issues, improve yields, and transform manufacturing operations using Manufacturing AI and Data Platform.” (https://instrumental.com/)
+- **Jobs:** careers page at https://instrumental.com/careers; no job board Scout recognises
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Company Details
 - Industry: Software Development / Manufacturing AI / Data Analytics

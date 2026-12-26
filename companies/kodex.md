@@ -1,12 +1,20 @@
 ---
 name: "Kodex"
 type: "employer"
-link: "https://kodexglobal.com"
-board_url: ""
+link: "https://www.kodexglobal.com/"
+board_url: "https://jobs.ashbyhq.com/kodex"
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://www.kodexglobal.com/ (loads; address from the 2025 notes)
+- **In its own words:** “Kodex is the law enforcement data request management platform that verifies LE agents, processes requests, and protects your subscribers from fraud.” (https://www.kodexglobal.com/)
+- **Jobs:** 1 open on its Ashby board, https://jobs.ashbyhq.com/kodex
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Kodex is a technology company headquartered in Boston, Massachusetts, specializing in legal operations software that helps companies securely manage and respond to data requests from law enforcement and government agencies. Founded in 2020, Kodex offers a comprehensive platform designed to streamline workflows, communication, and secure file transfers related to legal data requests such as subpoenas and emergency data requests (EDRs).
 
@@ -39,7 +47,7 @@ Company Size: 11-50 employees
 
 Founded: 2020
 
-## Contact
+### Contact
 
 Current Role Openings at Kodex
 Kodex is actively growing and typically hires for roles in:

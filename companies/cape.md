@@ -1,12 +1,20 @@
 ---
 name: "Cape"
 type: "employer"
-link: "https://cape.co"
-board_url: ""
+link: "https://www.cape.co/"
+board_url: "https://jobs.ashbyhq.com/Cape"
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://www.cape.co/ (loads; address from the 2025 notes)
+- **In its own words:** “Cape is premium wireless coverage with an added layer of personal security. Talk, text, and live with the confidence that you’re protected.” (https://www.cape.co/)
+- **Jobs:** 28 open on its Ashby board, https://jobs.ashbyhq.com/Cape
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Cape is a privacy-first mobile network and telecommunications company based in the United States, focused on providing secure, private, and transparent mobile phone service without compromising user data privacy.
 
@@ -34,7 +42,7 @@ General inquiries can typically be made via website contact forms or support ema
 
 Social media and podcast appearances provide further insights into leadership and company philosophy.
 
-## Contact
+### Contact
 
 Current Role Openings at Cape
 Specific job openings are not detailed in the search results, but the company is actively growing and likely hiring in areas such as:

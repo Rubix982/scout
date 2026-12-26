@@ -6,7 +6,13 @@ board_url: ""
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://bestow.com did not load (HTTPError: 403 Client Error: Forbidden for url: https://bestow.com/); address from the 2025 notes
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Company Details
 - Industry: Software Development / Life Insurance Technology

@@ -2,11 +2,17 @@
 name: "Vantage"
 type: "employer"
 link: "https://vantagemarkets.com"
-board_url: ""
+board_url: "https://jobs.ashbyhq.com/vantage"
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://vantagemarkets.com did not load (HTTPError: 403 Client Error: Forbidden for url: https://vantagemarkets.com/); address from the 2025 notes
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Vantage is a global, multi-asset broker providing clients with access to a nimble and powerful trading platform for CFDs on Forex, Commodities, Indices, Shares, and Cryptocurrencies. With over 10 years of market experience, Vantage offers a trusted trading ecosystem designed to empower traders to capitalize on market opportunities with speed and simplicity.
 
@@ -29,7 +35,7 @@ Company Size: 201-500 employees
 
 LinkedIn: Vantage LinkedIn
 
-## Contact
+### Contact
 
 Current Role Openings at Vantage
 While specific roles are not listed in the search results, Vantage typically hires across functions such as:

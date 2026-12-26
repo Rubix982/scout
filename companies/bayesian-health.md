@@ -1,12 +1,20 @@
 ---
 name: "Bayesian Health"
 type: "employer"
-link: "https://www.bayesianhealth.com"
-board_url: ""
+link: "https://www.bayesianhealth.com/"
+board_url: "https://jobs.ashbyhq.com/bayesianhealth"
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://www.bayesianhealth.com/ (loads; address from the 2025 notes)
+- **In its own words:** “Bayesian monitors every patient continuously, surfaces only those who need attention, and gives clinicians the guidance to act â consistently, at scale.” (https://www.bayesianhealth.com/)
+- **Jobs:** 4 open on its Ashby board, https://jobs.ashbyhq.com/bayesianhealth
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Bayesian Health is a healthcare technology company that offers an adaptive AI/ML platform designed to forecast declining trajectories within a hospital or health system’s patient population . Their research-backed platform empowers providers with the ability to identify and intervene with next-best actions in a timely way . By sending accurate and actionable clinical signals for a wide range of critical condition areas within the EMR and existing workflows, physicians and care team members are able to catch life-threatening complications much earlier, leading to better patient outcomes and reductions in healthcare costs . The company aims to transform healthcare through AI-based clinical augmentation .
 
@@ -29,7 +37,7 @@ Headquarters:
 
 Website: www.bayesianhealth.com
 
-## Contact
+### Contact
 
 Current Role Openings at Bayesian Health
 Specific current role openings are not detailed in the search results. For up-to-date job listings, visiting Bayesian Health’s LinkedIn page or their website careers section is recommended.

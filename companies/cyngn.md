@@ -1,12 +1,20 @@
 ---
 name: "Cyngn"
 type: "employer"
-link: "https://www.cyngn.com"
+link: "https://www.cyngn.com/"
 board_url: ""
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://www.cyngn.com/ (loads; address from the 2025 notes)
+- **In its own words:** “The DriveMod Autonomous Tugger takes over your back-and-forth workflows to save on labor costs, and keep things moving. Get one on your floor in 2 weeks, with no special infrastructure, or long term commitment.” (https://www.cyngn.com/)
+- **Jobs:** careers page at https://www.cyngn.com/company/careers; no job board Scout recognises
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Cyngn is a technology company specializing in autonomous vehicle software and solutions, focusing on delivering scalable, safe, and efficient autonomous mobility for industrial and commercial applications. Their platform integrates AI, computer vision, and robotics to enable autonomous operations in complex environments such as warehouses, logistics hubs, and industrial sites.
 
@@ -32,7 +40,7 @@ Headquarters: 4600 Cushing Parkway, Fremont, CA 94538, USA
 
 Website: www.cyngn.com
 
-## Contact
+### Contact
 
 Current Role Openings at Cyngn
 Cyngn is actively hiring for roles across engineering, product development, and operations. Some of the open positions include:

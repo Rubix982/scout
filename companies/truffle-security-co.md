@@ -1,12 +1,20 @@
 ---
 name: "Truffle Security Co."
 type: "employer"
-link: "https://www.trufflesecurity.com"
-board_url: ""
+link: "https://trufflesecurity.com/"
+board_url: "https://boards.greenhouse.io/trufflesecurity"
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://trufflesecurity.com/ (loads; address from the 2025 notes)
+- **In its own words:** “Truffle Security protects your company from secret leaks with TruffleHogâ¢ Enterprise. Scan Git repos in real-time. Detect Live API Keys across SaaS, code and cloud. Remediate your secrets and NHIs.” (https://trufflesecurity.com/)
+- **Jobs:** the site links a Greenhouse board (https://boards.greenhouse.io/trufflesecurity), but it has no open roles
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Truffle Security Co. is a cybersecurity company focused on providing advanced runtime security and vulnerability detection solutions for cloud-native applications. Their platform helps organizations protect their software supply chain by identifying vulnerabilities, misconfigurations, and potential threats in real time, ensuring secure deployment and operation of modern applications.
 
@@ -32,7 +40,7 @@ Headquarters: San Francisco, California, USA
 
 Website: www.trufflesecurity.com
 
-## Contact
+### Contact
 
 Current Role Openings at Truffle Security Co.
 Truffle Security is actively hiring for various roles in engineering, product, and customer success. Some of the open positions include:

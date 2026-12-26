@@ -1,12 +1,20 @@
 ---
 name: "TensorWave"
 type: "employer"
-link: "https://tensorwave.com"
-board_url: ""
+link: "https://tensorwave.com/"
+board_url: "https://jobs.ashbyhq.com/tensorwave"
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://tensorwave.com/ (loads; address from the 2025 notes)
+- **In its own words:** “Accelerate LLMs and AI research with AMD Instinct GPUs on TensorWave's scalable cloud.” (https://tensorwave.com/)
+- **Jobs:** 47 open on its Ashby board, https://jobs.ashbyhq.com/tensorwave
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Company Details
 - Industry: Cloud Computing / AI Infrastructure / High-Performance Computing (HPC)

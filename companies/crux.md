@@ -1,12 +1,22 @@
 ---
 name: "Crux"
 type: "employer"
-link: "https://cruxinformatics.com"
-board_url: ""
+link: "https://www.cruxdata.com/"
+board_url: "https://jobs.ashbyhq.com/crux"
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://www.cruxdata.com/ (loads; address from the 2025 notes)
+- https://cruxinformatics.com now redirects to https://www.cruxdata.com/
+- **Also at this name:** https://www.crux.com/. Check which site is this company
+- **Its home page title:** “Cruxdata - Home” (https://www.cruxdata.com/)
+- **Jobs:** 30 open on its Ashby board, https://jobs.ashbyhq.com/crux (found by trying the company's name on the hiring system; confirm it is theirs)
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Crux is a data operations platform designed to help enterprises access, integrate, and operationalize data from diverse sources efficiently. The company focuses on simplifying data workflows by automating data ingestion, transformation, and delivery, enabling organizations to make faster, data-driven decisions.
 
@@ -36,7 +46,7 @@ LinkedIn: Crux LinkedIn
 
 General Inquiries: Typically via website contact form or info@cruxinformatics.com (verify on official site)
 
-## Contact
+### Contact
 
 Crux regularly hires for roles in areas such as:
 

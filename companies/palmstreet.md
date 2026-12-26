@@ -1,12 +1,21 @@
 ---
 name: "Palmstreet"
 type: "employer"
-link: ""
-board_url: ""
+link: "https://palmstreet.com/"
+board_url: "https://jobs.ashbyhq.com/palmstreet"
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://palmstreet.com/ (loads; address mentioned in the 2025 notes)
+- https://palmstreet.app now redirects to https://palmstreet.com/
+- **In its own words:** “Palmstreet is a live shopping and selling community, for hobbyists who love plants, critters, handbags, jewelry, and collectibles, with real human support and fair fees.” (https://palmstreet.com/)
+- **Jobs:** 8 open on its Ashby board, https://jobs.ashbyhq.com/palmstreet (found by trying the company's name on the hiring system; confirm it is theirs)
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Palmstreet is a leading live shopping platform specializing in rare plants, handmade crafts, and unique goods. Founded in 2020 by veterans from Instagram and Apple, Palmstreet began as a plant identification app and quickly evolved into a dynamic live commerce marketplace. The platform empowers entrepreneurs and small businesses with innovative tools and a community-driven experience, enabling real-time engagement with customers through livestream selling, auctions, and inventory management features.
 
@@ -30,7 +39,7 @@ Social media: active presence on LinkedIn and other platforms
 
 Headquarters: San Francisco, California, USA
 
-## Contact
+### Contact
 
 Current Role Openings at Palmstreet
 Palmstreet is hiring across engineering and product roles, with a focus on building scalable, innovative live shopping experiences. Some current openings include:

@@ -1,12 +1,20 @@
 ---
 name: "Flow (flow.club)"
 type: "employer"
-link: "https://flow.club"
+link: "https://www.flow.club/"
 board_url: ""
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://www.flow.club/ (loads; address from the 2025 notes)
+- **In its own words:** “Work solo, not alone. Join virtual co-working and body doubling sessions designed to drop you into flow” (https://www.flow.club/)
+- **Jobs:** no careers page or job board found from the home page
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Company Details
 - Industry: Software Development / Productivity / AI

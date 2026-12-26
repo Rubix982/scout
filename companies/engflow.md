@@ -1,12 +1,20 @@
 ---
 name: "EngFlow"
 type: "employer"
-link: "https://engflow.com"
-board_url: ""
+link: "https://www.engflow.com/"
+board_url: "https://jobs.ashbyhq.com/engflow"
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://www.engflow.com/ (loads; address from the 2025 notes)
+- **In its own words:** “Faster builds and tests, shareable build and test results, Bazel improvements: created by the Bazel experts, we deliver solutions that keep engineers in flow.” (https://www.engflow.com/)
+- **Jobs:** 11 open on its Ashby board, https://jobs.ashbyhq.com/engflow
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 EngFlow is a software development company specializing in accelerating build and test processes to improve developer productivity. Founded in 2020 by core engineers behind Bazel (Google’s open-source build system), EngFlow provides a remote execution, caching, and observability platform that distributes builds and tests across clusters of machines, significantly reducing build times and cloud costs.
 
@@ -31,7 +39,7 @@ Website: engflow.com
 
 LinkedIn: EngFlow LinkedIn
 
-## Contact
+### Contact
 
 Current Role Openings at EngFlow
 EngFlow is actively hiring for roles including:

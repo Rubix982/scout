@@ -1,12 +1,19 @@
 ---
 name: "Flow (flowai.tech)"
 type: "employer"
-link: "https://flowai.tech"
+link: "https://flowai.tech/"
 board_url: ""
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://flowai.tech/ (loads; address from the 2025 notes)
+- **Jobs:** no careers page or job board found from the home page
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Flow is a cutting-edge enterprise AI technology company specializing in AI-powered sales prospecting solutions designed to maximize productivity and efficiency for B2B sales teams. Founded in 2022 and headquartered in Austin, Texas, Flow offers a state-of-the-art SaaS platform called Flow Turbo™, which integrates advanced AI, deep learning, and proprietary technologies to automate and streamline sales workflows.
 
@@ -35,7 +42,7 @@ Company Size: 51-200 employees
 
 LinkedIn: Flow LinkedIn
 
-## Contact
+### Contact
 
 Current Role Openings at Flow
 Flow is actively growing and typically hires for roles including:

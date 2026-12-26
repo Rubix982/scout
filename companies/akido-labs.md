@@ -1,12 +1,20 @@
 ---
 name: "Akido Labs"
 type: "employer"
-link: "https://akidolabs.com"
-board_url: ""
+link: "https://www.akidolabs.com/"
+board_url: "https://boards.greenhouse.io/akidolabs"
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://www.akidolabs.com/ (loads; address from the 2025 notes)
+- **In its own words:** “Akido is the first AI native healthcare system that anticipates needs, responds with precision, and is always accessible to all, regardless of financial means or geography.” (https://www.akidolabs.com/)
+- **Jobs:** 30 open on its Greenhouse board, https://boards.greenhouse.io/akidolabs
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Company Details
 - Industry: Healthcare Technology / Artificial Intelligence / Medical Care

@@ -1,12 +1,21 @@
 ---
 name: "Linera"
 type: "employer"
-link: "https://linera.io"
+link: "https://linera.io/"
 board_url: ""
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://linera.io/ (loads; address from the 2025 notes)
+- **Status:** the site says “An update on Linera Announcement An update on Linera To the Linera community, We're very sad to share that Linera has ceased operations.”
+- **In its own words:** “Linera has ceased operations. A message to the Linera community.” (https://linera.io/)
+- **Jobs:** no careers page or job board found from the home page
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Linera is a cutting-edge blockchain technology company focused on building the next-generation scalable blockchain protocol for web3 applications. Founded in 2022 by Dr. (name removed), a former Meta/Novi engineer and cryptography expert, Linera aims to solve the scalability and performance challenges facing decentralized applications (dApps) by introducing a novel approach to parallelism and execution.
 
@@ -40,7 +49,7 @@ Company Size: 11-50 employees
 
 Founder & CEO: Dr. (name removed)
 
-## Contact
+### Contact
 
 Current Role Openings at Linera
 Linera is a remote-friendly, fast-growing team and typically hires for roles such as:

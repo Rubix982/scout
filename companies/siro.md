@@ -1,12 +1,20 @@
 ---
 name: "Siro"
 type: "employer"
-link: "https://www.siro.ai"
-board_url: ""
+link: "https://www.siro.ai/"
+board_url: "https://jobs.ashbyhq.com/siro"
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://www.siro.ai/ (loads; address from the 2025 notes)
+- **In its own words:** “Siro is AI sales coaching for in-person sales teams. Record every customer conversation and use AI to run, evaluate, and improve your business.” (https://www.siro.ai/)
+- **Jobs:** 14 open on its Ashby board, https://jobs.ashbyhq.com/siro (found by trying the company's name on the hiring system; confirm it is theirs)
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Siro is a technology company based in New York City that develops an AI-powered coaching platform for field sales professionals. Their app records and analyzes live sales conversations to help improve sales training and performance. Founded in 2020, Siro has raised significant funding and is focused on scaling its impact in the sales technology sector.
 
@@ -22,7 +30,7 @@ Additional Notes
 - The company emphasizes improving social mobility and financial freedom through sales careers, so highlighting relevant experience in sales tech or AI could be beneficial.
 - For media or partnership inquiries, check their website for specific contact forms.
 
-## Contact
+### Contact
 
 Headquarters Address:
 61 West 23rd Street, Floor 5, New York, NY 10010, United States

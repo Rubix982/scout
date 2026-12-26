@@ -1,12 +1,21 @@
 ---
 name: "Legora"
 type: "employer"
-link: "https://legora.net"
-board_url: ""
+link: "https://legora.com/"
+board_url: "https://jobs.ashbyhq.com/legora"
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://legora.com/ (loads; address mentioned in the 2025 notes)
+- The address in the 2025 notes, https://legora.net/, describes a different business (“Legora – Legora”); this one matches the notes better
+- **In its own words:** “Legal work, without limits. Legora is the collaborative AI that helps lawyers research, review, and draft faster. Book a demo and see it live.” (https://legora.com/)
+- **Jobs:** 320 open on its Ashby board, https://jobs.ashbyhq.com/legora (found by trying the company's name on the hiring system; confirm it is theirs)
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Legora is a legal technology company building the world’s first truly collaborative AI workspace for lawyers. Their AI-powered platform helps legal professionals globally with document review, research, drafting, and other legal workflows. They serve over 250 clients in nearly 20 countries and are backed by top investors like Benchmark, Redpoint, and Y Combinator. The company is rapidly growing with offices in Stockholm, London, and New York.
 
@@ -27,7 +36,7 @@ Additional Details
 - They respond to recruitment inquiries typically within a week.
 - Offices are located centrally in Stockholm, London, and New York, with a hybrid or remote work model depending on the role.
 
-## Contact
+### Contact
 
 Office Address:
 19, Vitosha Blvd., Floor 1 (entrance from Denkoglu Street), Sofia 1000, Bulgaria

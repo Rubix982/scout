@@ -1,12 +1,20 @@
 ---
 name: "CO:CREATE"
 type: "employer"
-link: "https://cocreate.ink"
+link: "https://www.cocreate.ink/"
 board_url: ""
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://www.cocreate.ink/ (loads; address from the 2025 notes)
+- **In its own words:** “Free tattoo booking for Artists. Booking Requests, Wanna Do designs, payments — all in one place. Zero commissions. Keep 100% of what you earn” (https://www.cocreate.ink/)
+- **Jobs:** no careers page or job board found from the home page
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 CO:CREATE is a platform connecting clients with tattoo artists. It aims to provide a trusted space for artists to showcase their work and manage bookings, and for clients to easily find and book top artists. The platform ensures seamless bookings and secure payments. Backed by a $25M seed round led by a16z crypto, CO:CREATE seeks to redefine how tattoos come to life.
 
@@ -30,7 +38,7 @@ LinkedIn: CO:CREATE LinkedIn
 
 Headquarters Location: 2810 North Church Street, Wilmington
 
-## Contact
+### Contact
 
 Job openings are not specified in the search results, but CO:CREATE likely hires for roles in areas such as:
 

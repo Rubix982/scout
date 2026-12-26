@@ -1,12 +1,22 @@
 ---
 name: "knownwell"
 type: "employer"
-link: ""
-board_url: ""
+link: "https://www.knownwell.co/"
+board_url: "https://jobs.ashbyhq.com/knownwell"
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://www.knownwell.co/ (loads; address mentioned in the 2025 notes)
+- https://knownwell.health now redirects to https://www.knownwell.co/
+- **Also at this name:** https://knownwell.com/. Check which site is this company
+- **In its own words:** “Searching for primary care or obesity medicine, we are here to serve you with warmth and expertise. No shame. No blame. Just care. Become a Patient Today!” (https://www.knownwell.co/)
+- **Jobs:** 4 open on its Ashby board, https://jobs.ashbyhq.com/knownwell
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Knownwell is a weight-inclusive healthcare company focused on providing comprehensive, empathetic care that eliminates weight bias. It offers integrative care plans combining in-person and virtual primary care, metabolic health services, nutrition counseling, and behavioral health support. Knownwell uses evidence-based medicine with compassion to help patients achieve their health and wellness goals regardless of size. The company also leverages AI to synthesize natural communications, enterprise data, and public information into actionable client intelligence, enhancing client portfolio management and business health insights.
 
@@ -30,7 +40,7 @@ Website contact form available at knownwell.com/contact
 
 Headquarters: Boston, Massachusetts, USA
 
-## Contact
+### Contact
 
 Current Role Openings at Knownwell
 Knownwell is actively hiring across various disciplines, with a focus on healthcare and technology roles. Some of the open positions include:

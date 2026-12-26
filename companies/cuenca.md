@@ -1,12 +1,20 @@
 ---
 name: "Cuenca"
 type: "employer"
-link: "https://cuenca.com"
+link: "https://cuenca.com/"
 board_url: ""
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://cuenca.com/ (loads; address from the 2025 notes)
+- **In its own words:** “La Ãºnica cuenta que necesitas en MÃ©xico” (https://cuenca.com/)
+- **Jobs:** no careers page or job board found from the home page
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Cuenca is a fintech company and challenger digital bank based in Mexico City, Mexico, founded in 2018. It offers fast, reliable, convenient, and safe digital financial services designed to provide accessible banking solutions for everyone in Mexico. Cuenca’s platform includes electronic funds payment accounts with features such as easy account opening, SPEI bank transfers, bill payments, and 24/7 access to funds through a mobile app.
 
@@ -27,7 +35,7 @@ Website: cuenca.com
 
 LinkedIn: Cuenca LinkedIn
 
-## Contact
+### Contact
 
 Current Role Openings at Cuenca
 Cuenca is actively hiring for various roles, including but not limited to:

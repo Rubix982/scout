@@ -1,12 +1,20 @@
 ---
 name: "FilmHub"
 type: "employer"
-link: "https://filmhub.com"
-board_url: ""
+link: "https://filmhub.com/"
+board_url: "https://jobs.ashbyhq.com/filmhub"
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://filmhub.com/ (loads; address from the 2025 notes)
+- **In its own words:** “Filmhub is the global sales and distribution company for film & TV, licensing to 130+ channels across 200+ territories.” (https://filmhub.com/)
+- **Jobs:** 1 open on its Ashby board, https://jobs.ashbyhq.com/filmhub
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Filmhub is a technology-powered, worldwide all-rights film and TV distribution company that has revolutionized the traditional film distribution industry by automating asset management, delivery, and reporting for content creators. Founded in 2016 by film composer and producer (name removed) and Silicon Valley entrepreneur (name removed), Filmhub empowers filmmakers to retain their rights while monetizing their films on global streaming platforms with unprecedented transparency.
 
@@ -31,7 +39,7 @@ General inquiries: Typically via website contact form or LinkedIn
 
 Key Leadership: (name removed) (Founder & CEO)
 
-## Contact
+### Contact
 
 Current Role Openings at Filmhub
 Filmhub is actively hiring for roles that support their mission to help filmmakers distribute content globally. Current or recent openings include:

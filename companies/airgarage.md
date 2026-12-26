@@ -1,12 +1,20 @@
 ---
 name: "AirGarage"
 type: "employer"
-link: "https://airgarage.com"
-board_url: ""
+link: "https://www.airgarage.com/"
+board_url: "https://jobs.ashbyhq.com/airgarage"
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://www.airgarage.com/ (loads; address from the 2025 notes)
+- **In its own words:** “AirGarage provides full-service parking management for property owners, streamlining operations and maximizing revenue. Get a free parking analysis today.” (https://www.airgarage.com/)
+- **Jobs:** 25 open on its Ashby board, https://jobs.ashbyhq.com/airgarage
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 AirGarage is an American parking management company founded in 2017 by (name removed), (name removed), and (name removed). Headquartered in San Francisco, California, AirGarage partners with real estate owners to operate and optimize their parking lots and garages. The company leverages technology, including a license plate recognition camera system, to automate vehicle entry and exit detection, streamline enforcement, and maximize parking revenue.
 
@@ -33,7 +41,7 @@ LinkedIn: AirGarage LinkedIn
 
 Company Size: Approximately 47-62 employees
 
-## Contact
+### Contact
 
 Current Role Openings at AirGarage
 AirGarage is actively hiring for roles in:

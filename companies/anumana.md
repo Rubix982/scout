@@ -1,12 +1,20 @@
 ---
 name: "Anumana"
 type: "employer"
-link: "https://anumana.ai"
+link: "https://anumana.ai/"
 board_url: ""
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://anumana.ai/ (loads; address from the 2025 notes)
+- **In its own words:** “Anumana is a new AI-driven health technology company from nference, developing and delivering ECG algorithms enabling early diagnosis and intervention.” (https://anumana.ai/)
+- **Jobs:** careers page at https://anumana.ai/careers/; no job board Scout recognises
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Company Details
 - Industry: Medical Equipment Manufacturing / AI-Driven Health Technology

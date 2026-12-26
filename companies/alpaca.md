@@ -1,12 +1,20 @@
 ---
 name: "Alpaca"
 type: "employer"
-link: "https://alpaca.markets"
-board_url: ""
+link: "https://alpaca.markets/"
+board_url: "https://boards.greenhouse.io/alpaca"
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://alpaca.markets/ (loads; address from the 2025 notes)
+- **In its own words:** “Build brokerage products with Alpaca’s self-clearing infrastructure, and automate trading across US stocks, options, and crypto through one agent-first API.” (https://alpaca.markets/)
+- **Jobs:** 72 open on its Greenhouse board, https://boards.greenhouse.io/alpaca
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Company Details
 - Industry: Financial Services / Fintech / Brokerage APIs

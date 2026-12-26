@@ -1,12 +1,21 @@
 ---
 name: "Nous Research"
 type: "employer"
-link: ""
-board_url: ""
+link: "https://nousresearch.com/"
+board_url: "https://jobs.ashbyhq.com/nous"
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://nousresearch.com/ (loads; address guessed from the name)
+- **Also at this name:** https://nous.dev/. Check which site is this company
+- **In its own words:** “Nous Research is a pioneer in open AI training and research. We created Hermes Agent, the most widely used open source agent harness in the world. We are on a mission to create and proliferate open access to intelligence.” (https://nousresearch.com/)
+- **Jobs:** 12 open on its Ashby board, https://jobs.ashbyhq.com/nousresearch (found by trying the company's name on the hiring system; confirm it is theirs)
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Nous Research is a company specializing in advanced artificial intelligence and machine learning technologies. They focus on developing AI solutions that enhance human decision-making, natural language understanding, and data analytics. Their work often involves cutting-edge research in areas such as:
 - Natural Language Processing (NLP)
@@ -32,7 +41,7 @@ Additional Information
 - You can also explore job listings on platforms like the Solana Network Opportunities job board where Nous Research posts openings.
 - For more updates and company news, their LinkedIn page is active and may provide additional contact or networking opportunities
 
-## Contact
+### Contact
 
 Contact Information
 - General Contact Email: contact@nousresearch.com (used for general inquiries)

@@ -1,12 +1,20 @@
 ---
 name: "BioAge Labs"
 type: "employer"
-link: "https://bioagelabs.com"
+link: "https://bioagelabs.com/"
 board_url: ""
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://bioagelabs.com/ (loads; address from the 2025 notes)
+- **In its own words:** “We are building a pipeline of therapies to treat cardiometabolic disease by targeting the biology of human aging.” (https://bioagelabs.com/)
+- **Jobs:** careers page at https://bioagelabs.com/careers; no job board Scout recognises
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 BioAge Labs is a clinical-stage biopharmaceutical company focused on developing therapeutics for metabolic diseases by targeting the biology of human aging. The company's pipeline includes novel, orally available, brain-penetrant small-molecule NLRP3 inhibitors for treating metabolic diseases and conditions driven by neuroinflammation, as well as novel APJ agonists for metabolic disorders. BioAge leverages a proprietary discovery platform built on human longevity data to identify and develop therapies addressing key pathways involved in metabolic aging.
 
@@ -25,7 +33,7 @@ Investor Relations: ir.bioagelabs.com
 
 Headquarters: Richmond, California
 
-## Contact
+### Contact
 
 Current Role Openings at BioAge Labs
 Specific current role openings are not detailed in the search results. For up-to-date job listings, visiting BioAge Labs’ website or their LinkedIn page is recommended.

@@ -1,12 +1,20 @@
 ---
 name: "Endor Labs"
 type: "employer"
-link: "https://www.endorlabs.com"
-board_url: ""
+link: "https://www.endorlabs.com/"
+board_url: "https://boards.greenhouse.io/endorlabs"
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://www.endorlabs.com/ (loads; address from the 2025 notes)
+- **In its own words:** “Endor Labs is an application security platform built for AI-generated and human-written code, helping teams prioritize and fix real risk across the SDLC.” (https://www.endorlabs.com/)
+- **Jobs:** 29 open on its Greenhouse board, https://boards.greenhouse.io/endorlabs
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Endor Labs is a fast-growing application security (AppSec) company founded in 2021 and based in Palo Alto, California. They specialize in securing software supply chains and AI-generated code by building a comprehensive graph of software architectures to identify, prioritize, and fix critical vulnerabilities in complex, dependency-rich codebases. Their platform integrates deeply into developer workflows, offering proactive and contextual security intelligence with automated remediation capabilities. Endor Labs recently raised $93 million in a Series B funding round and serves major clients including OpenAI, Rubrik, and Mysten Labs.
 
@@ -22,7 +30,7 @@ Additional Notes
 - The company emphasizes eliminating developer frustrations by automating security in modern CI/CD pipelines and supporting the new era of AI-generated code ("vibe coding").
 - They are backed by top-tier investors including DFJ Growth, Lightspeed Venture Partners, Coatue, Dell Technologies Capital, and Salesforce Ventures.
 
-## Contact
+### Contact
 
 Contact Information
 - Headquarters: Palo Alto, California, USA

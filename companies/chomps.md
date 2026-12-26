@@ -1,12 +1,20 @@
 ---
 name: "Chomps"
 type: "employer"
-link: "https://chomps.com"
+link: "https://chomps.com/"
 board_url: ""
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://chomps.com/ (loads; address from the 2025 notes)
+- **In its own words:** “Made with grass-fed and finished beef and venison, and antibiotic-free chicken and turkey, Chomps meat sticks deliver 10g+ protein and 0g sugar.” (https://chomps.com/)
+- **Jobs:** careers page at https://chomps.com/pages/chomps-careers; no job board Scout recognises
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Company Details
 - Industry: Food and Beverage Services / Healthy Snacks

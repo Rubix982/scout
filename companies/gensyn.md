@@ -1,12 +1,20 @@
 ---
 name: "Gensyn"
 type: "employer"
-link: "https://gensyn.ai"
-board_url: ""
+link: "https://www.gensyn.ai/"
+board_url: "https://boards.eu.greenhouse.io/gensyn"
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://www.gensyn.ai/ (loads; address from the 2025 notes)
+- **In its own words:** “Gensyn AI is a machine learning research and production lab. Our mission is to build machines that predict the future.” (https://www.gensyn.ai/)
+- **Jobs:** 2 open on its Greenhouse (EU) board, https://boards.eu.greenhouse.io/gensyn
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Gensyn is a UK-based technology company pioneering a decentralized AI compute network designed to unite global computing resources into a scalable, blockchain-verified machine learning supercluster. Founded in 2020, Gensyn’s mission is to democratize access to machine learning infrastructure by leveraging blockchain protocols and cryptographic verification to enable developers to run AI training tasks across diverse hardware—from large data centers to personal gaming computers—without intermediaries.
 
@@ -33,7 +41,7 @@ Employees: Approximately 11-50 employees
 
 Remote Work: Fully remote-friendly with open remote positions
 
-## Contact
+### Contact
 
 Current Role Openings at Gensyn
 Gensyn is actively hiring for remote roles, particularly in areas such as:

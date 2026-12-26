@@ -1,12 +1,20 @@
 ---
 name: "Supio"
 type: "employer"
-link: "https://www.supio.com"
+link: "https://www.supio.com/"
 board_url: ""
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://www.supio.com/ (loads; address from the 2025 notes)
+- **In its own words:** “Supio is your unified legal AI platform that supports your whole case from intake to verdict. Fast and accurate Demands and MedChrons help win bigger settlements faster. Litigation Drafting makes drafting documents a breeze so you can focus on refinement and strategy.” (https://www.supio.com/)
+- **Jobs:** careers page at https://www.supio.com/careers; no job board Scout recognises
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Supio is a Seattle-based legal technology company founded in 2021 that develops AI-powered software to help law firms automate complex data analysis, prepare for trials, summarize depositions, and gain insights from case data. Their platform specializes in personal injury and mass tort law, supporting over 114 case types with AI models combined with human verification to ensure accuracy.
 
@@ -25,7 +33,7 @@ Additional Notes
 - Their CEO is (name removed), co-founder along with CTO (name removed), both with strong backgrounds in software and AI.
 - Supio’s funding and growth make it a promising opportunity for candidates interested in AI and legal technology.
 
-## Contact
+### Contact
 
 Contact Information
 Headquarters Address:

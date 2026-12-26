@@ -1,12 +1,21 @@
 ---
 name: "Monarch Money"
 type: "employer"
-link: "https://www.monarchmoney.com/"
-board_url: ""
+link: "https://www.monarch.com/"
+board_url: "https://jobs.ashbyhq.com/monarchmoney"
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://www.monarch.com/ (loads; address from the 2025 notes)
+- https://www.monarchmoney.com/ now redirects to https://www.monarch.com/
+- **In its own words:** “Manage your money with Monarch. Track accounts, build budgets, monitor investments, plan goals, and get a clearer view of your finances in one app.” (https://www.monarch.com/)
+- **Jobs:** 7 open on its Ashby board, https://jobs.ashbyhq.com/monarchmoney
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Monarch Money is a financial planning app that helps users budget, track spending and debt, and plan for the future. The company is based in San Francisco, CA, but operates with a fully remote team. They offer tools for both individual users and financial professionals.
 
@@ -28,7 +37,7 @@ For professionals in finance, Monarch offers a "Monarch for Professionals" progr
 
 Following Monarch Money on LinkedIn and job boards will help you stay updated on new job postings.
 
-## Contact
+### Contact
 
 Contact Information
 General Support Email: support@monarchmoney.com — for questions, comments, or general inquiries.

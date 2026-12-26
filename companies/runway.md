@@ -1,12 +1,20 @@
 ---
 name: "Runway"
 type: "employer"
-link: ""
-board_url: ""
+link: "https://runway.com/"
+board_url: "https://jobs.ashbyhq.com/runway-ml"
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://runway.com/ (loads; address guessed from the name)
+- **In its own words:** “Runway is building foundational Real-World Intelligence that is changing how the world’s top brands, companies, agencies and studios are able to tell their stories.” (https://runway.com/)
+- **Jobs:** 22 open on its Ashby board, https://jobs.ashbyhq.com/runway-ml
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Runway is a company focused on providing a modern, intuitive financial platform designed to make business accessible and understandable to everyone on a team, from finance to engineering. Their product enables users to model, plan, and align their business with features such as forecasting revenue, expenses, and burn rate, scenario analysis, and detailed reporting to support decision-making and capital raising. The platform emphasizes automation, ease of use, and collaboration across stakeholders, aiming to transform financial modeling into a powerful tool for scenario planning and business growth. It is designed for executives and teams to better understand and manage their financial operations efficiently.
 
@@ -30,7 +38,7 @@ For recruitment inquiries, the email is recruiting@runwayml.com.
 
 The company has offices in New York, San Francisco, London, and Seattle, with many team members working remotely.
 
-## Contact
+### Contact
 
 Current Role Openings at Runway
 Runway is actively hiring for various roles, particularly in engineering, machine learning, marketing, and customer experience. Some of the open positions include:

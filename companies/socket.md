@@ -1,12 +1,20 @@
 ---
 name: "Socket"
 type: "employer"
-link: ""
-board_url: ""
+link: "https://socket.dev/"
+board_url: "https://jobs.ashbyhq.com/socket"
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://socket.dev/ (loads; address guessed from the name)
+- **In its own words:** “Socket fights vulnerabilities and provides visibility, defense-in-depth, and proactive supply chain protection for JavaScript, Python, and Go dependen...” (https://socket.dev/)
+- **Jobs:** 27 open on its Ashby board, https://jobs.ashbyhq.com/socket
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Socket is a company that provides a scanning tool designed to detect security vulnerabilities in open source code, offering visibility, defense-in-depth, and proactive supply chain protection for open source dependencies. It helps companies secure their open source software by proactively monitoring open-source packages for threats such as backdoors and typo-squatting .
 
@@ -26,7 +34,7 @@ For customer service/billing, contact 1-800-SOCKET-3 or office@socket.net.
 
 The company's Columbia office is located at 2703 Clark Lane, Columbia, MO 65202; phone: (phone number removed).
 
-## Contact
+### Contact
 
 Current Role Openings at Socket
 Machine Operator

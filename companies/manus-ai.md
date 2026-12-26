@@ -1,12 +1,20 @@
 ---
 name: "Manus AI"
 type: "employer"
-link: "https://manus.im"
+link: "https://manus.im/"
 board_url: ""
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://manus.im/ (loads; address from the 2025 notes)
+- **In its own words:** “Manus is the action engine that goes beyond answers to execute tasks, automate workflows, and extend your human reach.” (https://manus.im/)
+- **Jobs:** no careers page or job board found from the home page
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Company Details
 - Industry: Software Development / Artificial Intelligence / Autonomous AI Agents

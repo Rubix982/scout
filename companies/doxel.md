@@ -1,12 +1,20 @@
 ---
 name: "Doxel"
 type: "employer"
-link: "https://doxel.ai"
-board_url: ""
+link: "https://doxel.ai/"
+board_url: "https://jobs.lever.co/doxel"
 comments: ""
 origin: "company-research"
 ---
-## About
+## Checked (26 December 2026)
+
+- **Website:** https://doxel.ai/ (loads; address from the 2025 notes)
+- **In its own words:** “Automated construction progress tracking brings actionable insights to executives and makes the job easier for the field.” (https://doxel.ai/)
+- **Jobs:** 10 open on its Lever board, https://jobs.lever.co/doxel
+
+## Notes from 2025
+
+Research notes kept in 2025. Not checked: some of it may be out of date or wrong.
 
 Doxel is a technology company specializing in automated construction progress tracking using artificial intelligence and computer vision. Founded in 2015 by (name removed), Doxel addresses the challenges of construction delays by providing precise, real-time visibility into project progress to help teams stay on schedule and budget.
 
@@ -31,7 +39,7 @@ Website: doxel.ai
 
 LinkedIn: Doxel LinkedIn
 
-## Contact
+### Contact
 
 Current Role Openings at Doxel
 Doxel is actively hiring across various functions including:
