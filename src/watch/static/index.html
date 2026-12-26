@@ -77,6 +77,16 @@ nav.tabs .n { color: var(--accent); margin-left: 8px; }
 .empty { max-width: 75ch; margin: 80px auto 0; color: var(--muted); font-size: 21px; text-align: center; }
 .empty + .empty { margin-top: 26px; }
 .showmore { display: block; margin: 50px auto 0; }
+.hsum { font-size: 18px; color: var(--muted); max-width: 120ch; margin: 40px 0 0; }
+.hsum b { color: var(--ink); font-weight: 600; }
+.changes details { margin: 10px 0; }
+.changes summary, .co summary { font-family: var(--label); font-size: 15px; color: var(--accent); cursor: pointer; }
+.changes ul, .roles { margin: 10px 0 4px; padding-left: 22px; }
+.changes li, .roles li { margin: 4px 0; }
+.roles .where { color: var(--muted); font-size: 16px; }
+.co h3 a { text-decoration: none; }
+.muted { color: var(--muted); }
+.readout a { color: var(--accent); }
 .toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); background: var(--panel-2); border: 1px solid var(--pick); color: var(--ink); padding: 14px 22px; font-family: var(--label); font-size: 15px; display: none; max-width: 80vw; }
 .toast.on { display: block; }
 @media (max-width: 900px) { .wrap { padding: 28px 22px 80px; } h1 { font-size: 52px; } }
@@ -93,14 +103,25 @@ nav.tabs .n { color: var(--accent); margin-left: 8px; }
     <button role="tab" data-tab="new">New<span class="n" id="n-new"></span></button>
     <button role="tab" data-tab="archive">Archive<span class="n" id="n-archive"></span></button>
     <button role="tab" data-tab="picked">Picked<span class="n" id="n-picked"></span></button>
+    <button role="tab" data-tab="hiring">Hiring<span class="n" id="n-hiring"></span></button>
   </nav>
-  <div class="filters">
+  <div class="filters" id="rfilters">
     <input type="search" id="q" placeholder="Search titles, summaries, authors, sources">
     <select id="field"><option value="">Every field</option></select>
     <select id="source"><option value="">Every source</option></select>
     <select id="status"></select>
     <label><input type="checkbox" id="closely"> Followed closely only</label>
     <span class="count" id="count"></span>
+  </div>
+  <div class="filters" id="hfilters" hidden>
+    <input type="search" id="hq" placeholder="Search companies, roles and locations">
+    <select id="hsource">
+      <option value="">Every company</option>
+      <option value="list">Companies on the list</option>
+      <option value="feed">Organisations on the 80,000 Hours board</option>
+    </select>
+    <label><input type="checkbox" id="hopen" checked> With open roles only</label>
+    <span class="count" id="hcount"></span>
   </div>
 
   <main id="list"></main>
@@ -127,7 +148,49 @@ const num = n => new Intl.NumberFormat("en-GB").format(n);
 
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 5000); }
 
+/* The public copy (window.SCOUT_STATIC, set by src/public_page.py) reads three JSON files
+   and answers the page's questions in the browser, the way src/watch/browse.py does. */
+const STATIC = window.SCOUT_STATIC || null;
+let staticData = null;
+async function loadStatic() {
+  if (!staticData) {
+    const get = n => fetch(STATIC + n + ".json").then(r => { if (!r.ok) throw new Error(`could not load ${n}.json`); return r.json(); });
+    const [meta, items, hiring] = await Promise.all(["meta", "items", "hiring"].map(get));
+    staticData = { meta, items, hiring };
+  }
+  return staticData;
+}
+const cmpDesc = key => (a, b) => {
+  const x = key(a), y = key(b);
+  for (let k = 0; k < x.length; k++) { if (x[k] < y[k]) return 1; if (x[k] > y[k]) return -1; }
+  return 0;
+};
+function staticItems(all, p) {
+  const tab = p.tab || "new";
+  let rows = tab === "picked" ? all.filter(i => i.pick) : all.filter(i => i.tab === tab);
+  if (tab === "picked") rows.sort(cmpDesc(i => [i.pick.picked_at]));
+  else if (tab === "new") rows.sort(cmpDesc(i => [i.first_seen.slice(0, 10), i.published || "", i.first_seen]));
+  else rows.sort(cmpDesc(i => [i.published || "", i.first_seen]));
+  if (p.field) rows = rows.filter(i => i.field === p.field);
+  if (p.source) rows = rows.filter(i => i.source_id === p.source);
+  if (p.status) rows = rows.filter(i => (tab === "picked" ? i.pick.status : i.status) === p.status);
+  if (p.closely === "1") rows = rows.filter(i => i.followed_closely);
+  for (const w of (p.q || "").toLowerCase().split(/\s+/).filter(Boolean))
+    rows = rows.filter(i => `${i.title} ${i.summary} ${i.authors} ${i.source}`.toLowerCase().includes(w));
+  const off = +p.offset || 0, lim = +p.limit || 60;
+  return { total: rows.length, items: rows.slice(off, off + lim) };
+}
+
 async function api(path, body) {
+  if (STATIC) {
+    if (body) throw new Error("This copy is read-only.");
+    const d = await loadStatic();
+    const url = new URL(path, location.href);
+    if (url.pathname.endsWith("/api/meta")) return d.meta;
+    if (url.pathname.endsWith("/api/hiring")) return d.hiring;
+    if (url.pathname.endsWith("/api/items")) return staticItems(d.items, Object.fromEntries(url.searchParams));
+    throw new Error("not available in this copy");
+  }
   const opts = body ? { method: "POST", headers: { "Content-Type": "application/json", "X-Scout-Page": "1" }, body: JSON.stringify(body) } : {};
   const r = await fetch(path, opts);
   const data = await r.json().catch(() => ({}));
@@ -144,7 +207,8 @@ async function loadMeta() {
   const when = lf.at ? `${fmtDay(lf.at)} at ${lf.at.slice(11, 16)}` : "never";
   $("#readout").innerHTML = `<b>${num(total)}</b> items collected from <b>${m.sources.length}</b> sources · last fetch ${esc(when)}: `
     + `${lf.ok} sources answered${lf.failed ? `, <span class="bad">${lf.failed} failed</span>` : ""}`
-    + (m.open_cards.length ? ` · open card: <b>${esc(m.open_cards.map(f => f.split("/").pop()).join(", "))}</b>` : "");
+    + (m.open_cards.length ? ` · open card: <b>${esc(m.open_cards.map(f => f.split("/").pop()).join(", "))}</b>` : "")
+    + (STATIC ? `<br>A read-only copy, built from the latest snapshot in <a href="${esc(m.repo)}">the Scout repository</a>.` : "");
   renderFilters();
 }
 
@@ -217,13 +281,18 @@ function cardHTML(it, n) {
   </article>`;
 }
 
+const PICK_STATUS = { picked: "picked", started: "writeup started", done: "done", dropped: "dropped" };
+
 function actionsHTML(it) {
   const p = it.pick;
+  if (STATIC) {  // read-only: show a pick, offer nothing
+    return p ? `<span class="mark"><span class="word"></span> ${esc(fmtDay(p.picked_at))}</span> <span class="chip ${esc(p.status)}">${esc(PICK_STATUS[p.status])}</span>` : "";
+  }
   if (!p) return `<button class="btn go" data-act="pick-form">Pick for a writeup</button>`;
   const line = `<span class="mark"><span class="word"></span> ${esc(fmtDay(p.picked_at))}</span>`
     + (p.why ? ` <span class="pickline">“${esc(p.why)}”</span>` : "");
   if (state.tab !== "picked") return line + ` <button class="btn quiet" data-act="${p.status === "picked" ? "unpick" : "goto-picked"}">${p.status === "picked" ? "Unpick" : "See in Picked"}</button>`;
-  const chip = `<span class="chip ${esc(p.status)}">${esc({ picked: "picked", started: "writeup started", done: "done", dropped: "dropped" }[p.status])}</span>`;
+  const chip = `<span class="chip ${esc(p.status)}">${esc(PICK_STATUS[p.status])}</span>`;
   if (p.status === "picked") return `${line} ${chip} <button class="btn go" data-act="start-form">Start writeup</button> <button class="btn quiet" data-act="unpick">Unpick</button>`;
   if (p.status === "started") return `${line} ${chip} <span class="folder">${esc(p.folder)}/CARD.md</span>
       <button class="btn" data-act="open">Open folder</button> <button class="btn" data-act="status" data-to="done">Mark done</button> <button class="btn quiet" data-act="status" data-to="dropped">Drop</button>`;
@@ -319,10 +388,106 @@ $("#list").addEventListener("click", async e => {
 });
 $("#list").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches(".form input")) e.target.parentElement.querySelector(".btn.go").click(); });
 
+/* ---- hiring: companies, their open roles, and what changed in the last run ---- */
+const hstate = { q: "", source: "", open: true, data: null };
+const REASONS = {
+  no_board_url: "no job board address", unrecognised_url: "a board address Scout does not recognise",
+  no_token_in_url: "a board address with no board name in it", platform_unsupported: "a job system Scout cannot read yet",
+  board_unreachable: "a board that did not answer", board_empty: "a board with no open roles",
+};
+const CHANGES = { appeared: "Appeared", closed: "Closed", reopened: "Reopened" };
+
+async function loadHiring() {
+  hstate.data = await api("/api/hiring");
+  $("#n-hiring").textContent = num(hstate.data.open.list + hstate.data.open.feed);
+}
+
+function companyStatus(c) {
+  if (c.source === "feed") return "from the 80,000 Hours board";
+  if (c.status === "resolved") {
+    const board = safeUrl(c.board_url);
+    return `reads its ${esc(c.platform)} board` + (board ? ` (<a href="${esc(board)}" target="_blank" rel="noopener noreferrer">open it</a>)` : "");
+  }
+  if (c.status === "not tracked") return `not tracked: listed as ${esc(c.type)}, not an employer`;
+  return `cannot see its roles: ${esc(REASONS[c.reason] || c.reason || "no board yet")}`;
+}
+
+function roleLine(r) {
+  const url = safeUrl(r.url);
+  const title = url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(r.title)}</a>` : esc(r.title);
+  const where = [r.location, r.department || r.tags, r.first_seen ? `seen ${fmtDay(r.first_seen)}` : ""].filter(Boolean).join(" · ");
+  return `<li>${title}${where ? ` <span class="where">${esc(where)}</span>` : ""}</li>`;
+}
+
+function renderHiring() {
+  const h = hstate.data, list = $("#list");
+  if (!h) { list.innerHTML = `<p class="empty">Reading the hiring data…</p>`; return; }
+  const words = hstate.q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hit = text => words.every(w => text.toLowerCase().includes(w));
+  let roleCount = 0;
+  const shown = h.companies.map(c => {
+    if (hstate.source && c.source !== hstate.source) return null;
+    const nameHit = !words.length || hit(`${c.name} ${c.link}`);
+    const roles = nameHit ? c.roles : c.roles.filter(r => hit(`${r.title} ${r.location} ${r.department} ${r.tags}`));
+    if (!nameHit && !roles.length) return null;
+    if (hstate.open && !roles.length) return null;
+    roleCount += roles.length;
+    return { c, roles };
+  }).filter(Boolean).sort((a, b) => b.roles.length - a.roles.length || a.c.name.localeCompare(b.c.name));
+  $("#hcount").textContent = `${num(shown.length)} ${shown.length === 1 ? "company" : "companies"} · ${num(roleCount)} ${roleCount === 1 ? "role" : "roles"}`;
+
+  const run = h.run;
+  let html = `<p class="hsum">${run ? `Last run ${run.id}, ${esc(fmtDay(run.at))} at ${esc(run.at.slice(11, 16))}: ${run.fetched} of ${run.attempted} company boards read${run.failed ? `, ${run.failed} failed` : ""}.` : "No run yet."}
+    Open roles: <b>${num(h.open.list)}</b> on the boards of companies on the list, and <b>${num(h.open.feed)}</b> on the 80,000 Hours board.
+    Roles on a board Scout has stopped following are left out.</p>`;
+  if (!words.length && !hstate.source) {
+    const groups = { appeared: [], closed: [], reopened: [] };
+    h.changes.forEach(c => groups[c.change] && groups[c.change].push(c));
+    html += `<h2 class="day">Changed in the last run</h2><div class="changes">` + Object.keys(CHANGES).map(k => {
+      const rows = groups[k];
+      if (!rows.length) return `<p class="muted">${CHANGES[k]}: none</p>`;
+      const byCo = {};
+      rows.forEach(r => (byCo[r.company] = byCo[r.company] || []).push(r.title));
+      return `<details${k === "appeared" ? " open" : ""}><summary>${CHANGES[k]} (${rows.length})</summary><ul>`
+        + Object.entries(byCo).map(([co, titles]) => `<li><b>${esc(co)}</b>: ${titles.map(esc).join("; ")}</li>`).join("")
+        + `</ul></details>`;
+    }).join("") + `</div>`;
+  }
+  html += `<h2 class="day">Companies</h2>`;
+  if (!shown.length) html += `<p class="empty">No company matches these filters.</p>`;
+  html += shown.map(({ c, roles }) => {
+    const site = safeUrl(c.link);
+    const name = site ? `<a href="${esc(site)}" target="_blank" rel="noopener noreferrer">${esc(c.name)}</a>` : esc(c.name);
+    const n = roles.length;
+    return `<article class="item co">
+      <div class="edge"><span>${c.source === "feed" ? "80,000 Hours board" : "on the list"}</span>${c.type && c.type !== "employer" ? `<span>${esc(c.type)}</span>` : ""}${c.platform && c.source !== "feed" ? `<span>${esc(c.platform)}</span>` : ""}</div>
+      <h3>${name}</h3>
+      <div class="tags"><span class="chip field">${num(n)} open ${n === 1 ? "role" : "roles"}</span><span>${companyStatus(c)}</span></div>
+      ${n ? `<details${words.length ? " open" : ""}><summary>${words.length && n !== c.roles.length ? `The ${num(n)} matching roles` : `Show the ${num(n)} open ${n === 1 ? "role" : "roles"}`}</summary><ul class="roles">${roles.map(roleLine).join("")}</ul></details>` : ""}
+    </article>`;
+  }).join("");
+  list.innerHTML = html;
+}
+
+for (const [id, key] of [["hq", "q"], ["hsource", "source"]]) {
+  const el = $("#" + id);
+  let wait;
+  el.addEventListener(id === "hq" ? "input" : "change", () => { clearTimeout(wait); wait = setTimeout(() => { hstate[key] = el.value; renderHiring(); }, id === "hq" ? 250 : 0); });
+}
+$("#hopen").onchange = e => { hstate.open = e.target.checked; renderHiring(); };
+
 /* ---- tabs and filters ---- */
 function selectTab(tab) {
   state.tab = tab; state.status = "";
   document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === tab));
+  $("#rfilters").hidden = tab === "hiring";
+  $("#hfilters").hidden = tab !== "hiring";
+  if (tab === "hiring") {
+    $("#showmore").hidden = true;
+    renderHiring();
+    if (!hstate.data) loadHiring().then(renderHiring).catch(err => toast(err.message));
+    return;
+  }
   $("#status").innerHTML = STATUS_OPTIONS[tab].map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("");
   $("#status").hidden = tab === "archive";
   renderFilters();
@@ -335,6 +500,7 @@ let typing; $("#q").oninput = e => { clearTimeout(typing); typing = setTimeout((
 $("#showmore").onclick = () => loadItems(false).catch(err => toast(err.message));
 
 loadMeta().then(() => selectTab("new")).catch(err => { $("#readout").textContent = err.message; });
+loadHiring().catch(() => { $("#n-hiring").textContent = ""; });
 </script>
 </body>
 </html>

@@ -31,6 +31,11 @@ sync:
 snapshot:
 	$(PY) -m src.cli snapshot
 
+.PHONY: page
+# The public page: the watch page, read-only, built from data/snapshot/ into _site/.
+page:
+	$(PY) -m src.public_page _site
+
 .PHONY: backup
 # A compressed copy of the database, without private fields, in data/snapshot/.
 backup:
