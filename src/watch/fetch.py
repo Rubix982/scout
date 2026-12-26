@@ -158,9 +158,11 @@ def _abstract(inverted: Optional[dict]) -> str:
     return " ".join(word for _, word in sorted(positions))
 
 
-def fetch_openalex(author_id: str) -> List[ItemSpec]:
+def fetch_openalex(openalex_id: str) -> List[ItemSpec]:
+    """An author's works (an A... id), or the works citing a paper (a W... id), newest first."""
+    field = "cites" if openalex_id.upper().startswith("W") else "author.id"
     params = {
-        "filter": f"author.id:{author_id}",
+        "filter": f"{field}:{openalex_id}",
         "sort": "publication_date:desc",
         "per-page": "25",
     }
@@ -186,7 +188,7 @@ def page_links(base: str, html: str, match_prefix: Optional[str]) -> List[ItemSp
     set, otherwise any link that is not navigation, social media or the page itself."""
     site = urlparse(base).netloc.removeprefix("www.")
     seen: Dict[str, ItemSpec] = {}
-    for href, text in page.read(html, base).links:
+    for href, text in page.read(html, base).content_links:  # not the site's menus and footers
         parsed = urlparse(href)
         if parsed.scheme in _SKIP_SCHEMES or not parsed.scheme.startswith("http"):
             continue

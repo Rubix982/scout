@@ -218,11 +218,13 @@ mode = "links"
 match_prefix = "/blog/"
 focused = true
 
+# Transluce's research list: every report and investigation, newest first. The
+# link reader leaves out the site's menus and footer.
 [[source]]
 name = "Transluce"
 topic = "interpretability"
 kind = "page"
-url = "https://transluce.org/"
+url = "https://transluce.org/research"
 mode = "links"
 focused = true
 
@@ -236,12 +238,23 @@ match_prefix = "/research/"
 focused = true
 priority = true
 
+# Neel Nanda publishes on LessWrong and the Alignment Forum (read through the
+# GreaterWrong mirror's feed of his posts, without comments) and in papers. His own
+# blog has been quiet since August 2025.
 [[source]]
-name = "Neel Nanda"
+name = "Neel Nanda: posts"
 topic = "interpretability"
-kind = "page"
-url = "https://www.neelnanda.io/"
-mode = "links"
+kind = "feed"
+url = "https://www.lesswrong.com/users/neel-nanda-1"
+fetch_url = "https://www.greaterwrong.com/users/neel-nanda-1?show=posts&format=rss"
+focused = true
+
+[[source]]
+name = "Neel Nanda: papers"
+topic = "interpretability"
+kind = "openalex"
+url = "https://openalex.org/A5044489746"
+fetch_url = "A5044489746"
 focused = true
 
 # The Bau lab's papers, through OpenAlex. Watching baulab.info's links caught its
@@ -254,12 +267,24 @@ url = "https://openalex.org/A5033305045"
 fetch_url = "A5033305045"
 focused = true
 
+# NDIF: research built with it (the works citing the NNsight and NDIF paper, through
+# OpenAlex), and NDIF's own research highlights. Its home page's links were mostly
+# menus, sponsors and repositories, and its paper list is drawn in the browser.
 [[source]]
-name = "NDIF"
+name = "NDIF: research using it"
+topic = "interpretability"
+kind = "openalex"
+url = "https://openalex.org/W4405896755"
+fetch_url = "W4405896755"
+focused = true
+
+[[source]]
+name = "NDIF: highlights"
 topic = "interpretability"
 kind = "page"
-url = "https://ndif.us/"
+url = "https://ndif.us/research/highlights/"
 mode = "links"
+match_prefix = "/research/highlights/"
 focused = true
 
 # ---------------------------------------------------------------------------

@@ -80,8 +80,12 @@ def add_author(name: str, pick: Optional[int], why: Optional[str], via: Optional
 
 def cmd_seed(_args) -> int:
     store.ensure()
-    added = sum(store.upsert_source(s, origin="seed") for s in seed_sources())
-    print(f"seed sources: {added} added, {len(seed_sources()) - added} already there")
+    seeds = seed_sources()
+    added = sum(store.upsert_source(s, origin="seed") for s in seeds)
+    print(f"seed sources: {added} added, {len(seeds) - added} already there")
+    retired = store.retire_seeds(seeds)
+    if retired:
+        print(f"  no longer in seeds.toml, so no longer followed: {', '.join(retired)}")
     return 0
 
 

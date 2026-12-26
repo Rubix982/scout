@@ -53,6 +53,25 @@ _SOURCE_COLUMNS = (
 )
 
 
+def retire_seeds(specs: List[SourceSpec]) -> List[str]:
+    """Stop following default sources that seeds.toml no longer lists (a seed replaced
+    by a better way to follow the same lab, say). Their items stay stored; sources
+    the user added are never touched. Returns the names retired."""
+    con = get_con()
+    ids = {s.source_id for s in specs}
+    fetch_urls = {s.fetch_url for s in specs}
+    gone = [
+        (sid, name)
+        for sid, name, fetch_url in con.execute(
+            "SELECT source_id, name, fetch_url FROM watch_sources WHERE origin = 'seed' AND active"
+        ).fetchall()
+        if sid not in ids and fetch_url not in fetch_urls
+    ]
+    for sid, _ in gone:
+        set_active(sid, False)
+    return [name for _, name in gone]
+
+
 def upsert_source(spec: SourceSpec, origin: str = "user") -> bool:
     """Add a source, or refresh its settings. Returns True when it was new.
 

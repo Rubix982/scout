@@ -11,7 +11,7 @@ from typing import List, Optional
 # kind: how a source is fetched.
 FEED = "feed"  # RSS or Atom
 ARXIV = "arxiv"  # an arXiv API search
-OPENALEX = "openalex"  # an author's works, through OpenAlex
+OPENALEX = "openalex"  # through OpenAlex: an author's works (A... id) or the works citing a paper (W... id)
 PAGE = "page"  # a page with no feed: new links (mode "links") or changed text ("hash")
 PASTED = "pasted"  # links pasted by hand; never fetched
 

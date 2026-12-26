@@ -66,5 +66,14 @@ def get(url: str, params: Optional[dict] = None, timeout: float = TIMEOUT_SECOND
             time.sleep(_retry_after(response) or waits[attempt])
             continue
         response.raise_for_status()
+        _fix_encoding(response)
         return response
     raise AssertionError("unreachable")
+
+
+def _fix_encoding(response: requests.Response) -> None:
+    """A text page that names no charset is read by requests as Latin-1, which turns
+    UTF-8 punctuation into "â€"-style debris; read it as what its bytes look like."""
+    kind = (response.headers.get("Content-Type") or "").lower()
+    if kind.startswith("text/") and "charset" not in kind:
+        response.encoding = response.apparent_encoding or "utf-8"
