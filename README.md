@@ -187,6 +187,14 @@ launchd checks every 15 minutes and at login, so a Mac that wakes locked waits
 for you instead of fetching offline. If every source still fails, no note is
 drafted and the next check tries again. The log is `~/.scout/logs/watch.log`.
 
+`make ui` opens the watch page at http://127.0.0.1:8765, on this machine only:
+everything the watch collected, newest first, with filters for field, source and
+note status, and a search box. **Pick for a writeup** keeps an item under Picked,
+with a line on why. **Start writeup** on a pick makes `~/code/<name>/CARD.md`
+(`SCOUT_WRITEUPS_DIR` for another folder), filled in from the item. The page opens
+the database only for the moment of each request, so the daily run is never locked
+out.
+
 The note is MDX for the Open Concept Lab blog and starts as `draft: true`. To
 finish it: under each item keep one depth word and write your line, or delete
 the item. `python -m src.cli watch check` counts what is left to do.

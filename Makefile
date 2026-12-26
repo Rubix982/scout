@@ -60,6 +60,11 @@ watch-note:     # draft today's note again from what has come in
 watch-sources:
 	$(PY) -m src.cli watch sources
 
+.PHONY: ui
+# The watch page: everything collected, and the items picked for a writeup.
+ui:
+	$(PY) -m src.cli watch ui
+
 # Run `scout watch daily` once a day with launchd, the first time after WATCH_HOUR
 # (default 7) that you are logged in, unlocked and online; it checks every 15 minutes.
 # `make unschedule` unloads the job; the plist file it leaves in

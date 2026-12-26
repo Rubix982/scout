@@ -300,6 +300,12 @@ def cmd_daily(args) -> int:
     return result
 
 
+def cmd_ui(args) -> int:
+    from src.watch import ui
+
+    return ui.serve(port=args.port, open_browser=not args.no_open)
+
+
 def register(sub: argparse._SubParsersAction) -> dict:
     watch = sub.add_parser("watch", help="follow what researchers and labs publish")
     wsub = watch.add_subparsers(dest="watch_command", required=True)
@@ -341,6 +347,10 @@ def register(sub: argparse._SubParsersAction) -> dict:
     p = wsub.add_parser("check", help="count items in a note still missing your depth word or line")
     p.add_argument("path", nargs="?")
 
+    p = wsub.add_parser("ui", help="browse everything collected and pick items to write up (this machine only)")
+    p.add_argument("--port", type=int, default=8765)
+    p.add_argument("--no-open", action="store_true", help="do not open the browser")
+
     p = wsub.add_parser("daily", help="seed, inbox, fetch, then draft the note (what the schedule runs)")
     p.add_argument("--when-ready", action="store_true",
                    help="only once a day, after --after, logged in with the screen unlocked, and online")
@@ -358,4 +368,5 @@ def register(sub: argparse._SubParsersAction) -> dict:
         "follow": cmd_follow,
         "check": cmd_check,
         "daily": cmd_daily,
+        "ui": cmd_ui,
     }

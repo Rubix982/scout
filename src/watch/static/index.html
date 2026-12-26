@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scout · the watch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+/* A night wire desk: copy arriving on a green phosphor terminal, picks assigned in amber. */
+:root {
+  --ground: #06100a; --panel: #0a1810; --panel-2: #0f2116; --line: #1f4029;
+  --ink: #cdf6d9; --muted: #74b08a; --accent: #66e391; --pick: #f5b041; --pick-ink: #fde7bf;
+  --display: "VT323", ui-monospace, monospace;
+  --label: "IBM Plex Mono", ui-monospace, monospace;
+  --body: "IBM Plex Sans", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--ground); color: var(--ink); }
+body { margin: 0; font-family: var(--body); font-weight: 400; font-size: 18px; line-height: 1.7; }
+a { color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+.wrap { max-width: 1840px; margin: 0 auto; padding: 44px 56px 120px; }
+
+header { padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+h1 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: 72px; line-height: 1; margin: 0; letter-spacing: .01em; color: var(--accent); text-shadow: 0 0 14px rgba(102,227,145,.35); }
+.readout { font-family: var(--label); font-size: 15px; color: var(--muted); margin-top: 14px; letter-spacing: .02em; }
+.readout b { color: var(--accent); font-weight: 500; }
+.readout .bad { color: var(--pick); }
+
+nav.tabs { display: flex; gap: 6px; margin: 30px 0 0; }
+nav.tabs button { font-family: var(--label); font-size: 17px; letter-spacing: .03em; background: none; border: 1px solid transparent; border-bottom: none; padding: 12px 22px; cursor: pointer; color: var(--muted); }
+nav.tabs button[aria-selected="true"] { color: var(--ink); background: var(--panel); border-color: var(--line); }
+nav.tabs .n { color: var(--accent); margin-left: 8px; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: center; background: var(--panel); border: 1px solid var(--line); padding: 20px 24px; }
+.filters input[type=search] { flex: 1 1 320px; min-width: 240px; background: var(--ground); border: 1px solid var(--line); padding: 10px 14px; }
+.filters select { background: var(--ground); border: 1px solid var(--line); padding: 10px 12px; max-width: 460px; }
+.filters label { font-family: var(--label); font-size: 15px; color: var(--muted); display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.filters .count { margin-left: auto; font-family: var(--label); font-size: 15px; color: var(--muted); }
+
+.day { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: 34px; color: var(--accent); margin: 64px 0 10px; }
+
+.item { display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--line); padding: 22px 6px; }
+.item.picked { background: rgba(245,176,65,.06); box-shadow: inset 4px 0 0 var(--pick); padding-left: 22px; }
+.edge { font-family: var(--label); font-size: 14px; color: var(--accent); letter-spacing: .06em; text-transform: uppercase; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-family: var(--label); font-size: 14px; color: var(--muted); }
+.item h3 { font-family: var(--body); font-weight: 600; font-size: 23px; line-height: 1.35; margin: 2px 0 0; }
+.item h3 a { text-decoration: none; }
+.item h3 a:hover { text-decoration: underline; text-decoration-color: var(--accent); }
+.authors { font-size: 16px; color: var(--muted); }
+.summary { margin: 0; max-width: 150ch; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.summary.open { -webkit-line-clamp: unset; }
+.more { align-self: flex-start; background: none; border: none; padding: 0; color: var(--accent); font-family: var(--label); font-size: 14px; cursor: pointer; }
+.why { font-size: 16px; color: var(--muted); border-left: 2px solid var(--accent); padding-left: 12px; }
+.terms { font-family: var(--label); font-size: 13px; color: var(--muted); }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; align-items: center; }
+.btn { font-family: var(--label); font-size: 15px; background: var(--panel-2); border: 1px solid var(--line); padding: 9px 16px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.btn.go { border-color: var(--pick); color: var(--pick); }
+.btn.quiet { background: none; }
+.form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; width: 100%; }
+.form input { flex: 1 1 260px; background: var(--ground); border: 1px solid var(--line); padding: 9px 12px; }
+.form .prefix { font-family: var(--label); font-size: 15px; color: var(--muted); }
+
+.mark { font-family: var(--label); font-size: 15px; color: var(--pick); }
+.mark .word { background: var(--pick); color: #1a1200; padding: 1px 10px; text-transform: uppercase; letter-spacing: .08em; }
+.mark .word::before { content: "Assigned"; }
+.pickline { font-size: 16px; color: var(--pick-ink); }
+.chip { font-family: var(--label); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; color: var(--muted); }
+.chip.field { color: var(--ink); border-color: var(--accent); }
+.chip.started { color: var(--pick); border-color: var(--pick); }
+.folder { font-family: var(--label); font-size: 14px; color: var(--accent); word-break: break-all; }
+
+.empty { max-width: 75ch; margin: 80px auto 0; color: var(--muted); font-size: 21px; text-align: center; }
+.empty + .empty { margin-top: 26px; }
+.showmore { display: block; margin: 50px auto 0; }
+.toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); background: var(--panel-2); border: 1px solid var(--pick); color: var(--ink); padding: 14px 22px; font-family: var(--label); font-size: 15px; display: none; max-width: 80vw; }
+.toast.on { display: block; }
+@media (max-width: 900px) { .wrap { padding: 28px 22px 80px; } h1 { font-size: 52px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Scout · the watch</h1>
+    <div class="readout" id="readout">reading the watch…</div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="new">New<span class="n" id="n-new"></span></button>
+    <button role="tab" data-tab="archive">Archive<span class="n" id="n-archive"></span></button>
+    <button role="tab" data-tab="picked">Picked<span class="n" id="n-picked"></span></button>
+  </nav>
+  <div class="filters">
+    <input type="search" id="q" placeholder="Search titles, summaries, authors, sources">
+    <select id="field"><option value="">Every field</option></select>
+    <select id="source"><option value="">Every source</option></select>
+    <select id="status"></select>
+    <label><input type="checkbox" id="closely"> Followed closely only</label>
+    <span class="count" id="count"></span>
+  </div>
+
+  <main id="list"></main>
+  <button class="btn showmore" id="showmore" hidden>Show more</button>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const state = { tab: "new", field: "", source: "", status: "", closely: false, q: "", offset: 0, meta: null };
+const PAGE = 60;
+const STATUS_OPTIONS = {
+  new: [["", "Any note status"], ["in a note", "In a note"], ["set aside", "Set aside"], ["waiting", "Not in a note yet"]],
+  archive: [["", "Any note status"]],
+  picked: [["", "Every pick"], ["picked", "Picked"], ["started", "Writeup started"], ["done", "Done"], ["dropped", "Dropped"]],
+};
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const safeUrl = u => /^https?:\/\//i.test(u || "") ? u : null;
+const fmtDay = iso => iso ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(new Date(iso.slice(0, 10) + "T12:00")) : "";
+const longDay = iso => new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date(iso + "T12:00"));
+const month = iso => new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" }).format(new Date(iso.slice(0, 7) + "-15T12:00"));
+const num = n => new Intl.NumberFormat("en-GB").format(n);
+
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 5000); }
+
+async function api(path, body) {
+  const opts = body ? { method: "POST", headers: { "Content-Type": "application/json", "X-Scout-Page": "1" }, body: JSON.stringify(body) } : {};
+  const r = await fetch(path, opts);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || `request failed (${r.status})`);
+  return data;
+}
+
+/* ---- meta: counts, filters, last fetch ---- */
+async function loadMeta() {
+  const m = state.meta = await api("/api/meta");
+  for (const k of ["new", "archive", "picked"]) $("#n-" + k).textContent = num(m.tabs[k]);
+  const total = m.tabs.new + m.tabs.archive;
+  const lf = m.last_fetch;
+  const when = lf.at ? `${fmtDay(lf.at)} at ${lf.at.slice(11, 16)}` : "never";
+  $("#readout").innerHTML = `<b>${num(total)}</b> items collected from <b>${m.sources.length}</b> sources · last fetch ${esc(when)}: `
+    + `${lf.ok} sources answered${lf.failed ? `, <span class="bad">${lf.failed} failed</span>` : ""}`
+    + (m.open_cards.length ? ` · open card: <b>${esc(m.open_cards.map(f => f.split("/").pop()).join(", "))}</b>` : "");
+  renderFilters();
+}
+
+/* filter options count what is on the tab in view; the ones with items here come first */
+const TAB_NAMES = { new: "New", archive: "Archive", picked: "Picked" };
+function countLabel(name, counts) {
+  if (counts[state.tab]) return `${name} (${num(counts[state.tab])})`;
+  const elsewhere = Object.keys(TAB_NAMES).filter(t => t !== state.tab && counts[t]).map(t => `${num(counts[t])} in ${TAB_NAMES[t]}`);
+  return `${name} (none here${elsewhere.length ? "; " + elsewhere.join(", ") : ""})`;
+}
+function renderFilters() {
+  const m = state.meta; if (!m) return;
+  const keep = (sel, opts) => { const v = sel.value; sel.innerHTML = opts; sel.value = v; };
+  const here = x => x.counts[state.tab] ? 0 : 1;
+  keep($("#field"), `<option value="">Every field</option>` + [...m.fields].sort((a, b) => here(a) - here(b))
+    .map(f => `<option value="${esc(f.key)}">${esc(countLabel(f.label, f.counts))}</option>`).join(""));
+  keep($("#source"), `<option value="">Every source</option>` + [...m.sources].sort((a, b) => here(a) - here(b))
+    .map(s => `<option value="${esc(s.id)}">${esc(countLabel(s.name, s.counts))}</option>`).join(""));
+}
+
+/* when a filter finds nothing on this tab, say where its items are */
+function emptyHTML() {
+  const filtered = state.field || state.source || state.status || state.q || state.closely;
+  if (state.tab === "picked" && !filtered) return `<p class="empty">Nothing picked yet. Pick an item from New or Archive and it shows up here.</p>`;
+  const m = state.meta;
+  const only = !state.status && !state.q && !state.closely && !(state.field && state.source);
+  const sel = !only ? null : state.source ? m.sources.find(x => x.id === state.source) : m.fields.find(x => x.key === state.field);
+  const other = sel && Object.keys(TAB_NAMES).find(t => t !== state.tab && t !== "picked" && sel.counts[t]);
+  if (!other) return `<p class="empty">Nothing matches these filters.</p>`;
+  const name = sel.name || sel.label;
+  const why = other === "archive" ? " They were already published when Scout first fetched the source, so they are kept as background rather than counted as new." : "";
+  return `<p class="empty">${esc(name)} has nothing in ${TAB_NAMES[state.tab]}: its ${num(sel.counts[other])} items are in ${TAB_NAMES[other]}.${why}</p>
+    <p class="empty"><button class="btn go" data-act="goto" data-tab="${other}">Show them in ${TAB_NAMES[other]}</button></p>`;
+}
+
+/* ---- items ---- */
+function groupKey(it) {
+  if (state.tab === "picked") return it.pick.picked_at.slice(0, 10);
+  if (state.tab === "new") return it.first_seen.slice(0, 10);
+  return (it.published || it.first_seen).slice(0, 7);
+}
+function groupTitle(key) {
+  if (state.tab === "archive") return month(key);
+  return (state.tab === "picked" ? "Picked " : "") + longDay(key);
+}
+
+function noteStatus(it) {
+  if (it.baseline) return "already published when first fetched";
+  if (it.status === "in a note") return `in the ${fmtDay(it.noted_on)} note`;
+  if (it.status === "set aside") return `set aside ${fmtDay(it.noted_on)}`;
+  return "not in a note yet";
+}
+
+function cardHTML(it, n) {
+  const url = safeUrl(it.url);
+  const title = url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(it.title)}</a>` : esc(it.title);
+  const field = (state.meta.fields.find(f => f.key === it.field) || { label: it.field }).label;
+  const dated = it.published ? `published ${fmtDay(it.published)}` : `seen ${fmtDay(it.first_seen)}`;
+  const terms = it.matched.length ? `<div class="terms">matched: ${it.matched.slice(0, 5).map(t => esc(t.replace(/\*$/, "…"))).join(" · ")}</div>` : "";
+  const flags = [it.followed_closely ? "followed closely" : "", it.saved_by_hand ? "saved by hand" : ""].filter(Boolean).join(" · ");
+  return `<article class="item${it.pick ? " picked" : ""}" data-id="${esc(it.item_id)}">
+    <div class="edge"><span>No. ${n}</span><span>${esc(it.source)}</span><span>${esc(dated)}</span>${flags ? `<span>${esc(flags)}</span>` : ""}</div>
+    <div class="tags"><span class="chip field" title="the field this item matches best">${esc(field)}</span><span>${esc(noteStatus(it))}</span></div>
+    <h3>${title}</h3>
+    ${it.authors ? `<div class="authors">${esc(it.authors)}</div>` : ""}
+    ${it.summary ? `<p class="summary">${esc(it.summary)}</p><button class="more" hidden>more</button>` : ""}
+    ${it.why ? `<div class="why">Why you saved it: ${esc(it.why)}</div>` : ""}
+    ${terms}
+    <div class="actions">${actionsHTML(it)}</div>
+  </article>`;
+}
+
+function actionsHTML(it) {
+  const p = it.pick;
+  if (!p) return `<button class="btn go" data-act="pick-form">Pick for a writeup</button>`;
+  const line = `<span class="mark"><span class="word"></span> ${esc(fmtDay(p.picked_at))}</span>`
+    + (p.why ? ` <span class="pickline">“${esc(p.why)}”</span>` : "");
+  if (state.tab !== "picked") return line + ` <button class="btn quiet" data-act="${p.status === "picked" ? "unpick" : "goto-picked"}">${p.status === "picked" ? "Unpick" : "See in Picked"}</button>`;
+  const chip = `<span class="chip ${esc(p.status)}">${esc({ picked: "picked", started: "writeup started", done: "done", dropped: "dropped" }[p.status])}</span>`;
+  if (p.status === "picked") return `${line} ${chip} <button class="btn go" data-act="start-form">Start writeup</button> <button class="btn quiet" data-act="unpick">Unpick</button>`;
+  if (p.status === "started") return `${line} ${chip} <span class="folder">${esc(p.folder)}/CARD.md</span>
+      <button class="btn" data-act="open">Open folder</button> <button class="btn" data-act="status" data-to="done">Mark done</button> <button class="btn quiet" data-act="status" data-to="dropped">Drop</button>`;
+  return `${line} ${chip}${p.folder ? ` <span class="folder">${esc(p.folder)}</span>` : ""} <button class="btn quiet" data-act="status" data-to="${p.folder ? "started" : "picked"}">Reopen</button>`;
+}
+
+async function loadItems(reset = true) {
+  if (reset) state.offset = 0;
+  const qs = new URLSearchParams({ tab: state.tab, field: state.field, source: state.source, status: state.status, closely: state.closely ? "1" : "", q: state.q, limit: PAGE, offset: state.offset });
+  const data = await api("/api/items?" + qs);
+  const list = $("#list");
+  if (reset) list.innerHTML = "";
+  $("#count").textContent = `${num(data.total)} ${data.total === 1 ? "item" : "items"}`;
+  if (!data.total) {
+    list.innerHTML = emptyHTML();
+  }
+  let grid = list.lastElementChild?.classList.contains("grid") ? list.lastElementChild : null;
+  let lastKey = grid?.dataset.key;
+  data.items.forEach((it, i) => {
+    const key = groupKey(it);
+    if (key !== lastKey) {
+      const h = document.createElement("h2"); h.className = "day";
+      h.innerHTML = `${esc(groupTitle(key))}`;
+      list.appendChild(h);
+      grid = document.createElement("div"); grid.className = "grid"; grid.dataset.key = key; list.appendChild(grid);
+      lastKey = key;
+    }
+    grid.insertAdjacentHTML("beforeend", cardHTML(it, state.offset + i + 1));
+  });
+  state.offset += data.items.length;
+  $("#showmore").hidden = state.offset >= data.total;
+  requestAnimationFrame(() => showMoreLinks(list));
+}
+
+function showMoreLinks(root) {
+  root.querySelectorAll(".summary").forEach(p => {
+    const more = p.nextElementSibling;
+    if (more && p.scrollHeight > p.clientHeight + 4) more.hidden = false;
+  });
+}
+
+/* ---- actions ---- */
+async function refreshCard(article) {
+  await loadMeta();
+  const id = article.dataset.id;
+  const data = await api("/api/items?" + new URLSearchParams({ tab: state.tab, limit: 200, offset: 0, q: "" }));
+  let it = data.items.find(x => x.item_id === id);
+  if (!it && state.tab !== "picked") {  // beyond the first 200: fetch the whole tab once
+    const all = await api("/api/items?" + new URLSearchParams({ tab: state.tab, limit: 100000 }));
+    it = all.items.find(x => x.item_id === id);
+  }
+  if (!it) { article.remove(); return; }
+  const n = article.querySelector(".edge span").textContent.replace("No. ", "");
+  const fresh = document.createRange().createContextualFragment(cardHTML(it, n)).firstElementChild;
+  article.replaceWith(fresh);
+  requestAnimationFrame(() => showMoreLinks(fresh));
+}
+
+$("#list").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.act === "goto") return selectTab(b.dataset.tab);
+  const article = b.closest(".item"); const id = article?.dataset.id;
+  try {
+    if (b.classList.contains("more")) { b.previousElementSibling.classList.toggle("open"); b.textContent = b.previousElementSibling.classList.contains("open") ? "less" : "more"; return; }
+    const act = b.dataset.act;
+    const actions = article.querySelector(".actions");
+    if (act === "pick-form") {
+      actions.innerHTML = `<div class="form"><input placeholder="Why this one? (optional)" maxlength="300"><button class="btn go" data-act="pick">Pick</button><button class="btn quiet" data-act="cancel">Cancel</button></div>`;
+      actions.querySelector("input").focus();
+      return;
+    }
+    if (act === "cancel") return refreshCard(article);
+    if (act === "pick") { await api("/api/pick", { item_id: id, why: actions.querySelector("input").value }); return refreshCard(article); }
+    if (act === "unpick") { await api("/api/unpick", { item_id: id }); return state.tab === "picked" ? (article.remove(), loadMeta()) : refreshCard(article); }
+    if (act === "goto-picked") return selectTab("picked");
+    if (act === "status") { await api("/api/status", { item_id: id, status: b.dataset.to }); return refreshCard(article); }
+    if (act === "open") { await api("/api/open-folder", { item_id: id }); return; }
+    if (act === "start-form") {
+      const title = article.querySelector("h3").textContent;
+      const { folder } = await api("/api/suggest-folder?" + new URLSearchParams({ title }));
+      actions.innerHTML = `<div class="form"><span class="prefix">${esc(state.meta.writeups_dir)}/</span><input value="${esc(folder)}" pattern="[a-z0-9][a-z0-9-]+"><button class="btn go" data-act="start">Create the folder and its card</button><button class="btn quiet" data-act="cancel">Cancel</button></div>`;
+      actions.querySelector("input").focus();
+      return;
+    }
+    if (act === "start") {
+      const open = state.meta.open_cards;
+      if (open.length && !confirm(`A card is already open: ${open.map(f => f.split("/").pop()).join(", ")}.\nOne card at a time. Start this one anyway?`)) return;
+      const r = await api("/api/start", { item_id: id, folder: actions.querySelector("input").value });
+      toast(`Made ${r.folder}/CARD.md`);
+      return refreshCard(article);
+    }
+  } catch (err) { toast(err.message); }
+});
+$("#list").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches(".form input")) e.target.parentElement.querySelector(".btn.go").click(); });
+
+/* ---- tabs and filters ---- */
+function selectTab(tab) {
+  state.tab = tab; state.status = "";
+  document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === tab));
+  $("#status").innerHTML = STATUS_OPTIONS[tab].map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("");
+  $("#status").hidden = tab === "archive";
+  renderFilters();
+  loadItems().catch(err => toast(err.message));
+}
+document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => selectTab(b.dataset.tab));
+for (const id of ["field", "source", "status"]) $("#" + id).onchange = e => { state[id] = e.target.value; loadItems().catch(err => toast(err.message)); };
+$("#closely").onchange = e => { state.closely = e.target.checked; loadItems().catch(err => toast(err.message)); };
+let typing; $("#q").oninput = e => { clearTimeout(typing); typing = setTimeout(() => { state.q = e.target.value; loadItems().catch(err => toast(err.message)); }, 250); };
+$("#showmore").onclick = () => loadItems(false).catch(err => toast(err.message));
+
+loadMeta().then(() => selectTab("new")).catch(err => { $("#readout").textContent = err.message; });
+</script>
+</body>
+</html>
