@@ -144,8 +144,10 @@ website and writes a dated "Checked" section above the original notes: whether
 the site loads, a line in the company's own words, and its job board, whose
 address goes into `board_url` so `make snapshot` follows it. Where several sites
 share a company's name it keeps the address the notes give, unless another site
-matches the notes clearly better, and flags the close calls for you. Run it again
-whenever you like; it replaces its own section and leaves the notes alone. See
+matches the notes clearly better, and flags the close calls for you. Once you
+settle one, write the answer in the file's "Reviewed" section and the check
+follows it from then on. Run it again whenever you like; it replaces its own
+section and leaves the review and the notes alone. See
 [`companies/README.md`](companies/README.md).
 
 ### 2. Google credentials (optional)

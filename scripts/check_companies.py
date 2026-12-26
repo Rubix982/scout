@@ -36,9 +36,15 @@ from src.sources.ats.platforms import SUPPORTED_PLATFORMS, board_url_for, parse_
 from src.sources.ats.resolve import validate  # noqa: E402
 from src.watch import net, page  # noqa: E402
 
+REVIEWED = "## Reviewed"
 CHECKED = "## Checked"
 NOTES = "## Notes from 2025"
 NOTES_LINE = "Research notes kept in 2025. Not checked: some of it may be out of date or wrong."
+
+# Lines of a Reviewed section the check acts on; anything else in it is kept as written.
+_REVIEW_LINE = re.compile(r"^- \*\*(Website|Not this company|Job board|Not its job board):\*\* (https?://\S+)", re.M)
+# A page whose only content is a script sending the visitor to /lander: a parked domain.
+_LANDER = re.compile(r"location\.href\s*=\s*[\"']/lander", re.I)
 
 _NOT_COMPANY_SITES = (
     "linkedin.com", "crunchbase.com", "glassdoor.com", "wellfound.com", "angel.co", "indeed.com",
@@ -74,6 +80,48 @@ class Check:
     board_url: str = ""
     roles: Optional[int] = None
     notes: List[str] = field(default_factory=list)
+    parked: bool = False  # the address answers with a parking page
+
+
+@dataclass
+class Review:
+    """Decisions taken by hand, from the file's Reviewed section. A re-run follows them."""
+    site: str = ""
+    not_sites: List[str] = field(default_factory=list)
+    board: str = ""
+    not_boards: List[str] = field(default_factory=list)
+
+
+def split_review(body: str) -> Tuple[str, str]:
+    """(the Reviewed section, the rest of the body)."""
+    if not body.startswith(REVIEWED):
+        return "", body
+    m = re.match(r"## Reviewed.*?(?=^## |\Z)", body, re.S | re.M)
+    return m.group(0).strip() + "\n", body[m.end():].lstrip("\n")
+
+
+def review_of(company: CompanyFile) -> Review:
+    section, _ = split_review(company.body)
+    review = Review()
+    for label, url in _REVIEW_LINE.findall(section):
+        url = url.rstrip(".,;)")
+        if label == "Website":
+            review.site = url
+        elif label == "Not this company":
+            review.not_sites.append(url)
+        elif label == "Job board":
+            review.board = url
+        else:
+            review.not_boards.append(url)
+    return review
+
+
+def board_key(board) -> Tuple[str, str]:
+    return (board.platform.value, (board.token or "").lower())
+
+
+def rejected_boards(review: Review) -> set:
+    return {board_key(b) for b in map(parse_board_url, review.not_boards) if b and b.token}
 
 
 def host(url: str) -> str:
@@ -116,9 +164,12 @@ def notes_of(company: CompanyFile) -> str:
 
 
 def candidate_sites(company: CompanyFile) -> List[Tuple[str, str]]:
-    """(url, how it was found), best first."""
+    """(url, how it was found), best first. A site confirmed by hand is the only one."""
     from import_company_research import website
 
+    review = review_of(company)
+    if review.site:
+        return [(review.site, "confirmed by hand")]
     out: List[Tuple[str, str]] = []
     notes = notes_of(company)
     given = website(notes) if NOTES in company.body else company.link
@@ -136,7 +187,7 @@ def candidate_sites(company: CompanyFile) -> List[Tuple[str, str]]:
     for label in dict.fromkeys([full, core]):
         for tld in ("com", "ai", "io", "co", "dev"):
             out.append((f"https://{label}.{tld}", "guessed from the name"))
-    seen, unique = set(), []
+    seen, unique = {host(u) for u in review.not_sites}, []
     for url, how in out:
         if host(url) not in seen:
             seen.add(host(url))
@@ -150,13 +201,15 @@ def looks_like(company: CompanyFile, found: page.Page, url: str) -> bool:
     return bool(core) and core in norm(signals)
 
 
-def find_board(base: str, html: str) -> Tuple[str, Optional[object]]:
+def find_board(base: str, html: str, skip: frozenset = frozenset()) -> Tuple[str, Optional[object]]:
     """(careers page, board) from a page's links and embedded addresses. When a page
-    names several boards (an old one and a current one), the one with open roles wins."""
+    names several boards (an old one and a current one), the one with open roles wins.
+    Boards in `skip` (rejected by hand) are passed over."""
     boards = []
     for href in [h for h, _ in page.read(html, base).links] + re.findall(r"https?://[^\s\"'<>]+", html):
         board = parse_board_url(href)
-        if board and board.token and all((b.platform, b.token.lower()) != (board.platform, board.token.lower()) for b in boards):
+        if (board and board.token and board_key(board) not in skip
+                and all(board_key(b) != board_key(board) for b in boards)):
             boards.append(board)
     if not boards:
         return "", None
@@ -220,8 +273,9 @@ def other_sites(company: CompanyFile, chosen: str) -> List[str]:
     return out
 
 
-def board_from_name(company: CompanyFile):
-    """A board at the company's name on Ashby, Greenhouse or Lever, with open roles."""
+def board_from_name(company: CompanyFile, skip: frozenset = frozenset()):
+    """A board at the company's name on Ashby, Greenhouse or Lever, with open roles,
+    other than those rejected by hand."""
     from src.sources.ats.platforms import ParsedBoard, Platform
 
     core = name_core(company.name)
@@ -231,6 +285,8 @@ def board_from_name(company: CompanyFile):
             continue
         for platform in (Platform.ASHBY, Platform.GREENHOUSE, Platform.LEVER):
             board = ParsedBoard(platform=platform, token=token)
+            if board_key(board) in skip:
+                continue
             try:
                 ok, count, _ = validate(board)
             except Exception:
@@ -268,6 +324,9 @@ def strip_port(url: str) -> str:
 
 def check(company: CompanyFile) -> Check:
     result = Check()
+    review = review_of(company)
+    skip = frozenset(rejected_boards(review))
+    not_hosts = {host(u) for u in review.not_sites}
     notes = keywords(notes_of(company)[:1500], company)
     loaded = []  # (score, order, url, how, response, found)
     for order, (url, how) in enumerate(candidate_sites(company)):
@@ -280,10 +339,14 @@ def check(company: CompanyFile) -> Check:
                 result.website, result.website_note = url, how
                 result.error = f"{type(exc).__name__}: {str(exc)[:80]}"
             continue
-        if any(host(r[4].url) == host(response.url) for r in loaded):
+        if any(host(r[4].url) == host(response.url) for r in loaded) or host(response.url) in not_hosts:
             continue
-        if any(site_of(response.url) == p for p in _PARKED):
-            continue  # the name is for sale; nobody is home
+        if any(site_of(response.url) == p for p in _PARKED) or _LANDER.search(response.text[:2000]):
+            # the name is for sale or unused; nobody is home
+            if how != "guessed from the name" and not result.error:
+                result.website, result.website_note, result.parked = url, how, True
+                result.error = "a parked domain"
+            continue
         found = page.read(response.text, response.url)
         named = looks_like(company, found, response.url)
         if how == "guessed from the name" and not named:
@@ -302,7 +365,8 @@ def check(company: CompanyFile) -> Check:
         loaded.append((score, -order, url, how, response, found, overlap))
     if loaded:
         full = norm(re.sub(r"\(.*?\)|\b(inc|llc|ltd|corp)\b\.?", "", company.name, flags=re.I))
-        given = next((r for r in loaded if r[3] == "from the 2025 notes" and looks_like(company, r[5], r[4].url)), None)
+        given = next((r for r in loaded if r[3] == "confirmed by hand"), None) or next(
+            (r for r in loaded if r[3] == "from the 2025 notes" and looks_like(company, r[5], r[4].url)), None)
         if given is None:
             # No usable address in the notes: a site named exactly after the company comes first.
             exact = [r for r in loaded if label_of(host(r[4].url)) == full or label_of(host(r[2])) == full]
@@ -343,10 +407,14 @@ def check(company: CompanyFile) -> Check:
             result.notes.append(f"**Status:** the site says “{' '.join(status.group(0).split())[:160]}”")
         if host(response.url) != host(url):
             result.notes.append(f"{url} now redirects to {strip_port(response.url)}")
-        # job board: on the home page, else on a careers page; an empty or dead
-        # board on the home page does not stop the search for a live one
-        careers, board = find_board(response.url, response.text)
-        if not board or board_roles(board) <= 0:
+        # job board: confirmed by hand, else on the home page, else on a careers page;
+        # an empty or dead board on the home page does not stop the search for a live one
+        careers, board = "", parse_board_url(review.board) if review.board else None
+        if board:
+            result.board_note = "confirmed by hand"
+        else:
+            careers, board = find_board(response.url, response.text, skip)
+        if not review.board and (not board or board_roles(board) <= 0):
             fallback = (careers, board) if board else None
             board = None
             for link in careers_links(response.url, response.text):
@@ -354,7 +422,7 @@ def check(company: CompanyFile) -> Check:
                     r = net.get(link)
                 except Exception:
                     continue
-                careers, board = find_board(r.url, r.text)
+                careers, board = find_board(r.url, r.text, skip)
                 if board and board_roles(board) > 0:
                     break
                 if board and (fallback is None or fallback[0] == response.url):
@@ -365,30 +433,38 @@ def check(company: CompanyFile) -> Check:
             if not board and fallback:
                 careers, board = fallback
         if not board:
-            board = board_from_name(company)
+            board = board_from_name(company, skip)
             if board:
                 result.board_note = "found by trying the company's name on the hiring system; confirm it is theirs"
         if board:
             result.careers_url = careers or result.careers_url
-            result.platform = board.platform.value
-            if board.platform in SUPPORTED_PLATFORMS:
-                result.board_url = board_url_for(board.platform, board.token)
-                try:
-                    ok, count, reason = validate(board)
-                    result.roles = count if ok else None
-                    if not ok and reason is not None:
-                        result.board_problem = {
-                            "board_empty": "it has no open roles",
-                            "board_unreachable": "it does not exist any more, or did not answer",
-                        }.get(getattr(reason, "value", str(reason)), str(getattr(reason, "value", reason)))
-                except Exception:
-                    result.roles = None
-            else:
-                result.board_url = f"{board.platform.value}:{board.token}"
+            attach_board(result, board)
         return result
     if not result.website:
         result.error = result.error or "no working website found"
+    if review.board and parse_board_url(review.board):  # a site that blocks visits can still have a known board
+        result.board_note = "confirmed by hand"
+        attach_board(result, parse_board_url(review.board))
     return result
+
+
+def attach_board(result: Check, board) -> None:
+    """Record a board and, when Scout can read it, its open roles."""
+    result.platform = board.platform.value
+    if board.platform not in SUPPORTED_PLATFORMS:
+        result.board_url = f"{board.platform.value}:{board.token}"
+        return
+    result.board_url = board_url_for(board.platform, board.token)
+    try:
+        ok, count, reason = validate(board)
+        result.roles = count if ok else None
+        if not ok and reason is not None:
+            result.board_problem = {
+                "board_empty": "it has no open roles",
+                "board_unreachable": "it does not exist any more, or did not answer",
+            }.get(getattr(reason, "value", str(reason)), str(getattr(reason, "value", reason)))
+    except Exception:
+        result.roles = None
 
 
 PLATFORM_NAMES = {
@@ -402,6 +478,8 @@ def checked_section(c: Check, today: date) -> str:
     lines = [f"{CHECKED} ({today.day} {today:%B %Y})", ""]
     if c.loads:
         lines.append(f"- **Website:** {c.final_url or c.website} (loads; address {c.website_note})")
+    elif c.website and c.parked:
+        lines.append(f"- **Website:** {c.website} is a parked domain, with no company on it; address {c.website_note}")
     elif c.website:
         lines.append(f"- **Website:** {c.website} did not load ({c.error}); address {c.website_note}")
     else:
@@ -430,10 +508,23 @@ def checked_section(c: Check, today: date) -> str:
     return "\n".join(lines) + "\n"
 
 
+def previous_board(checked: str) -> str:
+    """The board a previous check reported, from its Jobs line."""
+    m = re.search(r"^- \*\*Jobs:\*\*[^\n]*?(https?://[^\s,()]+)", checked, re.M)
+    return m.group(1) if m else ""
+
+
+def same_url(a: str, b: str) -> bool:
+    return bool(a) and a.rstrip("/").lower() == b.rstrip("/").lower()
+
+
 def updated(company: CompanyFile, c: Check, today: date) -> CompanyFile:
-    body = company.body
+    review_section, body = split_review(company.body)
+    review = review_of(company)
+    old_checked = ""
     if body.startswith(CHECKED):  # checked before: replace the old check
         rest = body.split("\n" + NOTES, 1)
+        old_checked = rest[0]
         body = (NOTES + rest[1]) if len(rest) == 2 else ""
     if body and not body.startswith(NOTES):
         old = re.sub(r"^## About\n+", "", body)
@@ -444,9 +535,17 @@ def updated(company: CompanyFile, c: Check, today: date) -> CompanyFile:
         new.link = c.final_url or c.website
     else:
         new.link = c.website  # the address in the notes that did not load, or nothing
-    if c.board_url and not company.board_url and "://" in c.board_url:
-        new.board_url = c.board_url
-    new.body = checked_section(c, today) + ("\n" + body if body else "")
+    # board_url: a board confirmed by hand wins; a rejected one goes; otherwise the
+    # check fills an empty field, or replaces a board it chose itself last time,
+    # and leaves a board someone typed in alone
+    found = c.board_url if "://" in c.board_url else ""
+    if review.board:
+        new.board_url = review.board
+    elif any(same_url(company.board_url, b) for b in review.not_boards):
+        new.board_url = found
+    elif found and (not company.board_url or same_url(company.board_url, previous_board(old_checked))):
+        new.board_url = found
+    new.body = (review_section + "\n" if review_section else "") + checked_section(c, today) + ("\n" + body if body else "")
     return new
 
 
