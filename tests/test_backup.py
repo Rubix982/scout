@@ -101,16 +101,22 @@ def test_grant_text_naming_people_is_left_out(private_watch, tmp_path):
     funding_store.save_reading("long-term-future-fund", [
         Grant("Dioptra (Jane Doe's research community)", purpose="Supports Jane Doe and collaborators", ref="a"),
     ], 0, at)
-    funding_store.save_reading("survival-and-flourishing-fund", [Grant("Apollo Research", purpose="General support")],
-                               0, at)
+    funding_store.save_reading("survival-and-flourishing-fund", [Grant("Apollo Research", purpose="General support",
+                                                                       about="A long description.")], 0, at)
+    from src.funding.readers import SiteFacts
+    funding_store.save_site("apolloresearch.ai", SiteFacts("Apollo", "Evals.", "apolloresearch.ai",
+                                                            text="The page's opening text."), "ok", at)
     close_con()
     dest = tmp_path / "snapshot"
     backup.backup(source=db_path(), dest=dest)
-    rows = duckdb.connect().execute(
-        f"SELECT funder_id, recipient, purpose FROM read_parquet('{dest / 'fundings.parquet'}') ORDER BY 1"
+    con = duckdb.connect()
+    rows = con.execute(
+        f"SELECT funder_id, recipient, purpose, about FROM read_parquet('{dest / 'fundings.parquet'}') ORDER BY 1"
     ).fetchall()
-    assert rows == [("long-term-future-fund", "Dioptra", None),
-                    ("survival-and-flourishing-fund", "Apollo Research", "General support")]
+    assert rows == [("long-term-future-fund", "Dioptra", None, None),
+                    ("survival-and-flourishing-fund", "Apollo Research", "General support", None)]
+    assert con.execute(f"SELECT count(*) FROM read_parquet('{dest / 'funding_sites.parquet'}') "
+                       "WHERE page_text IS NOT NULL").fetchone() == (0,)
     con = get_con()
-    con.execute("DELETE FROM fundings")
-    con.execute("DELETE FROM funders")
+    for table in ("fundings", "funders", "funding_sites"):
+        con.execute(f"DELETE FROM {table}")

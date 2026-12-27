@@ -10,7 +10,9 @@ staff, with their emails and profiles; every role keeps its title, company,
 location, link, dates and history, and `make snapshot` fetches the text again for
 roles still open. Of the funding tables it leaves out the Long-Term Future Fund's
 grant descriptions and any bracketed words in its grantee names, which often name
-people. The local database keeps all of it.
+people, and text copied from other sites that is read only for topic words: award
+descriptions, the opening of each company's page, and the AI safety field map's line
+about each organisation. The local database keeps all of it.
 
 `make restore` loads a snapshot into a database file that does not exist yet, so it
 can never overwrite the live one. Restored, the private fields are empty.
@@ -42,7 +44,13 @@ LEFT_OUT: Dict[str, Dict[str, str]] = {
         "purpose": "CASE WHEN funder_id = 'long-term-future-fund' THEN CAST(NULL AS VARCHAR) ELSE purpose END",
         "recipient": "CASE WHEN funder_id = 'long-term-future-fund' "
                      "THEN trim(regexp_replace(recipient, '\\s*\\([^)]*\\)', '', 'g')) ELSE recipient END",
+        "about": "CAST(NULL AS VARCHAR)",          # award descriptions, read only for topic words
     },
+    # Text copied from other sites, read only for topic words, and fetched again by
+    # `scout funding describe`: the opening of each company's page, and the field map's
+    # line about each organisation (some of which name people).
+    "funding_sites": {"page_text": "CAST(NULL AS VARCHAR)"},
+    "funding_map": {"description": "CAST(NULL AS VARCHAR)"},
 }
 
 

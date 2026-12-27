@@ -663,8 +663,9 @@ file is hundreds), plus DuckDB's `schema.sql` and `load.sql`. Because the reposi
 is public, the copy leaves out the reason you gave for saving or picking an item,
 where you found a link, the full path of a writeup folder (only its name is kept), and
 the full text of job ads (`roles.raw`, which names recruiters and staff, with their
-emails and profiles), and the Long-Term Future Fund's grant descriptions and bracketed words in its grantee names, which often
-name the people paid. Run it when you want a new copy and commit the result.
+emails and profiles), the Long-Term Future Fund's grant descriptions and bracketed words in its grantee names, which often
+name the people paid, and text copied from other sites that is read only for topic words (award descriptions, the
+opening of each company's page, the field map's line about each organisation); `make funding` fetches it again. Run it when you want a new copy and commit the result.
 `make restore TO=~/.scout/scout.db` rebuilds a database from it, into a file that does
 not exist yet; the next `make snapshot` fetches the ad text again for roles still open.
 

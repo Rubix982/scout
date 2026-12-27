@@ -387,7 +387,8 @@ def cmd_backup(_args) -> int:
     print(f"snapshot written to {backup.SNAPSHOT_DIR.relative_to(backup.ROOT)} ({size:.1f} MB): "
           + ", ".join(f"{t} {n:,}" for t, n in kept.items()))
     print("left out: why you saved or picked an item, where a link was found, writeup folder paths,")
-    print("and the full text of job ads (it names recruiters and staff); `make snapshot` fetches it again")
+    print("the full text of job ads (it names recruiters and staff; `make snapshot` fetches it again),")
+    print("grant text that names people, and text copied from other sites (`make funding` fetches it again)")
     return 0
 
 
