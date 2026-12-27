@@ -382,6 +382,16 @@ def cmd_backup(_args) -> int:
     except backup.BusyError as exc:
         print(f"no snapshot written: {exc}")
         return 1
+    from src.db.init import db_path
+    from src.funding import public as public_funding
+
+    try:
+        on_topic = public_funding.write(backup.SNAPSHOT_DIR, db_path())
+    except Exception as exc:  # the snapshot itself is written; say what is missing
+        on_topic = None
+        print(f"funding: {public_funding.FILE} not written ({type(exc).__name__}: {exc})")
+    if on_topic is not None:
+        print(f"funding: {public_funding.FILE} written for the public page ({on_topic:,} organisations on the topics)")
     size = sum(f.stat().st_size for f in backup.SNAPSHOT_DIR.iterdir()) / 1e6
     kept = {t: n for t, n in counts.items() if n}
     print(f"snapshot written to {backup.SNAPSHOT_DIR.relative_to(backup.ROOT)} ({size:.1f} MB): "

@@ -8,9 +8,10 @@ picking an item, where a link was found, and the full path of a writeup folder
 leaves out the full text of each job ad (`roles.raw`), which names recruiters and
 staff, with their emails and profiles; every role keeps its title, company,
 location, link, dates and history, and `make snapshot` fetches the text again for
-roles still open. Of the funding tables it leaves out the Long-Term Future Fund's
-grant descriptions and any bracketed words in its grantee names, which often name
-people, and text copied from other sites that is read only for topic words: award
+roles still open. Of the funding tables it keeps a grant's purpose only for government
+awards (elsewhere it often names the people paid, a company's founders or a firm's
+partners), drops bracketed words in the Long-Term Future Fund's grantee names, and
+leaves out text copied from other sites that is read only for topic words: award
 descriptions, the opening of each company's page, and the AI safety field map's line
 about each organisation. The local database keeps all of it.
 
@@ -38,10 +39,14 @@ LEFT_OUT: Dict[str, Dict[str, str]] = {
     "watch_sources": {"why": "CAST(NULL AS VARCHAR)", "via": "CAST(NULL AS VARCHAR)"},
     "watch_picks": {"why": "CAST(NULL AS VARCHAR)", "folder": "regexp_extract(folder, '[^/]+$')"},
     "roles": {"raw": "CAST(NULL AS VARCHAR)"},  # other people's names, emails and profiles
-    # The Long-Term Future Fund describes many grants by the people they pay ("support for
-    # <name> and collaborators"), and some grantee names carry a person's name in brackets.
+    # A grant's purpose is kept only where it is a government award's title or description.
+    # Elsewhere it often names people: the Long-Term Future Fund's and the Survival and
+    # Flourishing Fund's grants are described by the people paid ("General support of
+    # Dr. ..."), and a portfolio page's line about a company can be its founders'
+    # biography or its partners' names. Some grantee names carry a person's name in brackets.
     "fundings": {
-        "purpose": "CASE WHEN funder_id = 'long-term-future-fund' THEN CAST(NULL AS VARCHAR) ELSE purpose END",
+        "purpose": "CASE WHEN funder_id IN ('us-national-science-foundation', 'us-federal-contracts-and-grants') "
+                   "THEN purpose ELSE CAST(NULL AS VARCHAR) END",
         "recipient": "CASE WHEN funder_id = 'long-term-future-fund' "
                      "THEN trim(regexp_replace(recipient, '\\s*\\([^)]*\\)', '', 'g')) ELSE recipient END",
         "about": "CAST(NULL AS VARCHAR)",          # award descriptions, read only for topic words
@@ -49,7 +54,18 @@ LEFT_OUT: Dict[str, Dict[str, str]] = {
     # Text copied from other sites, read only for topic words, and fetched again by
     # `scout funding describe`: the opening of each company's page, and the field map's
     # line about each organisation (some of which name people).
-    "funding_sites": {"page_text": "CAST(NULL AS VARCHAR)"},
+    # A company's own description stays, unless it says who founded or leads it, or the
+    # page speaks in the first person (a person's page, not a company's).
+    "funding_sites": {
+        "page_text": "CAST(NULL AS VARCHAR)",
+        "description": "CASE WHEN regexp_matches(COALESCE(description, ''), "
+                       "'(?i)\\b(founded|co-?founded|led|run|started|created|headed)\\b[^.]{0,40}\\bby\\b|featuring"
+                       "|\\b(he|she|they)\\s+(founded|started|created|built|leads|led|runs|ran|was|is)\\b') "
+                       "OR regexp_matches(COALESCE(description, ''), '(^|[.!?]\\s+)(I|I''ve|I''m|I am|My)\\b') "
+                       "THEN CAST(NULL AS VARCHAR) ELSE description END",
+        "name": "CASE WHEN regexp_matches(COALESCE(description, ''), '(^|[.!?]\\s+)(I|I''ve|I''m|I am|My)\\b') "
+                "THEN CAST(NULL AS VARCHAR) ELSE name END",
+    },
     "funding_map": {"description": "CAST(NULL AS VARCHAR)"},
 }
 

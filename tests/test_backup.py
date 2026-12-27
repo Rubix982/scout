@@ -114,9 +114,38 @@ def test_grant_text_naming_people_is_left_out(private_watch, tmp_path):
         f"SELECT funder_id, recipient, purpose, about FROM read_parquet('{dest / 'fundings.parquet'}') ORDER BY 1"
     ).fetchall()
     assert rows == [("long-term-future-fund", "Dioptra", None, None),
-                    ("survival-and-flourishing-fund", "Apollo Research", "General support", None)]
+                    ("survival-and-flourishing-fund", "Apollo Research", None, None)]
     assert con.execute(f"SELECT count(*) FROM read_parquet('{dest / 'funding_sites.parquet'}') "
                        "WHERE page_text IS NOT NULL").fetchone() == (0,)
     con = get_con()
     for table in ("fundings", "funders", "funding_sites"):
         con.execute(f"DELETE FROM {table}")
+
+
+def test_every_government_funder_keeps_its_award_titles():
+    from src.funding import store as funding_store
+
+    expression = backup.LEFT_OUT["fundings"]["purpose"]
+    government = [f.funder_id for f in funding_store.load_config()[0] if f.kind == "government"]
+    assert government and all(f"'{fid}'" in expression for fid in government)
+
+
+def test_a_company_description_naming_its_founder_is_left_out(private_watch, tmp_path):
+    from src.funding import store as funding_store
+    from src.funding.readers import SiteFacts
+
+    at = datetime(2026, 12, 27, 9, 0)
+    init_tables()
+    con = get_con()
+    con.execute("DELETE FROM funding_sites")
+    funding_store.save_site("a.com", SiteFacts("Alpha", "Alpha was founded in 2017 by Jane Doe.", "a.com"), "ok", at)
+    funding_store.save_site("b.com", SiteFacts("Jane Doe", "I've founded three companies.", "b.com"), "ok", at)
+    funding_store.save_site("c.com", SiteFacts("Gamma", "Gamma builds tools for AI safety.", "c.com"), "ok", at)
+    close_con()
+    dest = tmp_path / "snapshot"
+    backup.backup(source=db_path(), dest=dest)
+    rows = duckdb.connect().execute(
+        f"SELECT site_key, name, description FROM read_parquet('{dest / 'funding_sites.parquet'}') ORDER BY 1"
+    ).fetchall()
+    assert rows == [("a.com", "Alpha", None), ("b.com", None, None), ("c.com", "Gamma", "Gamma builds tools for AI safety.")]
+    get_con().execute("DELETE FROM funding_sites")

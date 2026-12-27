@@ -246,6 +246,12 @@ def build(out: Path, snapshot: Path = SNAPSHOT_DIR) -> dict:
         shutil.rmtree(out)
     (out / "data").mkdir(parents=True)
     meta["repo"] = REPO
+    # who funds what, worked out from the full database by `make backup` (src/funding/public.py)
+    funding_file = snapshot / "funding.json"
+    if funding_file.exists():
+        shutil.copyfile(funding_file, out / "data" / "funding.json")
+        funding = json.loads(funding_file.read_text(encoding="utf-8"))
+        meta["funding"] = {"on_topic": sum(1 for o in funding["orgs"] if o["topics"])}
     for name, data in (("meta", meta), ("items", items), ("hiring", jobs)):
         (out / "data" / f"{name}.json").write_text(json.dumps(data, separators=(",", ":"), default=str), encoding="utf-8")
     page = PAGE.read_text(encoding="utf-8").replace(

@@ -619,8 +619,11 @@ what Open Philanthropy funds, since its grants database cannot be read.
 
 On the watch page, the Funding tab lists the organisations (filter by topic, kind of
 funder, funder, kind of organisation, or hiring now; sort by number of funders, money
-or recency) and the funders, with when each was last read. The public copy does not
-include it yet.
+or recency) and the funders, with when each was last read. The public copy has it too,
+worked out by `make backup` from the full local database and saved next to the
+snapshot as `funding.json`: there, a description is only an organisation's own words
+from its site (none that names a founder), a grant's purpose shows only for government
+awards, and an entry whose site is a person's page is left out.
 
 ```bash
 make funding                         # read every funder, then up to 150 company sites
@@ -741,7 +744,7 @@ for 38 of 77 employers. The last snapshot (run 10) saw 1,359 open roles on 40 co
 boards and 981 on the 80,000 Hours board; the review that followed dropped three
 boards that belonged to other companies and added one.
 
-**Who funds what** (27 December 2026) reads 18 of 20 funders and finds about 2,800
+**Who funds what** (27 December 2026) reads 18 of 20 funders and finds about 3,350
 organisations they fund, about 360 of them on the research watch's topics. 57 of those,
 which the hiring watch did not follow, were added to `companies/` (`origin: "funding"`);
 the check found job boards for 11, 7 readable, and the hiring watch now reads 45 boards
