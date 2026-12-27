@@ -50,7 +50,7 @@ class Grant:
     def grant_id(self, funder_id: str) -> str:
         basis = self.ref or "|".join([norm_name(self.recipient) or (self.domain or ""), self.round or "",
                                       (self.purpose or "")[:80]])
-        return hashlib.sha1(f"{funder_id}|{basis}".encode()).hexdigest()[:16]
+        return hashlib.sha256(f"{funder_id}|{basis}".encode()).hexdigest()[:16]
 
 
 @dataclass
