@@ -117,6 +117,26 @@ unschedule:
 	launchctl bootout gui/$$(id -u) $(PLIST) 2>/dev/null || true
 	@echo "unscheduled"
 
+# Keep the watch page running with launchd: it starts at login and again if it stops,
+# so there is no `make ui` to remember. Run it again after a pull or a change of branch
+# to restart the page on the new code. `make ui-unservice` stops it.
+UI_PORT ?= 8765
+UI_PLIST := $(HOME)/Library/LaunchAgents/local.scout.ui.plist
+
+.PHONY: ui-service
+ui-service:
+	mkdir -p $(HOME)/.scout/logs $(HOME)/Library/LaunchAgents
+	sed -e "s|@REPO@|$(CURDIR)|g" -e "s|@DATA@|$(HOME)/.scout|g" -e "s|@PORT@|$(UI_PORT)|g" \
+	  ops/scout-ui.plist.in > $(UI_PLIST)
+	launchctl bootout gui/$$(id -u) $(UI_PLIST) 2>/dev/null || true
+	launchctl bootstrap gui/$$(id -u) $(UI_PLIST)
+	@echo "the watch page runs on its own at http://127.0.0.1:$(UI_PORT)/ (starts at login); log in ~/.scout/logs/ui.log"
+
+.PHONY: ui-unservice
+ui-unservice:
+	launchctl bootout gui/$$(id -u) $(UI_PLIST) 2>/dev/null || true
+	@echo "the watch page is no longer kept running"
+
 # Note: there is deliberately no `activate` target. Each recipe line runs in its
 # own subshell, so `source .venv/bin/activate` in a Makefile cannot affect the
 # caller's shell -- the old target silently did nothing. Use `make venv` to build
