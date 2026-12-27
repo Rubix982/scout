@@ -8,10 +8,11 @@ from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime, timedelta
 from typing import Callable, Dict, List, Optional, Tuple
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 from src.db.init import close_con, get_con
 from src.funding import readers, store, view
+from src.funding.names import not_an_organisation, site_domain
 from src.funding.readers import Reading
 from src.funding.store import Funder
 from src.watch import net
@@ -142,12 +143,36 @@ def fetch(only: Optional[str] = None, quiet: bool = False) -> Tuple[int, int]:
     return len(results), sum(1 for _, r, _ in results if r is None)
 
 
+MAX_REDIRECTS = 5
+
+
+class NotAnOrganisationsSite(Exception):
+    """A redirect to LinkedIn, X, Google or another site Scout never reads."""
+
+
+def fetch_site(url: str):
+    """Fetch a company's page, following redirects one at a time and refusing any that
+    leads to a site that is not an organisation's own (a company domain that now sends
+    visitors to a person's LinkedIn profile, say): Scout never reads those."""
+    for _ in range(MAX_REDIRECTS + 1):
+        if not_an_organisation(site_domain(url)):
+            raise NotAnOrganisationsSite(site_domain(url) or url)
+        response = net.get(url, timeout=20, waits=(), allow_redirects=False)
+        if response.status_code in (301, 302, 303, 307, 308) and response.headers.get("Location"):
+            url = urljoin(url, response.headers["Location"])
+            continue
+        return response
+    raise NotAnOrganisationsSite("too many redirects")
+
+
 def _read_one(site_key: str, url: str, why: str) -> tuple:
     at = datetime.now()
     try:
-        response = net.get(url, timeout=20, waits=())
+        response = fetch_site(url)
         facts = readers.read_site(response.text, response.url, funder_page=(why == "funder page"))
         return site_key, facts, "ok", at
+    except NotAnOrganisationsSite as exc:
+        return site_key, None, f"refused: {exc}"[:60], at
     except Exception as exc:
         return site_key, None, type(exc).__name__[:60], at
 

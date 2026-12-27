@@ -131,3 +131,45 @@ def test_level_is_read_from_the_title(title, level):
 ])
 def test_one_place_whatever_the_spelling(location, place):
     assert public_page.place_of(location) == place
+
+
+def test_the_public_page_carries_funding_worked_out_from_the_full_database(snapshot, tmp_path):
+    from src.funding import public
+
+    data = {
+        "funders": [{"id": "long-term-future-fund", "name": "LTFF", "kind": "philanthropy"},
+                    {"id": "us-national-science-foundation", "name": "NSF", "kind": "government"}],
+        "funder_names": {"long-term-future-fund": "LTFF", "us-national-science-foundation": "NSF"},
+        "topics": [{"key": "safety", "label": "AI safety"}], "map_size": 1,
+        "orgs": [
+            {"key": "d:a.org", "name": "Alpha", "site": "a.org", "url": "https://a.org/", "kind": "nonprofit",
+             "on_map": True, "map_categories": "Research", "ai": True, "topics": ["safety"], "terms": [],
+             "focus_from": [], "funders": ["long-term-future-fund"], "total_usd": 5.0, "latest_year": 2026, "hiring": None,
+             "description": "A line from the field map, featuring a named person.", "described_by": "field map",
+             "own_words": "Alpha studies AI safety.", "funder_line": None,
+             "grants": [{"funder": "long-term-future-fund", "purpose": "Support for a named person", "amount_usd": 5.0},
+                        {"funder": "us-national-science-foundation", "purpose": "CAREER: Interpretability",
+                         "amount_usd": 9.0}]},
+            {"key": "d:b.ai", "name": "Beta", "site": "b.ai", "url": "https://b.ai/", "kind": "company",
+             "on_map": False, "map_categories": None, "ai": True, "topics": [], "terms": [], "focus_from": [],
+             "funders": ["long-term-future-fund"], "total_usd": None, "latest_year": None, "hiring": None,
+             "description": "x", "described_by": "own site",
+             "own_words": "Beta was founded in 2019 by Somebody Famous.", "funder_line": "Agents for finance.",
+             "grants": []},
+        ],
+    }
+    view = public.public_view(data)
+    alpha, beta = view["orgs"]
+    assert (alpha["description"], alpha["described_by"]) == ("Alpha studies AI safety.", "own site")
+    assert [g["purpose"] for g in alpha["grants"]] == [None, "CAREER: Interpretability"]
+    assert "own_words" not in alpha and "funder_line" not in alpha
+    assert (beta["description"], beta["described_by"]) == (None, None)     # never a funder's line
+    data["orgs"].append({**data["orgs"][1], "key": "d:me.com", "name": "Some Person",
+                         "own_words": "I've founded three companies and now run growth."})
+    assert [o["name"] for o in public.public_view(data)["orgs"]] == ["Alpha", "Beta"]
+
+    (snapshot / "funding.json").write_text(json.dumps(view))
+    out = tmp_path / "site"
+    public_page.build(out, snapshot=snapshot)
+    assert json.loads((out / "data" / "funding.json").read_text())["orgs"][0]["name"] == "Alpha"
+    assert json.loads((out / "data" / "meta.json").read_text())["funding"] == {"on_topic": 1}

@@ -248,6 +248,10 @@ async function api(path, body) {
     const url = new URL(path, location.href);
     if (url.pathname.endsWith("/api/meta")) return d.meta;
     if (url.pathname.endsWith("/api/hiring")) return d.hiring;
+    if (url.pathname.endsWith("/api/funding")) {  // a larger file, read when the tab is first opened
+      if (!d.funding) d.funding = await fetch(STATIC + "funding.json").then(r => { if (!r.ok) throw new Error("could not load funding.json"); return r.json(); });
+      return d.funding;
+    }
     if (url.pathname.endsWith("/api/items")) return staticItems(d.items, Object.fromEntries(url.searchParams));
     throw new Error("not available in this copy");
   }
@@ -262,6 +266,7 @@ async function api(path, body) {
 async function loadMeta() {
   const m = state.meta = await api("/api/meta");
   for (const k of ["new", "archive", "picked"]) $("#n-" + k).textContent = num(m.tabs[k]);
+  if (STATIC && m.funding) { $("#tab-funding").hidden = false; if (!fstate.data) $("#n-funding").textContent = num(m.funding.on_topic); }
   const total = m.tabs.new + m.tabs.archive;
   const lf = m.last_fetch;
   const when = lf.at ? `${fmtDay(lf.at)} at ${lf.at.slice(11, 16)}` : "never";
@@ -789,7 +794,7 @@ $("#showmore").onclick = () => state.tab === "hiring" ? (hstate.limit += 50, ren
 
 loadMeta().then(() => selectTab("new")).catch(err => { $("#readout").textContent = err.message; });
 loadHiring().catch(() => { $("#n-hiring").textContent = ""; });
-if (STATIC) $("#tab-funding").hidden = true;  // the public copy carries no funding data
+if (STATIC) $("#tab-funding").hidden = true;  // shown by loadMeta when the copy carries funding data
 else loadFunding().catch(() => { $("#n-funding").textContent = ""; });
 </script>
 </body>

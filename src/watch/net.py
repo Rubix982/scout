@@ -44,8 +44,11 @@ def _retry_after(response: requests.Response) -> Optional[float]:
 
 
 def get(url: str, params: Optional[dict] = None, timeout: float = TIMEOUT_SECONDS,
-        waits: Sequence[float] = RETRY_WAITS) -> requests.Response:
-    """GET with the pause, the timeout, retries for rate limits and busy servers, and raise_for_status."""
+        waits: Sequence[float] = RETRY_WAITS, allow_redirects: bool = True) -> requests.Response:
+    """GET with the pause, the timeout, retries for rate limits and busy servers, and raise_for_status.
+    allow_redirects=False returns a redirect itself, for a caller that checks where it leads."""
+    if not allow_redirects:
+        return _request("GET", url, timeout, waits, params=params, allow_redirects=False)
     return _request("GET", url, timeout, waits, params=params)
 
 

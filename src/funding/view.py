@@ -13,6 +13,7 @@ import re
 from collections import Counter, defaultdict
 from datetime import timedelta
 from typing import Callable, Dict, List, Optional
+from urllib.parse import urlparse
 
 from src.db.init import get_con
 from src.funding.names import clean, name_from_domain, norm_name, not_an_organisation, site_domain
@@ -30,6 +31,7 @@ _MAP_TOPIC = "safety"          # an organisation on the AI safety field map is o
 # distinctive: "Goodfire" is, "Arch" may be two companies. A funder's page, once read, gives
 # the site and settles it.
 SHORTEST_NAME_TO_JOIN = 5
+FIRM_WIDE = 3
 VENTURE_MIN_POINTS = 2
 
 
@@ -127,9 +129,26 @@ def funding(con=None) -> dict:
            FROM fundings f JOIN funders d USING (funder_id) WHERE d.active"""
     ).fetchall()
 
-    # 1. the organisation's site, as well as Scout knows it
+    # 1. the organisation's site, as well as Scout knows it. A firm's page about a company
+    # names the company's site, but also links the firm's own family of sites on every page
+    # (Lightspeed's lsip.com); a website or a name that three or more of one firm's pages
+    # share belongs to the firm, and is not used.
+    shared_websites: Counter = Counter()
+    shared_names: Counter = Counter()
+    for key, facts in sites.items():
+        if "://" in key:
+            host = urlparse(key).netloc
+            shared_websites[(host, facts["website"])] += 1
+            shared_names[(host, facts["name"])] += 1
+
+    def firm_wide(key: str, field: str) -> bool:
+        value = (sites.get(key) or {}).get(field)
+        counter = shared_websites if field == "website" else shared_names
+        return bool(value) and "://" in key and counter[(urlparse(key).netloc, value)] >= FIRM_WIDE
+
     def own_site(domain: Optional[str], detail_url: Optional[str]) -> Optional[str]:
-        domain = domain or (sites.get(detail_url or "") or {}).get("website")
+        if not domain and detail_url and not firm_wide(detail_url, "website"):
+            domain = (sites.get(detail_url) or {}).get("website")
         if not domain:
             return None
         final = (sites.get(domain) or {}).get("domain")
@@ -143,12 +162,15 @@ def funding(con=None) -> dict:
     for funder_id, recipient, domain, detail_url, amount, amount_text, rnd, year, award_date, purpose, about, \
             kind, last_seen in rows:
         f = funders[funder_id]
-        site = sites.get(domain or detail_url or "") or {}
+        site_key = domain or detail_url or ""
+        site = sites.get(site_key) or {}
         name = _short_name(recipient)
-        from_domain = bool(domain) and name == name_from_domain(domain)
+        # only a portfolio that links sites can name a company after its address
+        from_domain = f["reader"] == "links" and bool(domain) and name == name_from_domain(domain)
         records.append({
             "funder": funder_id, "funder_kind": f["kind"], "name": name, "from_domain": from_domain,
-            "site": own_site(domain, detail_url), "site_name": site.get("name"),
+            "site": own_site(domain, detail_url),
+            "site_name": None if firm_wide(site_key, "name") else site.get("name"),
             "site_description": site.get("description"), "site_text": site.get("text"), "kind": kind,
             "grant": {
                 "funder": funder_id, "amount_usd": amount, "amount_text": amount_text, "round": rnd, "year": year,
@@ -222,6 +244,10 @@ def funding(con=None) -> dict:
                 and not not_an_organisation(on_map[3]):
             site = on_map[3]                              # the field map knows where it lives
         site_name = next((r["site_name"] for r in rs if r["site_name"]), None)
+        # a site's own name only stands in for one made from its address, and only when it
+        # is a name rather than a headline ("Anthropic acquires Stainless")
+        if site_name and len(site_name.split()) > 4:
+            site_name = None
         name = (names.most_common(1)[0][0] if names else None) or site_name or name_from_domain(site)
         venture_lines = [r["grant"]["purpose"] for r in rs if r["funder_kind"] == "venture" and r["grant"]["purpose"]]
         site_description = next((r["site_description"] for r in rs if r["site_description"]), None)
@@ -266,6 +292,10 @@ def funding(con=None) -> dict:
         orgs.append({
             "key": key, "name": name, "site": site, "url": f"https://{site}/" if site else None,
             "kind": kind, "description": description,
+            # the two descriptions the public copy may show: the organisation's own words,
+            # and a funder's line about it (the field map's lines can name people)
+            "own_words": site_description,
+            "funder_line": max(venture_lines, key=len) if venture_lines else None,
             "described_by": "field map" if on_map and on_map[1] else ("funder" if venture_lines else
                                                                        "own site" if site_description else None),
             "on_map": bool(on_map), "map_categories": on_map[2] if on_map else None,
