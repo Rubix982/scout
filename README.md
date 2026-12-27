@@ -1,6 +1,6 @@
 # Scout
 
-Scout keeps two watches for one person, on their own Mac.
+Scout keeps two watches for one person, on their own Mac, and a map of who funds the work they follow.
 
 - **The research watch** follows what researchers and labs publish in
   interpretability, knowledge editing, AI safety, model safety and AI ethics. Each
@@ -10,6 +10,10 @@ Scout keeps two watches for one person, on their own Mac.
   company's own job board and the [80,000 Hours job board](https://jobs.80000hours.org/),
   and compares every run with the last, so new, closed and reopened roles show up
   on their own. It also says which companies it cannot see.
+- **Who funds what** reads the published lists of philanthropic funders, US
+  government award searches and venture firms' portfolio pages. It ties each funder to
+  the organisations it funds, keeps the ones working on the research watch's topics,
+  and says which of those the hiring watch sees hiring.
 
 A read-only copy of both, built from the latest database snapshot in this repository,
 is at **[rubix982.github.io/scout](https://rubix982.github.io/scout/)**.
@@ -22,6 +26,7 @@ your machine.
 Contents: [Quickstart](#quickstart) ·
 [The research watch](#the-research-watch) ·
 [The hiring watch](#the-hiring-watch) ·
+[Who funds what](#who-funds-what) ·
 [Data and backups](#data-and-backups) ·
 [What Scout does not do](#what-scout-does-not-do) ·
 [Repo conventions](#repo-conventions) ·
@@ -43,6 +48,8 @@ make ui          # the watch page, at http://127.0.0.1:8765
 make schedule    # run the research watch once a day (launchd)
 
 make run         # the hiring watch: read companies/, find boards, snapshot roles, report
+
+make funding     # who funds what: read every funder, then up to 150 company sites
 ```
 
 ---
@@ -171,14 +178,14 @@ placeholders for your own words.
 ### Sources
 
 [`src/watch/seeds.toml`](src/watch/seeds.toml) lists the default sources and the
-topic terms. Thirty sources, read four ways:
+topic terms. Thirty-seven sources, read four ways:
 
 | Kind | How it is read | Default sources |
 | :-- | :-- | :-- |
 | Feed (16) | RSS or Atom | Transformer Circuits, Alignment Forum, LessWrong (curated), Redwood Research, METR, AI Safety Newsletter, Import AI, EleutherAI, Google DeepMind, OpenAI, Hugging Face, Montreal AI Ethics Institute, AI Now Institute, Neel Nanda's posts, 80,000 Hours and its podcast |
 | Page (6) | A listing page with no feed: its new links (the site's menus, header and footer are skipped), paths in the page's own data, or a change in its text | Anthropic research, Apollo Research, UK AI Security Institute, Transluce, Goodfire research, NDIF's research highlights |
 | arXiv search (5) | arXiv's API, newest first, or OpenAlex when arXiv refuses | interpretability; knowledge editing and latent knowledge; AI safety; model safety; AI ethics |
-| OpenAlex (3) | An author's papers, or the papers citing one paper | David Bau; Neel Nanda's papers; research using NDIF (the works citing the NNsight and NDIF paper) |
+| OpenAlex (10) | An author's papers, the papers citing one paper, or new papers that acknowledge a funder and match the `[funded_work]` search | David Bau; Neel Nanda's papers; research using NDIF (the works citing the NNsight and NDIF paper); papers funded by Open Philanthropy, NSF, Schmidt Sciences, DARPA, the Future of Life Institute, UK Research and Innovation and the European Research Council |
 
 The five fields are interpretability, knowledge and latent information, AI safety,
 model safety and security, and AI ethics and governance.
@@ -541,6 +548,87 @@ The sheet is one worksheet (default `Sheet1`) with the same fields as a company 
 
 Each is also `python -m src.cli <command>`.
 
+## Who funds what
+
+Funders are listed in [`src/funding/funders.toml`](src/funding/funders.toml), each with
+the way Scout reads it. `make funding` reads them all, and the daily run reads them
+again once a week.
+
+| Kind | Funders | What their list gives |
+| :-- | :-- | :-- |
+| Philanthropy | Survival and Flourishing Fund, Long-Term Future Fund | each grant: organisation, amount, round, purpose |
+| Government | US National Science Foundation, US federal contracts and grants (USAspending) | each award found by a search on the topics: institution, amount, programme or agency, title |
+| Venture capital | Juniper, Lionheart, a16z, Menlo, Lightspeed, Greylock, Accel, Index, General Catalyst, Founders Fund, Lux, Khosla, Kleiner Perkins, Spark | the companies on the firm's portfolio page; no amounts or dates |
+
+Two funders are listed but cannot be read: Open Philanthropy's grants database refuses
+automated requests, and Sequoia's portfolio page lists its companies only after scripts
+run in a browser. The page names both, so the gap is visible.
+
+**Only organisations are kept.** Grant lists that mix people and organisations name the
+people; a grantee whose name does not read as an organisation's is dropped before
+anything is stored, and the funder's line says how many were left out. The Survival and
+Flourishing Fund lists a few people under "Organization"; a name with a person's shape
+(two or three capitalised words, no word an organisation would use) that starts with a
+common first name or ends in a word that is not English is left out. A few small
+organisations with name-like names are left out with them. Award searches
+read the institution, never the investigators.
+
+**Award searches match loosely**, so a search for "trustworthy AI" also finds an AI
+institute for crop science that mentions transparency once. An award is kept only when
+it is about AI and a topic word from [`seeds.toml`](src/watch/seeds.toml) is in its
+title, or three different ones are in its description.
+
+**One organisation, many names.** Funders write "Goodfire", "Goodfire AI" or link
+goodfire.ai, and the organisation's site is goodfire.com. Scout joins mentions by the
+organisation's own site when it knows it, and otherwise by a distinctive name when
+exactly one organisation with a known site has it. Plain names collide ("Arch",
+"Kairos"), so they are not joined on name alone. `make funding-describe` reads each
+portfolio company's site, or the firm's page about it, which gives the site and a line
+about what the company does; the daily run reads 150 more each day.
+
+**Topics.** An organisation's topics come from the same topic words as the research
+watch, matched against what it does and what its grants are for. An organisation on
+[AISafety.com's field map](https://www.aisafety.com/map) counts as AI safety (and as
+AI ethics and governance when the map files it under governance or advocacy).
+
+A company known only from portfolio pages is matched against its own site: the line it
+gives about itself and the opening of its page. It needs a specific topic word, such as
+"interpretability" or "red teaming", and a second word beside it. Words that say little
+in a sales pitch ("accountability", "transparency", "governance", "guardrails", "frontier
+AI") are listed as weak in `funders.toml` and never decide a topic alone, so a finance
+tool that promises accountability and transparency stays off your topics. A funder
+marked with a `focus`, such as Juniper and Lionheart for AI safety, puts every company
+it funds under that topic when the company's site is about AI; Lionheart's meditation
+app is not. The page shows the words that matched, or the funder that decided it.
+
+**Hiring.** An organisation the hiring watch follows, by site or by name, shows its
+open roles, and one click opens them on the Hiring tab.
+
+**From funding to the watches.** `python -m src.cli funding companies` lists the
+organisations on your topics that the hiring watch does not follow yet, universities
+aside: those with two or more funders (NSF and the federal awards database hold the same
+grants, so they count once), an AI safety fund behind them, or a place on the field
+map. `--write` adds each to `companies/` with `origin: "funding"` and a "Found through
+funding" section (funders, rounds and amounts; grant descriptions are left out, since
+some name the people paid). `python scripts/check_companies.py --origin funding` then
+finds each one's site and job board, and `make sync` and `make snapshot` start following
+the boards. Universities hire elsewhere, so their funded work is followed in the
+research watch instead: one OpenAlex source per funder lists new papers that acknowledge
+it and match the `[funded_work]` search in `seeds.toml`. That is also how Scout follows
+what Open Philanthropy funds, since its grants database cannot be read.
+
+On the watch page, the Funding tab lists the organisations (filter by topic, kind of
+funder, funder, kind of organisation, or hiring now; sort by number of funders, money
+or recency) and the funders, with when each was last read. The public copy does not
+include it yet.
+
+```bash
+make funding                         # read every funder, then up to 150 company sites
+make funding-describe N=500          # read more company sites
+make funding-orgs TOPIC=interpretability
+.venv/bin/python -m src.cli funding funders   # each funder and its last read
+```
+
 ---
 
 ## Data and backups
@@ -558,6 +646,10 @@ with `SCOUT_DB_PATH`.
 | `roles` | one row per role, with `first_seen` / `last_seen` / `closed_at`, `tags`, and the job ad as published |
 | `role_changes` | append-only audit trail: appeared / changed / closed / reopened |
 | `runs` | one row per hiring snapshot, including how many boards failed |
+| `funders` | the funders in `funders.toml`, how each is read, and its last read |
+| `fundings` | each grant, award or portfolio listing: organisation, its site when known, amount, round, year, purpose |
+| `funding_sites` | what a funded company's site, or a funder's page about it, says: name, site, a line about it, and the opening of the page (read for topic words, not shown) |
+| `funding_map` | AISafety.com's field map: organisation, site, a line about it, categories |
 | `schema_version` | applied migrations |
 
 Schema changes go through ordered, transactional migrations in
@@ -571,7 +663,8 @@ file is hundreds), plus DuckDB's `schema.sql` and `load.sql`. Because the reposi
 is public, the copy leaves out the reason you gave for saving or picking an item,
 where you found a link, the full path of a writeup folder (only its name is kept), and
 the full text of job ads (`roles.raw`, which names recruiters and staff, with their
-emails and profiles). Run it when you want a new copy and commit the result.
+emails and profiles), and the Long-Term Future Fund's grant descriptions and bracketed words in its grantee names, which often
+name the people paid. Run it when you want a new copy and commit the result.
 `make restore TO=~/.scout/scout.db` rebuilds a database from it, into a file that does
 not exist yet; the next `make snapshot` fetches the ad text again for roles still open.
 
@@ -646,6 +739,12 @@ checked against their own websites, and 36 from the old sheet. It reads job boar
 for 38 of 77 employers. The last snapshot (run 10) saw 1,359 open roles on 40 company
 boards and 981 on the 80,000 Hours board; the review that followed dropped three
 boards that belonged to other companies and added one.
+
+**Who funds what** (27 December 2026) reads 18 of 20 funders and finds about 3,300
+organisations they fund, about 360 of them on the research watch's topics. 57 of those,
+which the hiring watch did not follow, were added to `companies/` (`origin: "funding"`);
+the check found job boards for 11, 7 readable, and the hiring watch now reads 45 boards
+(run 11 saw 2,439 roles). The research watch follows papers funded by seven funders.
 
 Deferred and tracked: automatic token resolution as an assist (`E-004`), refresh
 cadence versus diff noise (`T-002`), competitor/peer set definition (`T-003`),

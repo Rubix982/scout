@@ -84,3 +84,33 @@ def test_job_ad_text_is_left_out_but_the_role_is_kept(private_watch, tmp_path):
         f"SELECT company_name, title, url, raw FROM read_parquet('{dest / 'roles.parquet'}')").fetchall()
     assert rows == [("Acme", "Research Engineer", "https://jobs.ashbyhq.com/acme/1", None)]
     get_con().execute("DELETE FROM roles")
+
+
+def test_grant_text_naming_people_is_left_out(private_watch, tmp_path):
+    from src.funding import store as funding_store
+    from src.funding.readers import Grant
+
+    con = get_con()
+    con.execute("DELETE FROM fundings")
+    con.execute("DELETE FROM funders")
+    funding_store.sync_funders([
+        funding_store.Funder("long-term-future-fund", "Long-Term Future Fund", "philanthropy", "https://x", "eafunds"),
+        funding_store.Funder("survival-and-flourishing-fund", "SFF", "philanthropy", "https://y", "sff"),
+    ])
+    at = datetime(2026, 12, 27, 9, 0)
+    funding_store.save_reading("long-term-future-fund", [
+        Grant("Dioptra (Jane Doe's research community)", purpose="Supports Jane Doe and collaborators", ref="a"),
+    ], 0, at)
+    funding_store.save_reading("survival-and-flourishing-fund", [Grant("Apollo Research", purpose="General support")],
+                               0, at)
+    close_con()
+    dest = tmp_path / "snapshot"
+    backup.backup(source=db_path(), dest=dest)
+    rows = duckdb.connect().execute(
+        f"SELECT funder_id, recipient, purpose FROM read_parquet('{dest / 'fundings.parquet'}') ORDER BY 1"
+    ).fetchall()
+    assert rows == [("long-term-future-fund", "Dioptra", None),
+                    ("survival-and-flourishing-fund", "Apollo Research", "General support")]
+    con = get_con()
+    con.execute("DELETE FROM fundings")
+    con.execute("DELETE FROM funders")

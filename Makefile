@@ -75,6 +75,22 @@ watch-note:     # draft today's note again from what has come in
 watch-sources:
 	$(PY) -m src.cli watch sources
 
+# --- who funds what: grants and portfolios, narrowed to the watch's topics ------
+# Funders are listed in src/funding/funders.toml. The daily run reads them again
+# once a week; these run it now.
+
+.PHONY: funding
+funding:        # read every funder, then up to 150 company sites
+	$(PY) -m src.cli funding fetch
+
+.PHONY: funding-describe
+funding-describe:  # read more company sites: make funding-describe N=500
+	$(PY) -m src.cli funding describe --limit $(or $(N),150)
+
+.PHONY: funding-orgs
+funding-orgs:   # funded organisations on the watch's topics: make funding-orgs [TOPIC=interpretability]
+	$(PY) -m src.cli funding orgs $(if $(TOPIC),--topic $(TOPIC))
+
 .PHONY: ui
 # The watch page: everything collected, and the items picked for a writeup.
 ui:

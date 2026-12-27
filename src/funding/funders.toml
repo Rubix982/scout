@@ -1,0 +1,202 @@
+# Who funds what: the funders Scout reads, and how it reads each one.
+#
+# `scout funding fetch` reads every funder below from its own published list (a
+# grants table, an award search, a portfolio page) and stores the organisations it
+# funds. Only organisations are kept: grants to people are left out before anything
+# is stored. Topics come from the watch's [topics] in src/watch/seeds.toml.
+#
+# kind:   philanthropy | government | venture
+# focus:  optional; a topic key from seeds.toml. A funder that funds one field (an AI
+#         safety fund) puts every company it funds under that topic, when the company's
+#         own site is about AI.
+# reader: sff | eafunds | nsf | usaspending | a16z | paths | links | none
+#   paths: the portfolio gives each company a page at item_path + a slug
+#   links: the portfolio links each company's own site (link_text: only links whose
+#          words match it, such as a "Website" button)
+#   none:  listed so the gap shows, with a note on why Scout cannot read it
+#
+# Removing a funder here stops it being read; what it funded stays stored.
+
+# ---------------------------------------------------------------------------------
+# Philanthropy
+
+[[funder]]
+name = "Survival and Flourishing Fund"
+kind = "philanthropy"
+url = "https://survivalandflourishing.fund/"
+reader = "sff"
+fetch_url = "https://survivalandflourishing.fund/recommendations/by-round"
+
+[[funder]]
+name = "Long-Term Future Fund"
+kind = "philanthropy"
+url = "https://funds.effectivealtruism.org/funds/far-future"
+reader = "eafunds"
+fetch_url = "https://funds.effectivealtruism.org/grants"
+fund = "Long-Term Future Fund"
+
+[[funder]]
+name = "Open Philanthropy (Coefficient Giving)"
+kind = "philanthropy"
+url = "https://coefficientgiving.org/"
+reader = "none"
+note = "Its grants database refuses automated requests (403 Forbidden), so Scout cannot read it."
+
+# ---------------------------------------------------------------------------------
+# Government. Award searches match loosely, so an award is kept only when its own
+# title and description are on one of the watch's topics and about AI.
+
+[[funder]]
+name = "US National Science Foundation"
+kind = "government"
+url = "https://www.nsf.gov/awardsearch/"
+reader = "nsf"
+since = "2024-01-01"
+queries = [
+  '"AI safety"', '"AI alignment"', '"trustworthy AI"', '"explainable AI"', 'interpretability',
+  '"AI ethics"', '"responsible AI"', '"red teaming"', 'jailbreak', '"large language models"',
+]
+
+[[funder]]
+name = "US federal contracts and grants"
+kind = "government"
+url = "https://www.usaspending.gov/"
+reader = "usaspending"
+since = "2024-01-01"
+queries = [
+  "AI safety", "artificial intelligence safety", "AI alignment", "trustworthy AI", "explainable AI",
+  "interpretability", "red teaming", "AI evaluation", "frontier AI", "large language model",
+]
+
+# ---------------------------------------------------------------------------------
+# Venture capital. Portfolio pages name the companies; they rarely give amounts or
+# dates, so a company here means "this firm lists it", not a round on a date.
+
+[[funder]]
+name = "Juniper Ventures"
+kind = "venture"
+url = "https://juniperventures.xyz/"
+reader = "links"
+focus = "safety"            # it invests in companies working to make AI safe
+
+[[funder]]
+name = "Lionheart Ventures"
+kind = "venture"
+url = "https://www.lionheart.vc/"
+reader = "links"
+link_text = "go to website"
+focus = "safety"            # its AI investments are AI safety; Calm, a meditation app, is not about AI
+
+[[funder]]
+name = "Andreessen Horowitz (a16z)"
+kind = "venture"
+url = "https://a16z.com/portfolio/"
+reader = "a16z"
+
+[[funder]]
+name = "Menlo Ventures"
+kind = "venture"
+url = "https://menlovc.com/portfolio/"
+reader = "paths"
+item_path = "/portfolio/"
+
+[[funder]]
+name = "Lightspeed Venture Partners"
+kind = "venture"
+url = "https://lsvp.com/companies/"
+reader = "paths"
+item_path = "/companies/"
+
+[[funder]]
+name = "Greylock"
+kind = "venture"
+url = "https://greylock.com/portfolio/"
+reader = "paths"
+item_path = "/portfolio/"
+
+[[funder]]
+name = "Accel"
+kind = "venture"
+url = "https://www.accel.com/relationships"
+reader = "paths"
+item_path = "/companies/"
+
+[[funder]]
+name = "Index Ventures"
+kind = "venture"
+url = "https://www.indexventures.com/companies/"
+reader = "paths"
+item_path = "/companies/"
+
+[[funder]]
+name = "General Catalyst"
+kind = "venture"
+url = "https://www.generalcatalyst.com/portfolio"
+reader = "paths"
+item_path = "/companies/"
+
+[[funder]]
+name = "Founders Fund"
+kind = "venture"
+url = "https://foundersfund.com/portfolio/"
+reader = "paths"
+item_path = "/company/"
+
+[[funder]]
+name = "Lux Capital"
+kind = "venture"
+url = "https://www.luxcapital.com/companies"
+reader = "paths"
+item_path = "/companies/"
+
+[[funder]]
+name = "Khosla Ventures"
+kind = "venture"
+url = "https://www.khoslaventures.com/portfolio"
+reader = "links"
+
+[[funder]]
+name = "Kleiner Perkins"
+kind = "venture"
+url = "https://www.kleinerperkins.com/partnerships/"
+reader = "links"
+link_text = "website"
+
+[[funder]]
+name = "Spark Capital"
+kind = "venture"
+url = "https://www.sparkcapital.com/companies"
+reader = "links"
+link_text = "visit"
+
+[[funder]]
+name = "Sequoia Capital"
+kind = "venture"
+url = "https://sequoiacap.com/our-companies/"
+reader = "none"
+note = "Its portfolio page lists companies only after scripts run in a browser, so Scout cannot read it."
+
+# ---------------------------------------------------------------------------------
+# Not a funder: AISafety.com's map of organisations working on AI safety. An
+# organisation on it counts as on topic, and its line about what it does is used.
+
+[map]
+name = "AISafety.com field map"
+url = "https://www.aisafety.com/map"
+
+# ---------------------------------------------------------------------------------
+# Topic words that say little on their own in a company's pitch ("accountability and
+# transparency for IT spend") or its legal pages (a non-discrimination notice). For a company known only from portfolio pages they
+# count only beside a word that is not on this list. Grants and awards are not affected.
+
+[topics]
+weak = [
+  "accountab*", "transparen*", "governance", "regulation", "privacy", "bias", "labor", "labour",
+  "consent", "surveillance", "ethic*", "fairness", "human rights", "copyright",
+  "discriminat*", "AI Act", "AI policy", "responsible AI",    # legal notices and compliance pages
+  "oversight", "robustness", "adversarial", "safeguard*", "guardrail*", "misuse", "refusal*",
+  "evals", "alignment", "misalign*", "honesty", "deceptive", "deception", "frontier AI",
+  "frontier model*", "world model*", "belief*", "hallucinat*", "memoriz*", "truthful*",
+  "factual knowledge", "internal representation*", "latent representation*", "probing",
+  "circuit*", "saliency", "watermark*",
+]

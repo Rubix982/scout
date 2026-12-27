@@ -78,8 +78,23 @@ def test_a_run_with_some_sources_drafts_and_counts_as_done(at_the_desk):
     at_the_desk.setattr(commands, "run_inbox", lambda: (0, 0))
     at_the_desk.setattr(commands, "run_fetch", lambda: (28, 5, 3))
     at_the_desk.setattr(commands, "cmd_note", lambda args: drafted.append(True) or 0)
+    at_the_desk.setattr(commands, "refresh_funding", lambda: "funding: read 2 funders, 0 failed")
     assert commands.cmd_daily(daily_args()) == 0
     assert drafted and ready.done_today()
+
+
+def test_a_failing_funding_refresh_does_not_cost_the_note(at_the_desk, capsys):
+    at_the_desk.setattr(commands, "cmd_seed", lambda args: 0)
+    at_the_desk.setattr(commands, "run_inbox", lambda: (0, 0))
+    at_the_desk.setattr(commands, "run_fetch", lambda: (28, 5, 3))
+    at_the_desk.setattr(commands, "cmd_note", lambda args: 0)
+
+    def broken():
+        raise ConnectionError("offline")
+
+    at_the_desk.setattr(commands, "refresh_funding", broken)
+    assert commands.cmd_daily(daily_args()) == 0 and ready.done_today()
+    assert "funding: skipped (ConnectionError: offline)" in capsys.readouterr().out
 
 
 def test_when_ready_exits_quietly_while_locked(at_the_desk, capsys):

@@ -301,7 +301,19 @@ def cmd_daily(args) -> int:
     args.date, args.force, args.keep = None, False, None
     result = cmd_note(args)
     ready.mark_done()
+    try:  # who funds what: read again once a week, and a few more company sites each day
+        line = refresh_funding()
+        if line:
+            print(line)
+    except Exception as exc:  # never let it cost the day's note
+        print(f"funding: skipped ({type(exc).__name__}: {exc})")
     return result
+
+
+def refresh_funding():
+    from src.funding.commands import refresh_if_due
+
+    return refresh_if_due()
 
 
 def cmd_ui(args) -> int:
