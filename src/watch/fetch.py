@@ -159,10 +159,21 @@ def _abstract(inverted: Optional[dict]) -> str:
 
 
 def fetch_openalex(openalex_id: str) -> List[ItemSpec]:
-    """An author's works (an A... id), or the works citing a paper (a W... id), newest first."""
-    field = "cites" if openalex_id.upper().startswith("W") else "author.id"
+    """An author's works (an A... id), the works citing a paper (a W... id), or the works
+    that acknowledge a funder (an F... id) and match the [funded_work] search in
+    seeds.toml; newest first."""
+    kind = openalex_id[:1].upper()
+    if kind == "F":
+        from src.watch.topics import load_seeds
+
+        search = load_seeds().get("funded_work", {}).get("search")
+        if not search:
+            raise FetchError("seeds.toml has no [funded_work] search for a funder's papers")
+        flt = f"funders.id:{openalex_id},title_and_abstract.search:{search}"
+    else:
+        flt = f"{'cites' if kind == 'W' else 'author.id'}:{openalex_id}"
     params = {
-        "filter": f"{field}:{openalex_id}",
+        "filter": flt,
         "sort": "publication_date:desc",
         "per-page": "25",
     }

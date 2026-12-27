@@ -40,6 +40,8 @@ REVIEWED = "## Reviewed"
 CHECKED = "## Checked"
 NOTES = "## Notes from 2025"
 NOTES_LINE = "Research notes kept in 2025. Not checked: some of it may be out of date or wrong."
+# How a company found through funding came in (src/funding/companies.py); kept as written
+FUNDING = "## Found through funding"
 
 # Lines of a Reviewed section the check acts on; anything else in it is kept as written.
 _REVIEW_LINE = re.compile(r"^- \*\*(Website|Not this company|Job board|Not its job board):\*\* (https?://\S+)", re.M)
@@ -399,6 +401,8 @@ def check(company: CompanyFile) -> Check:
                 f"business (“{(given[5].description or given[5].best_title)[:90]}”); this one matches the notes better"
             )
         result.own_words = " ".join((found.description or "").split())
+        if re.match(r"\s*(/\*|<|\{|@media|\.[\w-]+\s*\{)", result.own_words) or "{" in result.own_words[:200]:
+            result.own_words = ""  # a site that put its stylesheet where its description goes
         if not result.own_words and found.best_title:
             result.own_words, result.own_words_kind = " ".join(found.best_title.split()), "title"
         result.own_words_from = strip_port(response.url)
@@ -518,8 +522,17 @@ def same_url(a: str, b: str) -> bool:
     return bool(a) and a.rstrip("/").lower() == b.rstrip("/").lower()
 
 
+def split_funding(body: str) -> Tuple[str, str]:
+    """(the Found through funding section, the rest of the body)."""
+    m = re.search(rf"(?ms)^{re.escape(FUNDING)}\n.*?(?=^## |\Z)", body)
+    if not m:
+        return "", body
+    return m.group(0).strip() + "\n", (body[:m.start()] + body[m.end():]).strip()
+
+
 def updated(company: CompanyFile, c: Check, today: date) -> CompanyFile:
     review_section, body = split_review(company.body)
+    funding_section, body = split_funding(body)
     review = review_of(company)
     old_checked = ""
     if body.startswith(CHECKED):  # checked before: replace the old check
@@ -545,7 +558,11 @@ def updated(company: CompanyFile, c: Check, today: date) -> CompanyFile:
         new.board_url = found
     elif found and (not company.board_url or same_url(company.board_url, previous_board(old_checked))):
         new.board_url = found
-    new.body = (review_section + "\n" if review_section else "") + checked_section(c, today) + ("\n" + body if body else "")
+    section = checked_section(c, today)
+    if company.origin == "funding":  # its address came from the funders' records, not from notes
+        section = section.replace("from the 2025 notes", "from the funding records")
+    new.body = (review_section + "\n" if review_section else "") + section \
+        + ("\n" + funding_section if funding_section else "") + ("\n" + body if body else "")
     return new
 
 
@@ -553,6 +570,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--only", action="append", help="company name (repeatable)")
     parser.add_argument("--all", action="store_true", help="also the companies that came from the sheet")
+    parser.add_argument("--origin", help="only companies from this origin (company-research, sheet, funding)")
     parser.add_argument("--dry-run", action="store_true", help="print what would be written")
     parser.add_argument("--debug", action="store_true", help="show each site tried and how well it matched")
     args = parser.parse_args()
@@ -564,6 +582,8 @@ def main() -> int:
     if args.only:
         wanted = {n.lower() for n in args.only}
         companies = [c for c in companies if c.name.lower() in wanted]
+    elif args.origin:
+        companies = [c for c in companies if c.origin == args.origin]
     elif not args.all:
         companies = [c for c in companies if c.origin == "company-research"]
 

@@ -97,6 +97,27 @@ nav.tabs .n { color: var(--accent); margin-left: 8px; }
 .hsum { font-size: 18px; color: var(--muted); max-width: 120ch; margin: 40px 0 0; }
 .hsum b { color: var(--ink); font-weight: 600; }
 .changes details { margin: 10px 0; }
+.ftable td.o { width: 40%; }
+.ftable td.w { width: 22%; }
+.ftable td.m { white-space: nowrap; }
+.ftable td.o .what { color: var(--muted); font-size: 16px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 4px; }
+.ftable td.o details { margin-top: 6px; }
+.ftable td.o summary { font-family: var(--label); font-size: 14px; color: var(--accent); cursor: pointer; }
+.ftable .grants { margin: 8px 0 0; padding-left: 20px; font-size: 16px; }
+.ftable .grants li { margin: 6px 0; }
+.ftable .oname { color: var(--ink); font-weight: 600; text-decoration: none; }
+.ftable a.oname:hover { text-decoration: underline; text-decoration-color: var(--accent); }
+.ftable .grants li > * + * { margin-left: 10px; }
+.ftable .grants .who { font-weight: 600; }
+.ftable .grants .g { color: var(--muted); font-family: var(--label); font-size: 14px; }
+.ftable .grants a.open { font-family: var(--label); font-size: 14px; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.ftable .grants a.open:hover { color: var(--ink); }
+.ftable td.w .chip { display: inline-block; margin: 0 6px 6px 0; }
+.ftable td.f button, .ftable td.h button { display: block; background: none; border: none; padding: 0; margin: 0 0 4px; color: var(--accent); cursor: pointer; text-align: left; font: inherit; font-size: 16px; }
+.ftable td.f button:hover, .ftable td.h button:hover { text-decoration: underline; }
+.ftable td.n { font-family: var(--label); font-size: 14px; color: var(--muted); white-space: nowrap; }
+.ftable .gone { color: var(--muted); font-style: italic; }
+.ftable .bad { color: var(--pick); }
 .changes summary, .co summary { font-family: var(--label); font-size: 15px; color: var(--accent); cursor: pointer; }
 .changes ul, .roles { margin: 10px 0 4px; padding-left: 22px; }
 .changes li, .roles li { margin: 4px 0; }
@@ -121,6 +142,7 @@ nav.tabs .n { color: var(--accent); margin-left: 8px; }
     <button role="tab" data-tab="archive">Archive<span class="n" id="n-archive"></span></button>
     <button role="tab" data-tab="picked">Picked<span class="n" id="n-picked"></span></button>
     <button role="tab" data-tab="hiring">Hiring<span class="n" id="n-hiring"></span></button>
+    <button role="tab" data-tab="funding" id="tab-funding">Funding<span class="n" id="n-funding"></span></button>
   </nav>
   <div class="filters" id="rfilters">
     <input type="search" id="q" placeholder="Search titles, summaries, authors, sources">
@@ -143,6 +165,23 @@ nav.tabs .n { color: var(--accent); margin-left: 8px; }
     </span>
     <label id="hemptylabel" hidden><input type="checkbox" id="hempty"> Include companies with no open roles</label>
     <span class="count" id="hcount"></span>
+  </div>
+
+  <div class="filters" id="ffilters" hidden>
+    <input type="search" id="fq" placeholder="Search organisations, what they do, and who funds them">
+    <select id="ftopic" aria-label="Works on"></select>
+    <select id="ffkind" aria-label="Kind of funder"></select>
+    <select id="ffunder" aria-label="Funder"></select>
+    <select id="forg" aria-label="Kind of organisation"></select>
+    <select id="fsort" aria-label="Order">
+      <option value="funders">Most funders first</option><option value="money">Most money first</option>
+      <option value="recent">Most recent first</option><option value="name">A to Z</option>
+    </select>
+    <label><input type="checkbox" id="fhiring"> Hiring now</label>
+    <span class="seg" role="group" aria-label="View">
+      <button data-fview="orgs" aria-pressed="true">Organisations</button><button data-fview="funders" aria-pressed="false">Funders</button>
+    </span>
+    <span class="count" id="fcount"></span>
   </div>
 
   <main id="list"></main>
@@ -375,6 +414,13 @@ async function refreshCard(article) {
 $("#list").addEventListener("click", async e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.company !== undefined) { window.scrollTo({ top: 0 }); return setHiring({ company: b.dataset.company }); }
+  if (b.dataset.hire !== undefined) {
+    window.scrollTo({ top: 0 });
+    Object.assign(hstate, { view: "roles", company: b.dataset.hire, kind: "", level: "", place: "", posted: "", source: "", q: "" });
+    $("#hq").value = "";
+    return selectTab("hiring");
+  }
+  if (b.dataset.funder !== undefined) { window.scrollTo({ top: 0 }); return setFunding({ view: "orgs", funder: b.dataset.funder, topic: fstate.view === "funders" ? "" : fstate.topic }); }
   if (b.dataset.act === "goto") return selectTab(b.dataset.tab);
   const article = b.closest(".item"); const id = article?.dataset.id;
   try {
@@ -514,7 +560,7 @@ function renderHiring() {
   const h = hstate.data, list = $("#list");
   if (!h) { list.innerHTML = `<p class="empty">Reading the hiring data…</p>`; return; }
   renderFacets();
-  document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === hstate.view));
+  document.querySelectorAll("#hfilters .seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === hstate.view));
   $("#hemptylabel").hidden = hstate.view !== "companies";
   const roles = hstate.roles.filter(r => roleMatches(r, null))
     .sort((a, b) => (b.posted || "").localeCompare(a.posted || "") || a.company.localeCompare(b.company) || a.title.localeCompare(b.title));
@@ -564,15 +610,164 @@ let hwait;
 $("#hq").addEventListener("input", e => { clearTimeout(hwait); hwait = setTimeout(() => setHiring({ q: e.target.value }), 250); });
 for (const f of Object.keys(FACETS)) $(FACETS[f].el).addEventListener("change", e => setHiring({ [f]: e.target.value }));
 $("#hempty").onchange = e => setHiring({ empty: e.target.checked });
-document.querySelectorAll(".seg button").forEach(b => b.onclick = () => setHiring({ view: b.dataset.view }));
+document.querySelectorAll("#hfilters .seg button").forEach(b => b.onclick = () => setHiring({ view: b.dataset.view }));
 $("#hchip").addEventListener("click", e => { if (e.target.closest("[data-clear]")) setHiring({ company: "" }); });
+
+/* ---- funding: who funds what, narrowed to the watch's topics ---- */
+const fstate = { view: "orgs", q: "", topic: "any", fkind: "", funder: "", org: "", sort: "funders", hiring: false, limit: 50, data: null };
+const FKINDS = { philanthropy: "Philanthropy", government: "Government", venture: "Venture capital" };
+const ORG_KINDS = { company: "Companies", nonprofit: "Nonprofits", university: "Universities", organisation: "Other organisations" };
+const money = n => n == null ? "" : n >= 1e9 ? `$${(n / 1e9).toFixed(1)}B` : n >= 1e6 ? `$${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1)}M` : n >= 1e3 ? `$${Math.round(n / 1e3)}k` : `$${Math.round(n)}`;
+
+async function loadFunding() {
+  const d = fstate.data = await api("/api/funding");
+  d.topicLabel = Object.fromEntries(d.topics.map(t => [t.key, t.label]));
+  d.funderById = Object.fromEntries(d.funders.map(f => [f.id, f]));
+  for (const o of d.orgs) {
+    o.fkinds = [...new Set(o.funders.map(f => d.funderById[f].kind))];
+    o.text = `${o.name} ${o.site || ""} ${o.description || ""} ${o.funders.map(f => d.funderById[f].name).join(" ")} ${o.grants.map(g => g.purpose || "").join(" ")}`.toLowerCase();
+  }
+  $("#n-funding").textContent = num(d.orgs.filter(o => o.topics.length).length);
+}
+
+/* each filter is a facet: an organisation can sit under several values (topics, funders) */
+const FFACETS = {
+  topic: { el: "#ftopic", values: o => o.topics.length ? ["any", ...o.topics] : o.ai ? ["ai"] : ["none"],
+           label: v => v === "any" ? "On any of my topics" : v === "ai" ? "About AI, none of my topics" : v === "none" ? "Not about AI, or not known" : fstate.data.topicLabel[v],
+           order: () => ["any", ...fstate.data.topics.map(t => t.key), "ai", "none"], any: "Everything funded" },
+  fkind: { el: "#ffkind", values: o => o.fkinds, label: v => FKINDS[v], order: () => Object.keys(FKINDS), any: "Every kind of funder" },
+  funder: { el: "#ffunder", values: o => o.funders, label: v => fstate.data.funderById[v].name,
+            order: () => fstate.data.funders.map(f => f.id), any: "Every funder" },
+  org: { el: "#forg", values: o => [o.kind], label: v => ORG_KINDS[v], order: () => Object.keys(ORG_KINDS), any: "Every kind of organisation" },
+};
+
+function orgMatches(o, except) {
+  for (const [f, spec] of Object.entries(FFACETS)) if (f !== except && fstate[f] && !spec.values(o).includes(fstate[f])) return false;
+  if (fstate.hiring && !o.hiring) return false;
+  const words = fstate.q.toLowerCase().split(/\s+/).filter(Boolean);
+  return words.every(w => o.text.includes(w));
+}
+
+function renderFundingFacets() {
+  for (const [f, spec] of Object.entries(FFACETS)) {
+    const counts = {};
+    let total = 0;
+    for (const o of fstate.data.orgs) if (orgMatches(o, f)) { total++; for (const v of spec.values(o)) counts[v] = (counts[v] || 0) + 1; }
+    const values = spec.order().filter(v => counts[v] || fstate[f] === v);
+    $(spec.el).innerHTML = `<option value="">${esc(spec.any)} (${num(total)})</option>`
+      + values.map(v => `<option value="${esc(v)}">${esc(spec.label(v))} (${num(counts[v] || 0)})</option>`).join("");
+    $(spec.el).value = fstate[f];
+  }
+}
+
+const SORTS = {
+  funders: (a, b) => b.funders.length - a.funders.length || (b.latest_year || 0) - (a.latest_year || 0) || a.name.localeCompare(b.name),
+  money: (a, b) => (b.total_usd || 0) - (a.total_usd || 0) || a.name.localeCompare(b.name),
+  recent: (a, b) => (b.latest_year || 0) - (a.latest_year || 0) || b.funders.length - a.funders.length || a.name.localeCompare(b.name),
+  name: (a, b) => a.name.localeCompare(b.name),
+};
+
+function grantLine(g) {
+  const d = fstate.data, f = d.funderById[g.funder];
+  // every line opens somewhere: the funder's page for this grant or company, else its whole list
+  const own = safeUrl(g.url), url = own || safeUrl(f.url);
+  const what = f.kind === "venture" ? "portfolio page" : f.kind === "government" ? "award record" : "grant record";
+  const label = own ? what : f.kind === "venture" ? "the firm's portfolio" : "the funder's list";
+  const bits = [g.round, g.year && !(g.round || "").includes(String(g.year)) ? g.year : "", g.amount_usd ? money(g.amount_usd) : g.amount_text].filter(Boolean).join(" · ");
+  const purpose = g.purpose ? `<span class="p">${esc(g.purpose.length > 220 ? g.purpose.slice(0, 220) + "…" : g.purpose)}</span>` : "";
+  return `<li><span class="who">${esc(f.name)}</span>${bits ? `<span class="g">${esc(bits)}</span>` : ""}${purpose}`
+    + (url ? `<a class="open" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>` : "")
+    + (g.listed ? "" : `<span class="gone">no longer on its portfolio page</span>`) + `</li>`;
+}
+
+function orgRow(o) {
+  const d = fstate.data, url = safeUrl(o.url);
+  const name = url ? `<a class="oname" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(o.name)}</a>` : `<span class="oname">${esc(o.name)}</span>`;
+  const what = o.description ? `<div class="what" title="${esc(o.described_by ? "In the words of " + (o.described_by === "funder" ? "a funder's portfolio page" : o.described_by === "field map" ? "the AI safety field map" : "its own site") : "")}">${esc(o.description)}</div>` : "";
+  const n = o.grants.length;
+  const topics = o.topics.map(t => `<span class="chip field">${esc(d.topicLabel[t])}</span>`).join("")
+    + (!o.topics.length && o.ai ? `<span class="chip">AI</span>` : "")
+    + (o.on_map ? `<div class="terms">on the AI safety field map</div>` : "")
+    + (o.focus_from.length ? `<div class="terms">counted as ${esc(d.topicLabel[d.funderById[o.focus_from[0]].focus] || "")}: funded by ${esc(o.focus_from.map(f => d.funderById[f].name).join(" and "))}</div>` : "")
+    + (o.terms.length ? `<div class="terms">matched: ${esc(o.terms.slice(0, 6).join(", "))}</div>` : "");
+  const funders = o.funders.map(f => `<button data-funder="${esc(f)}" title="Everything ${esc(d.funderById[f].name)} funds">${esc(d.funderById[f].name)}</button>`).join("");
+  const amounts = [o.total_usd ? money(o.total_usd) : "", o.latest_year ? `latest ${o.latest_year}` : ""].filter(Boolean).join("<br>");
+  const hire = o.hiring ? `<button data-hire="${esc(o.hiring.company)}" title="Its open roles, on the Hiring tab">${num(o.hiring.open)} open ${o.hiring.open === 1 ? "role" : "roles"}</button>` : "";
+  return `<tr><td class="o">${name}${what}<details><summary>${n} ${n === 1 ? "grant or listing" : "grants or listings"}</summary><ul class="grants">${o.grants.map(grantLine).join("")}</ul></details></td>
+    <td class="w">${topics}</td><td class="f">${funders}</td><td class="n">${amounts}</td><td class="h">${hire}</td></tr>`;
+}
+
+function funderStatus(f) {
+  if (f.reader === "none") return `<span class="bad">not read:</span> ${esc(f.note || "")}`;
+  if (f.last_status === "error") return `<span class="bad">last read failed</span> ${esc(fmtDay(f.last_fetched_at))}: ${esc(f.last_error || "")}`;
+  if (!f.last_fetched_at) return "not read yet";
+  return `read ${esc(fmtDay(f.last_fetched_at))}` + (f.left_out ? `; ${num(f.left_out)} grants to people left out` : "");
+}
+
+function renderFunding() {
+  const d = fstate.data, list = $("#list");
+  if (!d) { list.innerHTML = `<p class="empty">Reading the funding data…</p>`; return; }
+  document.querySelectorAll("#ffilters .seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.fview === fstate.view));
+  // the funders table lists every funder; the organisation filters do not apply to it
+  for (const el of ["#fq", "#ftopic", "#ffkind", "#ffunder", "#forg", "#fsort"]) $(el).hidden = fstate.view === "funders";
+  $("#fhiring").parentElement.hidden = fstate.view === "funders";
+  renderFundingFacets();
+  const read = d.funders.filter(f => f.reader !== "none" && f.last_status === "ok").length;
+  const unread = d.funders.filter(f => f.reader === "none" || f.last_status !== "ok");
+  const onTopic = d.orgs.filter(o => o.topics.length).length;
+  let html = `<p class="hsum">Scout read <b>${read}</b> of ${d.funders.length} funders' own lists`
+    + (unread.length ? ` (not read: ${unread.map(f => esc(f.name)).join(", ")})` : "")
+    + ` and found <b>${num(d.orgs.length)}</b> organisations they fund, <b>${num(onTopic)}</b> of them on your topics.
+    Topics come from the watch's topic words, matched against what each organisation does and what each grant is for; an organisation on the AI safety field map counts as AI safety.
+    Grant lists give amounts and years; venture portfolio pages give neither, so a firm listed here means only that it lists the company.
+    Grants to people are left out.</p>`;
+
+  if (fstate.view === "funders") {
+    const counts = {}, topical = {};
+    for (const o of d.orgs) for (const f of o.funders) { counts[f] = (counts[f] || 0) + 1; if (o.topics.length) topical[f] = (topical[f] || 0) + 1; }
+    $("#fcount").textContent = `${d.funders.length} funders`;
+    html += `<table class="rtable ftable"><thead><tr><th>Funder</th><th>Kind</th><th>Organisations</th><th>On your topics</th><th>Last read</th></tr></thead><tbody>`
+      + d.funders.map(f => {
+        const url = safeUrl(f.url);
+        return `<tr><td class="t">${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(f.name)}</a>` : esc(f.name)}</td>
+          <td class="m">${esc(FKINDS[f.kind])}</td>
+          <td class="f">${counts[f.id] ? `<button data-funder="${esc(f.id)}">${num(counts[f.id])}</button>` : "0"}</td>
+          <td class="n">${num(topical[f.id] || 0)}</td><td>${funderStatus(f)}</td></tr>`;
+      }).join("") + `</tbody></table>`;
+    $("#showmore").hidden = true;
+  } else {
+    const orgs = d.orgs.filter(o => orgMatches(o, null)).sort(SORTS[fstate.sort]);
+    $("#fcount").textContent = `${num(orgs.length)} ${orgs.length === 1 ? "organisation" : "organisations"}`;
+    html += orgs.length
+      ? `<table class="rtable ftable"><thead><tr><th>Organisation</th><th>Works on</th><th>Funded by</th><th>Money</th><th>Hiring</th></tr></thead><tbody>`
+        + orgs.slice(0, fstate.limit).map(orgRow).join("") + `</tbody></table>`
+      : `<p class="empty">No organisation matches these filters.</p>`;
+    $("#showmore").hidden = orgs.length <= fstate.limit;
+  }
+  list.innerHTML = html;
+}
+
+function setFunding(changes) { Object.assign(fstate, changes, { limit: 50 }); renderFunding(); }
+let fwait;
+$("#fq").addEventListener("input", e => { clearTimeout(fwait); fwait = setTimeout(() => setFunding({ q: e.target.value }), 250); });
+for (const f of Object.keys(FFACETS)) $(FFACETS[f].el).addEventListener("change", e => setFunding({ [f]: e.target.value }));
+$("#fsort").onchange = e => setFunding({ sort: e.target.value });
+$("#fhiring").onchange = e => setFunding({ hiring: e.target.checked });
+document.querySelectorAll("#ffilters .seg button").forEach(b => b.onclick = () => setFunding({ view: b.dataset.fview }));
 
 /* ---- tabs and filters ---- */
 function selectTab(tab) {
   state.tab = tab; state.status = "";
   document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === tab));
-  $("#rfilters").hidden = tab === "hiring";
+  $("#rfilters").hidden = tab === "hiring" || tab === "funding";
   $("#hfilters").hidden = tab !== "hiring";
+  $("#ffilters").hidden = tab !== "funding";
+  if (tab === "funding") {
+    $("#showmore").hidden = true;
+    renderFunding();
+    if (!fstate.data) loadFunding().then(renderFunding).catch(err => toast(err.message));
+    return;
+  }
   if (tab === "hiring") {
     $("#showmore").hidden = true;
     renderHiring();
@@ -588,12 +783,14 @@ document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => sele
 for (const id of ["field", "source", "status"]) $("#" + id).onchange = e => { state[id] = e.target.value; loadItems().catch(err => toast(err.message)); };
 $("#closely").onchange = e => { state.closely = e.target.checked; loadItems().catch(err => toast(err.message)); };
 let typing; $("#q").oninput = e => { clearTimeout(typing); typing = setTimeout(() => { state.q = e.target.value; loadItems().catch(err => toast(err.message)); }, 250); };
-$("#showmore").onclick = () => state.tab === "hiring"
-  ? (hstate.limit += 50, renderHiring())
+$("#showmore").onclick = () => state.tab === "hiring" ? (hstate.limit += 50, renderHiring())
+  : state.tab === "funding" ? (fstate.limit += 50, renderFunding())
   : loadItems(false).catch(err => toast(err.message));
 
 loadMeta().then(() => selectTab("new")).catch(err => { $("#readout").textContent = err.message; });
 loadHiring().catch(() => { $("#n-hiring").textContent = ""; });
+if (STATIC) $("#tab-funding").hidden = true;  // the public copy carries no funding data
+else loadFunding().catch(() => { $("#n-funding").textContent = ""; });
 </script>
 </body>
 </html>

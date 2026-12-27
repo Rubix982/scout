@@ -36,6 +36,7 @@ from src.db.roles import (
 from src.sources.ats.resolve import Status, resolve_all_employers
 from src.sources.ats.snapshot import run_snapshot
 from src.sources.eighty_k.feed import SOURCE as FEED_SOURCE
+from src.funding import commands as funding_commands
 from src.watch import commands as watch_commands
 
 BAR_WIDTH = 24
@@ -422,6 +423,7 @@ def build_parser() -> argparse.ArgumentParser:
     restore = sub.add_parser("restore", help="load data/snapshot/ into a new database file")
     restore.add_argument("to", help="the database file to create (it must not exist yet)")
     build_parser.watch_handlers = watch_commands.register(sub)
+    build_parser.funding_handlers = funding_commands.register(sub)
     return parser
 
 
@@ -429,6 +431,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     args = build_parser().parse_args(argv)
     if args.command == "watch":
         return build_parser.watch_handlers[args.watch_command](args)
+    if args.command == "funding":
+        return build_parser.funding_handlers[args.funding_command](args)
     handlers = {
         "sync": cmd_sync,
         "snapshot": cmd_snapshot,

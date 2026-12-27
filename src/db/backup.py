@@ -8,7 +8,9 @@ picking an item, where a link was found, and the full path of a writeup folder
 leaves out the full text of each job ad (`roles.raw`), which names recruiters and
 staff, with their emails and profiles; every role keeps its title, company,
 location, link, dates and history, and `make snapshot` fetches the text again for
-roles still open. The local database keeps all of it.
+roles still open. Of the funding tables it leaves out the Long-Term Future Fund's
+grant descriptions and any bracketed words in its grantee names, which often name
+people. The local database keeps all of it.
 
 `make restore` loads a snapshot into a database file that does not exist yet, so it
 can never overwrite the live one. Restored, the private fields are empty.
@@ -34,6 +36,13 @@ LEFT_OUT: Dict[str, Dict[str, str]] = {
     "watch_sources": {"why": "CAST(NULL AS VARCHAR)", "via": "CAST(NULL AS VARCHAR)"},
     "watch_picks": {"why": "CAST(NULL AS VARCHAR)", "folder": "regexp_extract(folder, '[^/]+$')"},
     "roles": {"raw": "CAST(NULL AS VARCHAR)"},  # other people's names, emails and profiles
+    # The Long-Term Future Fund describes many grants by the people they pay ("support for
+    # <name> and collaborators"), and some grantee names carry a person's name in brackets.
+    "fundings": {
+        "purpose": "CASE WHEN funder_id = 'long-term-future-fund' THEN CAST(NULL AS VARCHAR) ELSE purpose END",
+        "recipient": "CASE WHEN funder_id = 'long-term-future-fund' "
+                     "THEN trim(regexp_replace(recipient, '\\s*\\([^)]*\\)', '', 'g')) ELSE recipient END",
+    },
 }
 
 

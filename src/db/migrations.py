@@ -367,6 +367,79 @@ _WATCH_PICKS = (
     """,
 )
 
+# --- 010: who funds what -----------------------------------------------------------
+# Funders (src/funding/funders.toml), the organisations each one funds as its own
+# list gives them, what Scout learnt from an organisation's site (or a funder's page
+# about it), and AISafety.com's field map. Only organisations: grants to people are
+# dropped before they are stored.
+_FUNDING = (
+    """
+    CREATE TABLE IF NOT EXISTS funders (
+        funder_id       VARCHAR PRIMARY KEY,
+        name            VARCHAR NOT NULL,
+        kind            VARCHAR NOT NULL,
+        url             VARCHAR,
+        reader          VARCHAR,
+        note            VARCHAR,
+        active          BOOLEAN DEFAULT TRUE,
+        last_fetched_at TIMESTAMP,
+        last_status     VARCHAR,
+        last_error      VARCHAR,
+        last_count      INTEGER,
+        last_left_out   INTEGER
+    );
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS fundings (
+        grant_id      VARCHAR PRIMARY KEY,
+        funder_id     VARCHAR NOT NULL,
+        recipient     VARCHAR NOT NULL,
+        domain        VARCHAR,
+        detail_url    VARCHAR,
+        amount_usd    DOUBLE,
+        amount_text   VARCHAR,
+        round         VARCHAR,
+        year          INTEGER,
+        award_date    DATE,
+        purpose       VARCHAR,
+        about         VARCHAR,
+        kind          VARCHAR,
+        first_seen_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        last_seen_at  TIMESTAMP
+    );
+    """,
+    "CREATE INDEX IF NOT EXISTS idx_fundings_funder ON fundings(funder_id);",
+    """
+    CREATE TABLE IF NOT EXISTS funding_sites (
+        site_key    VARCHAR PRIMARY KEY,
+        name        VARCHAR,
+        domain      VARCHAR,
+        website     VARCHAR,
+        description VARCHAR,
+        status      VARCHAR,
+        checked_at  TIMESTAMP
+    );
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS funding_map (
+        map_id      VARCHAR PRIMARY KEY,
+        name        VARCHAR NOT NULL,
+        domain      VARCHAR,
+        description VARCHAR,
+        categories  VARCHAR,
+        seen_at     TIMESTAMP
+    );
+    """,
+)
+
+# --- 011: what a funded company's site says, beyond its one-line pitch --------------
+# The opening of the page's visible text, read for topic words and never shown.
+_FUNDING_SITE_TEXT = (
+    "ALTER TABLE funding_sites ADD COLUMN IF NOT EXISTS page_text VARCHAR;",
+    # a funder that funds one topic (an AI safety fund): every AI company it funds counts under it
+    "ALTER TABLE funders ADD COLUMN IF NOT EXISTS focus VARCHAR;",
+)
+
 MIGRATIONS: Tuple[Migration, ...] = (
     Migration(version=1, name="baseline", statements=_BASELINE),
     Migration(version=2, name="companies", statements=_COMPANIES),
@@ -377,6 +450,8 @@ MIGRATIONS: Tuple[Migration, ...] = (
     Migration(version=7, name="watch", statements=_WATCH),
     Migration(version=8, name="watch_priority", statements=_WATCH_PRIORITY),
     Migration(version=9, name="watch_picks", statements=_WATCH_PICKS),
+    Migration(version=10, name="funding", statements=_FUNDING),
+    Migration(version=11, name="funding_site_text", statements=_FUNDING_SITE_TEXT),
 )
 
 

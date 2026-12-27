@@ -86,6 +86,10 @@ class Handler(BaseHTTPRequestHandler):
             from src.public_page import hiring
 
             return self._run(lambda: hiring(get_con()))
+        if url.path == "/api/funding":
+            from src.funding.view import funding
+
+            return self._run(lambda: funding(get_con()))
         if url.path == "/api/suggest-folder":
             return self._json(200, {"folder": browse.suggest_folder(q.get("title", ""))})
         return self._send(404, b"not found", "text/plain")

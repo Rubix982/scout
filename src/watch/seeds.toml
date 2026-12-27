@@ -288,6 +288,66 @@ match_prefix = "/research/highlights/"
 focused = true
 
 # ---------------------------------------------------------------------------
+# Papers by funder: the work the funders in src/funding pay for, universities
+# included, through the funding acknowledgements OpenAlex reads from each paper.
+# Each source lists new papers that acknowledge one funder and match the search in
+# [funded_work]; the watch's topic words then rank them like anything else. Open
+# Philanthropy's grants database refuses automated requests, so its papers are the
+# way Scout follows what it funds.
+
+[funded_work]
+search = '''"mechanistic interpretability" OR "sparse autoencoder" OR "AI safety" OR "AI alignment" OR "language model alignment" OR jailbreak OR "red teaming" OR "knowledge editing" OR "model editing" OR "machine unlearning" OR "AI governance" OR "explainable AI" OR "interpretability of language models" OR "reward hacking" OR "AI control"'''
+
+[[source]]
+name = "Papers funded by Open Philanthropy"
+topic = "safety"
+kind = "openalex"
+url = "https://openalex.org/F4320315389"
+fetch_url = "F4320315389"
+
+[[source]]
+name = "Papers funded by NSF"
+topic = "safety"
+kind = "openalex"
+url = "https://openalex.org/F4320306076"
+fetch_url = "F4320306076"
+
+[[source]]
+name = "Papers funded by Schmidt Sciences"
+topic = "safety"
+kind = "openalex"
+url = "https://openalex.org/F1572935432"
+fetch_url = "F1572935432"
+
+[[source]]
+name = "Papers funded by DARPA"
+topic = "safety"
+kind = "openalex"
+url = "https://openalex.org/F4320332180"
+fetch_url = "F4320332180"
+
+[[source]]
+name = "Papers funded by the Future of Life Institute"
+topic = "safety"
+kind = "openalex"
+url = "https://openalex.org/F4320317463"
+fetch_url = "F4320317463"
+
+[[source]]
+name = "Papers funded by UK Research and Innovation"
+topic = "safety"
+kind = "openalex"
+url = "https://openalex.org/F4320314731"
+fetch_url = "F4320314731"
+
+[[source]]
+name = "Papers funded by the European Research Council"
+topic = "safety"
+kind = "openalex"
+url = "https://openalex.org/F4320334678"
+fetch_url = "F4320334678"
+
+# ---------------------------------------------------------------------------
 # arXiv searches: newest 30 submissions each time. Field names: abs (abstract),
 # ti (title), cat (category).
 

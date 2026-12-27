@@ -46,6 +46,16 @@ def _retry_after(response: requests.Response) -> Optional[float]:
 def get(url: str, params: Optional[dict] = None, timeout: float = TIMEOUT_SECONDS,
         waits: Sequence[float] = RETRY_WAITS) -> requests.Response:
     """GET with the pause, the timeout, retries for rate limits and busy servers, and raise_for_status."""
+    return _request("GET", url, timeout, waits, params=params)
+
+
+def post_json(url: str, payload: dict, timeout: float = TIMEOUT_SECONDS,
+              waits: Sequence[float] = RETRY_WAITS) -> requests.Response:
+    """POST a JSON body (a search API that takes its query that way), with the same care as `get`."""
+    return _request("POST", url, timeout, waits, json=payload)
+
+
+def _request(method: str, url: str, timeout: float, waits: Sequence[float], **kwargs) -> requests.Response:
     host = urlparse(url).netloc
     gap = _MIN_GAP_SECONDS.get(host, _DEFAULT_GAP_SECONDS)
     for attempt in range(len(waits) + 1):
@@ -54,7 +64,9 @@ def get(url: str, params: Optional[dict] = None, timeout: float = TIMEOUT_SECOND
         if pause > 0:
             time.sleep(pause)
         try:
-            response = _get_session().get(url, params=params, timeout=timeout)
+            session = _get_session()
+            send = session.get if method == "GET" else session.post
+            response = send(url, timeout=timeout, **kwargs)
         except requests.Timeout:
             _last_call[host] = time.monotonic()
             if last_try:
