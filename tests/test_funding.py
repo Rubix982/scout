@@ -445,3 +445,41 @@ def test_people_named_among_organisations_are_left_out(monkeypatch):
                                         "<td>$100,000</td><td>Someone</td><td>General support</td></tr></table>")
     reading = readers.read_sff(page)
     assert "John Wentworth" not in [g.recipient for g in reading.grants] and reading.left_out == 1
+
+
+def test_a_company_site_that_redirects_to_linkedin_is_not_read(monkeypatch):
+    from src.funding import commands
+    from src.watch import net
+
+    asked = []
+
+    class Redirect:
+        status_code, headers, text = 301, {"Location": "https://www.linkedin.com/in/someone"}, ""
+
+    def get(url, **kw):
+        asked.append(url)
+        assert kw.get("allow_redirects") is False
+        return Redirect()
+
+    monkeypatch.setattr(net, "get", get)
+    site_key, facts, status, _ = commands._read_one("example-co.com", "https://example-co.com/", "site")
+    assert facts is None and status == "refused: linkedin.com"
+    assert asked == ["https://example-co.com/"]                     # LinkedIn itself is never asked
+
+
+def test_a_link_on_every_one_of_a_firms_pages_is_not_a_companys_site(funding_db):
+    store.save_reading("menlo", [Grant(n, detail_url=f"https://menlovc.com/portfolio/{n.lower()}/", kind="company")
+                                 for n in ("Anthropic", "Mistral", "Cohere")], 0, AT)
+    store.save_reading("juniper", [Grant("Anthropic", domain="anthropic.com", kind="company")], 0, AT)
+    for n in ("anthropic", "mistral", "cohere"):          # the firm's sister site, linked from every page
+        store.save_site(f"https://menlovc.com/portfolio/{n}/", SiteFacts(n.title(), None, "menlovc.com",
+                                                                         "menlo-family.com"), "ok", AT)
+    orgs = {o["name"]: o for o in view.funding()["orgs"]}
+    assert orgs["Anthropic"]["site"] == "anthropic.com" and set(orgs["Anthropic"]["funders"]) == {"menlo", "juniper"}
+    assert orgs["Mistral"]["site"] is None
+
+
+def test_a_funders_name_for_a_company_beats_a_headline_on_its_site(funding_db):
+    store.save_reading("sff", [Grant("Stainless", domain="stainless.com", kind="nonprofit")], 0, AT)
+    store.save_site("stainless.com", SiteFacts("Anthropic acquires Stainless", None, "stainless.com"), "ok", AT)
+    assert "Stainless" in {o["name"] for o in view.funding()["orgs"]}

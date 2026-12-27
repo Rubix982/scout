@@ -465,9 +465,13 @@ def read_site(page: str, final_url: str, funder_page: bool = False) -> SiteFacts
             domain = site_domain(u.netloc)
             if u.scheme not in ("http", "https") or not domain or domain == own or not_an_organisation(domain):
                 continue
+            # the company's own site: named like the company (the page's title names it),
+            # or behind a button that says so; never a link to another of the firm's sites
+            label = norm_name(domain.split(".")[0])
+            company = norm_name(title_first)
+            named_alike = bool(label and company) and (label.startswith(company[:6]) or company.startswith(label[:6]))
             words = " ".join([a["label"], *a["texts"]])
-            if re.search(r"website|visit|go to|\.(com|ai|io|org|co)\b", words, re.I) or \
-                    norm_name(domain) == norm_name(_name_in(a) or ""):
+            if named_alike or (re.search(r"\b(visit|go to)\b.*\b(web)?site\b|^\s*website\s*$", words, re.I)):
                 website = domain
                 break
         # the page's title names the company ("SpaceX | Founders Fund"); its site name is the funder's
