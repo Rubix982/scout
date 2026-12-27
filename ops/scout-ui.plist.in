@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The watch page, always on, for launchd. `make ui-service` fills in the paths and
+     loads it; `make ui-unservice` unloads it. It starts when you log in and starts
+     again if it stops, at http://127.0.0.1:@PORT@ (this machine only). The server opens
+     the database for each request and lets go straight after, so the daily run is never
+     locked out. It runs the code in @REPO@ as it was when it started: after changing
+     branch or pulling, `make ui-service` again restarts it. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>local.scout.ui</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>@REPO@/.venv/bin/python</string>
+    <string>-m</string>
+    <string>src.cli</string>
+    <string>watch</string>
+    <string>ui</string>
+    <string>--no-open</string>
+    <string>--port</string>
+    <string>@PORT@</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>@REPO@</string>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>30</integer>
+  <key>StandardOutPath</key>
+  <string>@DATA@/logs/ui.log</string>
+  <key>StandardErrorPath</key>
+  <string>@DATA@/logs/ui.log</string>
+  <key>Nice</key>
+  <integer>5</integer>
+</dict>
+</plist>

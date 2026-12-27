@@ -44,7 +44,7 @@ cd scout
 make venv        # creates .venv and installs pinned dependencies
 
 make watch       # the research watch: fetch every source, draft today's note
-make ui          # the watch page, at http://127.0.0.1:8765
+make ui-service  # keep the watch page running at http://127.0.0.1:8765 (launchd)
 make schedule    # run the research watch once a day (launchd)
 
 make run         # the hiring watch: read companies/, find boards, snapshot roles, report
@@ -135,7 +135,11 @@ item. `python -m src.cli watch check` counts what is left. Publishing it is up t
 
 ![The watch page: the New tab, with filters for field, source and note status, and the first item of the day](docs/images/watch-page.png)
 
-`make ui` serves the page at http://127.0.0.1:8765, on this machine only.
+`make ui-service` keeps the page running at http://127.0.0.1:8765, on this machine
+only: launchd starts it when you log in and again if it stops, so there is nothing
+to start by hand. It runs the code as it was when it started; after a pull or a change
+of branch, `make ui-service` again restarts it. `make ui-unservice` stops it, and
+`make ui` serves the page once, in a terminal. Its log is `~/.scout/logs/ui.log`.
 
 - **New** holds items found since each source's first fetch, newest day first.
   **Archive** holds what a first fetch found already published. **Picked** holds
