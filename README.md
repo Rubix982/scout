@@ -685,11 +685,11 @@ What a backup cannot bring back is what only your machine has: the private field
 above, and the ad text of roles that have closed since.
 
 **The public page.** `make page` builds a read-only copy of the watch page from
-`data/snapshot/` into `_site/`: the research watch's items with the same filters, your
-picks without your reasons, and a Hiring tab with every company, its open roles and
-what changed in the last run. Roles on a board Scout has stopped following are left
+`data/snapshot/` into `_site/`: the same five lists and map, with your picks shown without
+your reasons and nothing to click that writes. It reads JSON files where the watch page
+asks its server, and the build stops if a private field or a local path is in them. Roles on a board Scout has stopped following are left
 out, since nothing closes them. The `pages` workflow builds it the same way and
-publishes it with GitHub Pages whenever a new snapshot reaches `main`, so
+publishes it with GitHub Pages whenever a new snapshot or a change to the page reaches `main`, so
 `make backup`, a commit and a merge update the page. The Hiring tab is on the local
 watch page too.
 

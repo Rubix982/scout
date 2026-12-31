@@ -8,6 +8,7 @@
 - [E-017] All five tabs in the new design at `/`; the old page is no longer served — `web/src/tabs/`
 - [E-018] The page keeps its fonts and layout while it loads, and the funding data is worked out faster — `web/vite.config.ts`, `src/watch/ui.py`, `src/watch/topics.py`
 - [E-019] Map tab: funders, hiring companies and topics as one graph, opened a node at a time, with the routes between any two — `web/src/lib/graph.ts`, `web/src/tabs/map.tsx`
+- [E-020] The public page is the new design, map included, and the old page file is gone — `src/public_page.py`, `.github/workflows/pages.yml`
 
 ## 2026-09-10 · Session 2
 

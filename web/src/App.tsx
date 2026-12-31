@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState, type ReactNode } from "react"
 import { Placeholder } from "@/components/placeholder"
 import { SiteHeader } from "@/components/site-header"
 import { Button } from "@/components/ui/button"
-import { useResource, type Resource } from "@/lib/api"
+import { PUBLIC, useResource, type Resource } from "@/lib/api"
 import { keepCounts, lastCounts, withLast } from "@/lib/counts"
+import { safeUrl } from "@/lib/format"
 import { FUNDING_KEYS, type FundingData } from "@/lib/funding"
 import { MAP_KEYS, buildGraph, companyId } from "@/lib/graph"
 import { HIRING_KEYS, type Backers, type HiringData } from "@/lib/hiring"
@@ -23,7 +24,7 @@ export function App() {
   const items = useResource<Item[]>("/api/everything")
   const hiring = useResource<HiringData>("/api/hiring")
   // the server answers one question at a time, and the first about funding takes seconds: it goes last
-  const quick = meta.settled && items.settled && hiring.settled
+  const quick = !!PUBLIC || meta.settled && items.settled && hiring.settled
   const backers = useResource<Backers>("/api/backers", quick)
   const funding = useResource<FundingData>("/api/funding", quick && tab === "funding")
 
@@ -46,7 +47,7 @@ export function App() {
       {tab === "hiring" ? (
         <Ready tab={tab} of={[hiring]}>{() => <HiringTab data={hiring.data!} backers={backers.data} problem={backers.data ? "" : backers.error} state={state} update={update} onMap={onMap} />}</Ready>
       ) : tab === "funding" ? (
-        <Ready tab={tab} of={[funding]} note="Working out who funds what. The first time takes a few seconds.">
+        <Ready tab={tab} of={[funding]} note={PUBLIC ? undefined : "Working out who funds what. The first time takes a few seconds."}>
           {() => <FundingTab data={funding.data!} state={state} update={update} onRoles={(company) => go("hiring", { chosen: { company: [company] } })}
             onMap={onMap} mapped={(o) => !!o.hiring && !!graph?.has(companyId(o.hiring.company)) && backers.data?.companies[o.hiring.company]?.site === o.site} />}
         </Ready>
@@ -59,6 +60,11 @@ export function App() {
           {() => <ResearchTab key={tab} tab={tab as Research} items={items.data!} meta={meta.data!} state={state} update={update} onTab={go}
             onChanged={() => Promise.all([items.reload(), meta.reload()])} />}
         </Ready>
+      )}
+      {PUBLIC && meta.data && (
+        <footer className="mt-10 border-t pt-4 text-sm text-muted-foreground">
+          A read-only copy, built from the latest snapshot in <a href={safeUrl(meta.data.repo)} className="text-primary underline-offset-4 hover:underline">the Scout repository</a>.
+        </footer>
       )}
     </div>
   )

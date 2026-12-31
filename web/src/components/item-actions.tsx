@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { api } from "@/lib/api"
+import { PUBLIC, api } from "@/lib/api"
 import { day } from "@/lib/format"
 import { PICK, type Item, type Meta } from "@/lib/research"
 
@@ -47,6 +47,7 @@ export function ItemActions({ item, meta, inPicked, onChanged, onSeePicked }: {
         act("Mark done", () => change("/api/status", { status: "done" }), "outline"), act("Drop", () => change("/api/status", { status: "dropped" }))]
     : [act("Reopen", () => change("/api/status", { status: p.folder ? "started" : "picked" }))]
 
+  if (PUBLIC && !p) return null
   return (
     <div className="space-y-2 text-sm">
       {p && (
@@ -57,7 +58,7 @@ export function ItemActions({ item, meta, inPicked, onChanged, onSeePicked }: {
           {inPicked && p.folder && <code className="font-mono text-xs break-all text-muted-foreground">{p.folder}{p.status === "started" && "/CARD.md"}</code>}
         </p>
       )}
-      {form ? (
+      {PUBLIC ? null : form ? (
         <form onSubmit={submit} onKeyDown={(e) => e.key === "Escape" && setForm("")} className="flex max-w-3xl flex-wrap items-center gap-2">
           {form === "start" && meta.open_cards.length > 0 && (
             <p className="w-full text-pick">A card is already open: {meta.open_cards.map((f) => f.split("/").pop()).join(", ")}. One card at a time.</p>

@@ -1307,3 +1307,28 @@ companies with two or more funders, and opens a node at a time.
 **Blockers:** none
 **Artifacts:** `web/src/lib/graph.ts`, `web/src/tabs/map.tsx`, `web/src/components/network.tsx`, `node-picker.tsx`
 **Closed:** 2027-01-01
+
+### E-020 · The public page in the new design
+
+**Status:** closed
+**Type:** implement
+**Priority:** medium
+**Created:** 2027-01-01
+**Updated:** 2027-01-01
+
+**Description:**
+GitHub Pages still publishes the page before E-017, without the map. Publish the page built
+from `web/`, reading JSON files in place of the server, and delete `src/watch/static/`.
+
+**Acceptance:**
+- Every tab works from files alone, under `/scout/`, with nothing that writes.
+- Links between companies and funders come from the public `funding.json`, never the full database.
+- The build stops if an item or pick carries a field not on the public list, or any data file
+  holds a path on someone's machine.
+- A pull request builds the site without publishing it. Only `main` publishes.
+- Old links to a tab (`#hiring`) still open it.
+
+**Blockers:** none
+**Artifacts:** `src/public_page.py` (`build`, `_check_public`), `web/src/lib/api.ts` (`PUBLIC`),
+`.github/workflows/pages.yml`, `tests/test_public_page.py`
+**Closed:** 2027-01-01
