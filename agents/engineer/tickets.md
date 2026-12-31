@@ -1278,3 +1278,32 @@ request at a time) and are downloaded again on every load (`no-store` on everyth
 still move as the counts arrive.
 
 **Closed:** 2027-01-01
+
+### E-019 · A map that joins Hiring and Funding
+
+**Status:** closed
+**Type:** implement
+**Priority:** medium
+**Created:** 2027-01-01
+**Updated:** 2027-01-01
+
+**Description:**
+Hiring and Funding share companies, but nothing shows how. Add a Map tab: funder, company
+and topic as nodes, a link where a funder funds a company or a company works on a topic.
+Of 373 hiring companies 90 have a funder Scout knows, and one funder links to 55 of them, so
+drawing everything gives one star. The map starts with the funders, the topics and the
+companies with two or more funders, and opens a node at a time.
+
+**Acceptance:**
+- Clicking a funder or topic fans out its companies, and clicking again folds them.
+- Clicking a company opens the panel Hiring uses. "Show on map" in both tabs' panels opens
+  the map with that company and its links lit.
+- Two nodes can be picked, and every shortest route between them is drawn and said in words.
+- The Hiring filters and search dim what does not match, and say how many matches are not drawn.
+- The page says how many hiring companies have no known funder.
+- What is open is in the address bar. Every node can be reached and used by keyboard.
+- The first layout does not move while the page loads.
+
+**Blockers:** none
+**Artifacts:** `web/src/lib/graph.ts`, `web/src/tabs/map.tsx`, `web/src/components/network.tsx`, `node-picker.tsx`
+**Closed:** 2027-01-01

@@ -1,14 +1,20 @@
+import { useLayoutEffect, useRef } from "react"
 import { cn } from "cn"
 import { num } from "@/lib/format"
 import { BLANK, toQuery } from "@/lib/url-state"
 
-const NAMES: [string, string][] = [["new", "New"], ["archive", "Archive"], ["picked", "Picked"], ["hiring", "Hiring"], ["funding", "Funding"]]
+const NAMES: [string, string][] = [["new", "New"], ["archive", "Archive"], ["picked", "Picked"], ["hiring", "Hiring"], ["funding", "Funding"], ["map", "Map"]]
 
 export function SiteHeader({ tab, counts, onTab }: { tab: string; counts: Record<string, number | undefined>; onTab: (tab: string) => void }) {
+  const row = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {   // on a narrow screen the row scrolls: keep the open tab in sight
+    const nav = row.current!, a = nav.querySelector<HTMLElement>("[aria-current]")
+    if (a) nav.scrollLeft = a.offsetLeft - nav.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2
+  }, [tab])
   return (
     <header className="mb-6">
       <h1 className="font-display text-4xl leading-none whitespace-nowrap text-primary uppercase sm:text-6xl">Scout · the watch</h1>
-      <nav aria-label="Tabs" className="mt-6 flex gap-1 overflow-x-auto border-b">
+      <nav ref={row} aria-label="Tabs" className="mt-6 flex gap-1 overflow-x-auto border-b">
         {NAMES.map(([key, name]) => (
           // real links, so a tab can be opened in a window of its own
           <a key={key} href={location.pathname + toQuery({ ...BLANK, tab: key })} aria-current={key === tab ? "page" : undefined}

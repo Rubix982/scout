@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import { withLast } from "./counts"
 import { FILTER_COUNT, facetOptions, passes } from "./facets"
 import { HIRING_KEYS, ROLE_SORTS, SEARCH_FIELDS, byCompany, facets, groupChanges, postedFits, postedName, sortRoles, toRoles, type ApiRole, type Backers, type Company, type HiringData } from "./hiring"
+import { buildGraph, drawn, inWords, links, routes } from "./graph"
 import { buildIndex, editDistance, highlightParts, search } from "./search"
 import { fundingFacets, funderTotals, sortOrgs, type FundingData, type Org } from "./funding"
 import { groupOf, onTab, researchFacets, sortItems, type Item, type Meta } from "./research"
@@ -181,5 +182,33 @@ describe("while the page loads", () => {
   it("draws the placeholder with as many filters as Hiring has", () => expect(FILTER_COUNT.hiring).toBe(FACETS.length))
   it("shows the last counts until new ones arrive, and a new zero is a count", () => {
     expect(withLast({ new: 5, hiring: 900 }, { new: 0, hiring: undefined })).toEqual({ new: 0, hiring: 900 })
+  })
+})
+
+describe("the map", () => {
+  const known = (funders: string[], topics: string[] = []) => ({ site: null, description: null, topics, funders, grants: [] })
+  const name = (id: string) => ({ id, name: id.toUpperCase(), kind: "venture", url: null })
+  const graph = buildGraph(
+    { ...data, companies: [company("Both", [role("a"), role("b")]), company("One", [role("a")]), company("Two", [role("a")]), company("Far", [role("a")]), company("Closed", []), company("Unknown", [role("a")])] },
+    { topics: [{ key: "safety", label: "AI safety" }, { key: "unused", label: "Unused" }], funders: ["x", "y", "z", "idle"].map(name), on_topic: 0,
+      companies: { Both: known(["x", "y"], ["safety"]), One: known(["x"], ["safety"]), Two: known(["y"]), Far: known(["z", "not-listed"]), Closed: known(["x"]) } })
+
+  it("holds hiring companies with a known link, and only funders and topics that have one", () => {
+    expect([...graph.keys()].sort()).toEqual(["c:Both", "c:Far", "c:One", "c:Two", "f:x", "f:y", "f:z", "t:safety"])
+    expect(graph.get("c:Both")!.roles).toBe(2)
+  })
+  it("starts with shared companies and opens the rest one node at a time", () => {
+    const companies = (asked: Partial<Parameters<typeof drawn>[1]>) => [...drawn(graph, { open: [], also: [], ...asked })].filter((id) => id.startsWith("c:")).sort()
+    expect(companies({})).toEqual(["c:Both"])
+    expect(companies({ open: ["f:x", "f:gone"] })).toEqual(["c:Both", "c:One"])
+    expect(companies({ at: "c:Far", also: ["c:Two"] })).toEqual(["c:Both", "c:Far", "c:Two"])
+    expect(links(graph, new Set(["c:Both", "f:x", "f:z"]))).toEqual([{ company: "c:Both", other: "f:x" }])
+  })
+  it("finds every shortest route, through funders first, and says when there is none", () => {
+    expect(routes(graph, "c:One", "c:Both")).toEqual([["c:One", "f:x", "c:Both"], ["c:One", "t:safety", "c:Both"]])
+    expect(routes(graph, "c:One", "c:Two").map((p) => p.length)).toEqual([5, 5])
+    expect(routes(graph, "c:One", "c:Far")).toEqual([])
+    expect(routes(graph, "c:One", "c:One")).toEqual([])
+    expect(inWords(graph, ["c:One", "t:safety", "c:Both", "f:y"])).toBe("One works on AI safety, which is worked on by Both, which is funded by Y")
   })
 })
