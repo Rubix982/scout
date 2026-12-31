@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { facetOptions, passes } from "./facets"
+import { withLast } from "./counts"
+import { FILTER_COUNT, facetOptions, passes } from "./facets"
 import { HIRING_KEYS, ROLE_SORTS, SEARCH_FIELDS, byCompany, facets, groupChanges, postedFits, postedName, sortRoles, toRoles, type ApiRole, type Backers, type Company, type HiringData } from "./hiring"
 import { buildIndex, editDistance, highlightParts, search } from "./search"
 import { fundingFacets, funderTotals, sortOrgs, type FundingData, type Org } from "./funding"
@@ -148,6 +149,7 @@ describe("research", () => {
   })
   it("offers note status only on New and progress only on Picked", () => {
     const keys = (t: "new" | "archive" | "picked") => researchFacets(t, meta).map((f) => f.key)
+    for (const t of ["new", "archive", "picked"] as const) expect(FILTER_COUNT[t]).toBe(keys(t).length)
     expect([keys("new"), keys("archive"), keys("picked")]).toEqual([["field", "source", "note", "marked"], ["field", "source", "marked"], ["field", "source", "pick", "marked"]])
   })
 })
@@ -168,8 +170,16 @@ describe("funding", () => {
   })
   it("tells off-topic AI from not about AI, and counts an organisation under each kind of its funders", () => {
     const options = (key: string) => facetOptions(orgs, fundingFacets(data), fundingFacets(data).find((f) => f.key === key)!, {}).map((o) => [o.value, o.count])
+    expect(FILTER_COUNT.funding).toBe(fundingFacets(data).length)
     expect(options("topic")).toEqual([["safety", 1], ["ai", 1], ["none", 1]])
     expect(options("fkind")).toEqual([["philanthropy", 3], ["venture", 1]])
     expect(funderTotals(data).get("a")).toEqual({ all: 3, onTopic: 1 })
+  })
+})
+
+describe("while the page loads", () => {
+  it("draws the placeholder with as many filters as Hiring has", () => expect(FILTER_COUNT.hiring).toBe(FACETS.length))
+  it("shows the last counts until new ones arrive, and a new zero is a count", () => {
+    expect(withLast({ new: 5, hiring: 900 }, { new: 0, hiring: undefined })).toEqual({ new: 0, hiring: 900 })
   })
 })

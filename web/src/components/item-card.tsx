@@ -12,6 +12,7 @@ function Summary({ text, terms }: { text: string; terms: string[][] }) {
   useLayoutEffect(() => {
     const el = ref.current!
     const measure = () => { if (el.classList.contains("line-clamp-3")) setLong(el.scrollHeight > el.clientHeight + 4) }
+    measure() // before the first draw, or the button would arrive a frame late and push the list down
     const watch = new ResizeObserver(measure)
     watch.observe(el)
     return () => watch.disconnect()

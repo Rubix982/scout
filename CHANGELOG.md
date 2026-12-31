@@ -6,6 +6,7 @@
 - [E-015] Hiring: posting-date chart, company panel with funders, "Works on" and "Funded by" filters — `web/src/components/`, `/api/backers`
 - [E-016] The five tabs on both pages, and the last run's changes in a side panel — `web/src/components/site-header.tsx`, `last-run.tsx`
 - [E-017] All five tabs in the new design at `/`; the old page is no longer served — `web/src/tabs/`
+- [E-018] The page keeps its fonts and layout while it loads, and the funding data is worked out faster — `web/vite.config.ts`, `src/watch/ui.py`, `src/watch/topics.py`
 
 ## 2026-09-10 · Session 2
 

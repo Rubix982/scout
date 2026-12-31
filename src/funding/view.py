@@ -18,7 +18,7 @@ from urllib.parse import urlparse
 from src.db.init import get_con
 from src.funding.names import clean, name_from_domain, norm_name, not_an_organisation, site_domain
 from src.funding.store import weak_terms
-from src.watch.topics import load_topics, score
+from src.watch.topics import folded, load_topics, score, stem
 
 _AI_WORDS = re.compile(r"\b(AI|A\.I\.|AGI|ML|LLMs?|GPTs?|NLP)\b")
 _AI_PHRASES = re.compile(
@@ -38,9 +38,12 @@ VENTURE_MIN_POINTS = 2
 def _topic_points(name: str, text: str, topics) -> Dict[str, tuple]:
     """Per topic: (points, terms). A term in the name scores 3, elsewhere 1; each term once."""
     out = {}
+    plain = folded(f"{name}\n{text}")
     for topic in topics:
         points, found = 0, []
         for term, pattern in topic.terms:
+            if stem(term) not in plain:
+                continue
             if pattern.search(name):
                 points, found = points + 3, found + [term]
             elif pattern.search(text):

@@ -4,7 +4,7 @@ import http.client
 import json
 import os
 import threading
-from http.server import HTTPServer
+from http.server import ThreadingHTTPServer
 
 import pytest
 
@@ -19,7 +19,7 @@ def ask(tmp_path, monkeypatch):
     (dist / "assets" / "app.js").write_text("1")
     (tmp_path / "secret.txt").write_text("private")
     monkeypatch.setattr(ui, "WEB", dist)
-    server = HTTPServer(("127.0.0.1", 0), ui.Handler)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), ui.Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
 
     def fetch(path, host="127.0.0.1", post=None):
@@ -29,6 +29,7 @@ def ask(tmp_path, monkeypatch):
         r = con.getresponse()
         return r.status, r.getheader("Content-Type"), r.getheader("Location"), r.read().decode()
 
+    fetch.port = server.server_port
     yield fetch
     server.shutdown()
     server.server_close()
@@ -69,9 +70,23 @@ def test_a_pick_does_not_throw_the_funding_data_away(ask, tmp_path, monkeypatch)
     monkeypatch.setattr(ui.browse, "pick", lambda *a: os.utime(db, ns=(5, 5)))
     monkeypatch.setattr(ui, "_funding_kept", {"stamp": ui._stamp(), "data": {}})
     assert ask("/api/pick", post={"item_id": "x"})[0] == 200
-    ask("/")   # requests are handled in turn, so by now the first is finished, not only answered
+    with ui.TURN:   # the answer comes just before the request is finished; this waits for the rest
+        pass
     assert ui._funding_kept["stamp"] == ui._stamp() == (str(db), 5)
     monkeypatch.setattr(ui, "_funding_kept", {"stamp": "older", "data": {}})     # already out of date: stays so
     ask("/api/pick", post={"item_id": "x"})
-    ask("/")
+    with ui.TURN:
+        pass
     assert ui._funding_kept["stamp"] == "older"
+
+
+@pytest.mark.parametrize("path, kept", [("/", False), ("/assets/app.js", True), ("/assets/no.js", False), ("/api/suggest-folder?title=x", False)])
+def test_only_the_built_files_are_kept_by_the_browser(ask, path, kept):
+    con = http.client.HTTPConnection("127.0.0.1", ask.port, timeout=5)
+    con.request("GET", path)
+    assert con.getresponse().getheader("Cache-Control") == (ui.KEEP if kept else "no-store")
+
+
+def test_a_slow_data_request_does_not_hold_up_the_page(ask):
+    with ui.TURN:   # as while the funding data is worked out
+        assert ask("/")[0] == ask("/assets/app.js")[0] == 200

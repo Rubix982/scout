@@ -3,6 +3,7 @@
 Everything the watch collected, with filters, and a list of items picked for a
 writeup. The database is opened for each request and closed straight after, so
 the scheduled daily run is never locked out for longer than a request takes.
+Requests that use the database take turns; the page's own files never wait for them.
 Write requests must carry the page's own header, which other websites cannot add.
 """
 
@@ -12,8 +13,9 @@ import json
 import mimetypes
 import subprocess
 import sys
+import threading
 import webbrowser
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
@@ -25,6 +27,10 @@ from src.watch import browse, store
 # the page, built from web/ by `make web` (static/index.html is now only the public copy's page)
 WEB = Path(__file__).resolve().parents[2] / "web" / "dist"
 HEADER = "X-Scout-Page"
+# Scout has one database connection, opened and closed by each request that needs it
+TURN = threading.RLock()
+# built files carry a hash of their content in their name, so a kept one is never out of date
+KEEP = "public, max-age=31536000, immutable"
 BUSY = "The daily run has Scout's database open. Try again in a minute."
 
 
@@ -40,11 +46,11 @@ class Handler(BaseHTTPRequestHandler):
         host = (self.headers.get("Host") or "").split(":")[0]
         return host in ("127.0.0.1", "localhost")
 
-    def _send(self, status: int, body: bytes, kind: str) -> None:
+    def _send(self, status: int, body: bytes, kind: str, cache: str = "no-store") -> None:
         self.send_response(status)
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", cache)
         self.end_headers()
         self.wfile.write(body)
 
@@ -58,23 +64,26 @@ class Handler(BaseHTTPRequestHandler):
         if not file.is_relative_to(root) or not file.is_file():
             return self._send(404, b"not found", "text/plain")
         kind = {".js": "text/javascript", ".woff2": "font/woff2"}.get(file.suffix) or mimetypes.guess_type(file.name)[0]
-        return self._send(200, file.read_bytes(), kind or "application/octet-stream")
+        cache = KEEP if name.startswith("assets/") else "no-store"
+        return self._send(200, file.read_bytes(), kind or "application/octet-stream", cache)
 
     def _body(self) -> dict:
         n = int(self.headers.get("Content-Length") or 0)
         return json.loads(self.rfile.read(n) or b"{}") if n else {}
 
     def _run(self, fn) -> None:
-        try:
-            self._json(200, fn())
-        except duckdb.IOException:
-            self._json(503, {"error": BUSY})
-        except KeyError:
-            self._json(404, {"error": "no such item or pick"})
-        except (ValueError, FileExistsError) as exc:
-            self._json(400, {"error": str(exc)})
-        finally:
-            close_con()
+        with TURN:
+            try:
+                status, data = 200, fn()
+            except duckdb.IOException:
+                status, data = 503, {"error": BUSY}
+            except KeyError:
+                status, data = 404, {"error": "no such item or pick"}
+            except (ValueError, FileExistsError) as exc:
+                status, data = 400, {"error": str(exc)}
+            finally:
+                close_con()
+        self._json(status, data)
 
     # --- routes ---------------------------------------------------------------------
 
@@ -122,14 +131,15 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self._local_host() or self.headers.get(HEADER) != "1":
             return self._send(403, b"forbidden", "text/plain")
-        fresh = _funding_kept.get("stamp") == _stamp()
-        self._write()
-        if fresh:  # a pick changes the database, but nothing about funding
-            _funding_kept["stamp"] = _stamp()
-
-    def _write(self):
-        path = urlparse(self.path).path
         body = self._body()
+        with TURN:
+            fresh = _funding_kept.get("stamp") == _stamp()
+            self._write(body)
+            if fresh:  # a pick changes the database, but nothing about funding
+                _funding_kept["stamp"] = _stamp()
+
+    def _write(self, body: dict):
+        path = urlparse(self.path).path
         item_id = body.get("item_id", "")
         if path == "/api/pick":
             return self._run(lambda: browse.pick(item_id, body.get("why", "")) or {"ok": True})
@@ -177,7 +187,7 @@ def _open_folder(item_id: str) -> dict:
 def serve(port: int = 8765, open_browser: bool = True) -> int:
     store.ensure()  # apply migrations once, then let go of the database
     close_con()
-    server = HTTPServer(("127.0.0.1", port), Handler)
+    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     url = f"http://127.0.0.1:{port}/"
     print(f"the watch page is at {url} (Control-C to stop)")
     if open_browser:

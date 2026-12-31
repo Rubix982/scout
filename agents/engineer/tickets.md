@@ -1247,3 +1247,34 @@ page, `/next/` redirects to it, and the old page is no longer served (decided 20
 public copy from it. It goes when the public copy uses the new page.
 
 **Closed:** 2027-01-01
+
+### E-018 · The page keeps its look and place while it loads
+
+**Status:** closed
+**Type:** implement
+**Priority:** high
+**Created:** 2027-01-01
+**Updated:** 2027-01-01
+
+**Description:**
+While the page loads, its title is drawn 612px wide in a fallback font and then shrinks to
+408px; the tabs move twice as their counts arrive; the placeholder is not shaped like the
+page. The fonts are found late, wait behind the data requests (the server answers one
+request at a time) and are downloaded again on every load (`no-store` on everything).
+
+**Acceptance:**
+- The title has one width from its first frame, on a first and on a repeat load.
+- On a repeat load the tabs do not move, and the search and filter box is where its
+  placeholder was.
+- Built files are kept by the browser; the page itself and the data are not.
+- A slow data request does not hold up the page's files. Database work stays one at a time.
+- The build fails if a font the first screen needs is not preloaded.
+
+**Blockers:** none
+**Artifacts:** `web/vite.config.ts` (`steadyFonts`), `web/src/components/placeholder.tsx`, `web/src/lib/counts.ts`,
+`src/watch/ui.py` (`TURN`, `KEEP`), `src/watch/topics.py::stem`, `tests/test_ui_page.py`, `tests/test_topic_stems.py`
+
+**Left:** on the very first visit in a browser there are no earlier counts to show, so the tabs
+still move as the counts arrive.
+
+**Closed:** 2027-01-01
