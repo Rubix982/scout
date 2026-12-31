@@ -34,6 +34,8 @@ export interface Meta {
   last_fetch: { at: string | null; ok: number; failed: number }
   writeups_dir: string
   open_cards: string[]
+  /** where the public copy comes from; only that copy has it */
+  repo?: string
 }
 export type ResearchTab = keyof Meta["tabs"]
 export const RESEARCH: Record<ResearchTab, string> = { new: "New", archive: "Archive", picked: "Picked" }

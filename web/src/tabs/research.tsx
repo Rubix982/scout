@@ -4,6 +4,7 @@ import { ItemActions } from "@/components/item-actions"
 import { ItemCard } from "@/components/item-card"
 import { Corrections, Empty, ShowMore, usePaging } from "@/components/list-parts"
 import { Button } from "@/components/ui/button"
+import { PUBLIC } from "@/lib/api"
 import { passes } from "@/lib/facets"
 import { count, day } from "@/lib/format"
 import { RESEARCH, RESEARCH_FIELDS, groupOf, onTab, researchFacets, sortItems, type Item, type Meta, type ResearchTab as Tab } from "@/lib/research"
@@ -61,7 +62,7 @@ export function ResearchTab({ tab, items, meta, state, update, onTab: go, onChan
             <Button variant="outline" onClick={() => update({ q: "", chosen: {} })}>Clear all</Button>
           </div>
         }>Nothing in {RESEARCH[tab]} matches this search and these filters.</Empty>
-      ) : <Empty>{tab === "picked" ? "Nothing picked yet. Pick an item from New or Archive and it shows up here." : "Nothing here yet."}</Empty>)}
+      ) : <Empty>{tab === "picked" ? `Nothing picked yet.${PUBLIC ? "" : " Pick an item from New or Archive and it shows up here."}` : "Nothing here yet."}</Empty>)}
 
       {groups.map((g) => (
         <section key={g.title} className="space-y-2">

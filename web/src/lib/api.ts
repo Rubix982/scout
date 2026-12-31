@@ -1,9 +1,13 @@
-/* Reading from and writing to the watch page's own server. */
+/* Reading from and writing to the watch page's own server, or reading the public copy's files. */
 
 import { useCallback, useEffect, useState } from "react"
 
+/** Where the public copy keeps its data: it has no server, only a file for each answer. Null on the watch page itself. */
+export const PUBLIC = typeof document === "undefined" ? null : document.querySelector<HTMLMetaElement>("meta[name=scout-data]")?.content ?? null
+
 export async function api<T>(path: string, body?: object): Promise<T> {
-  const r = await fetch(path, body && { method: "POST", headers: { "Content-Type": "application/json", "X-Scout-Page": "1" }, body: JSON.stringify(body) })
+  if (PUBLIC && body) throw new Error("This copy is read-only.")
+  const r = await fetch(PUBLIC ? path.replace("/api/", PUBLIC) + ".json" : path, body && { method: "POST", headers: { "Content-Type": "application/json", "X-Scout-Page": "1" }, body: JSON.stringify(body) })
   const data = await r.json().catch(() => ({}))
   if (!r.ok) throw new Error(data.error || `The request failed (${r.status}).`)
   return data

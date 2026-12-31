@@ -33,7 +33,7 @@ snapshot:
 
 .PHONY: page
 # The public page: the watch page, read-only, built from data/snapshot/ into _site/.
-page:
+page: web
 	$(PY) -m src.public_page _site
 
 .PHONY: backup

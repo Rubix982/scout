@@ -1,10 +1,11 @@
 """The public Scout page: the watch page, read-only, built from data/snapshot/.
 
 `make page` restores the snapshot into a temporary database, writes what the watch
-page shows (items, sources, counts) and the hiring view as JSON, and copies the page
-beside it, for GitHub Pages. Nothing private is in it: the snapshot already leaves
-out the reasons given for saving or picking an item, and the page drops what is left
-of a pick (its folder) and the local paths the watch page uses.
+page's server would answer as JSON files, and copies the built page (web/dist) beside
+them, for GitHub Pages. Nothing private is in it: the snapshot already leaves out the
+reasons given for saving or picking an item, this drops what is left of a pick (its
+folder) and the local paths the watch page uses, and `_check_public` stops the build
+if any of it is there after all.
 
 `hiring()` is also what the local watch page's Hiring tab reads.
 """
@@ -18,12 +19,12 @@ import shutil
 import tempfile
 from dataclasses import asdict
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, Iterator, List, Optional
 
 import duckdb
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGE = ROOT / "src" / "watch" / "static" / "index.html"
+WEB = ROOT / "web" / "dist"
 SNAPSHOT_DIR = ROOT / "data" / "snapshot"
 FEED_PLATFORM = "80000hours"
 REPO = "https://github.com/Rubix982/scout"
@@ -212,11 +213,52 @@ def _tab(item) -> Optional[str]:
     return browse._tab_of(item)
 
 
-def build(out: Path, snapshot: Path = SNAPSHOT_DIR) -> dict:
+# What the public page may say about an item and a pick. A field added to either stays out,
+# and stops the build, until it is added here on purpose.
+_ITEM_FIELDS = {
+    "item_id", "url", "title", "summary", "authors", "published", "first_seen", "baseline", "why", "noted_on",
+    "in_note", "source_id", "source", "saved_by_hand", "followed_closely", "field", "matched", "pick",
+    "source_active", "status", "tab",
+}
+_PICK_FIELDS = {"picked_at", "status", "status_at"}
+_LOCAL_PATH = re.compile(r"(?<![\w.%-])/(?:Users|home)/\w+")   # not the path of a web address
+
+
+def _texts(value) -> Iterator[str]:
+    if isinstance(value, dict):
+        value = [*value, *value.values()]
+    if isinstance(value, (list, tuple)):
+        for v in value:
+            yield from _texts(v)
+    elif value is not None:
+        yield str(value)
+
+
+def _check_public(data: Dict[str, object]) -> None:
+    for item in data["everything"]:
+        extra = (set(item) - _ITEM_FIELDS) | (set(item["pick"] or {}) - _PICK_FIELDS)
+        if extra or item["why"]:
+            raise RuntimeError(f"not public: {', '.join(sorted(extra)) or 'why'} on the item {item['item_id']}")
+    for name, content in data.items():
+        found = next(filter(None, map(_LOCAL_PATH.search, _texts(content))), None)
+        if found:
+            raise RuntimeError(f"not public: {name}.json holds a path on someone's machine ({found.group()})")
+
+
+def build(out: Path, snapshot: Path = SNAPSHOT_DIR, web: Path = WEB) -> dict:
     """Write the public page and its data into `out`. Returns a short summary."""
     from src import config
     from src.db import backup
     from src.db.init import close_con, get_con
+    from src.funding.view import backers
+
+    if not (web / "index.html").is_file():
+        raise RuntimeError("the page is not built yet. Run: make web")
+    # who funds what, worked out from the full database by `make backup` (src/funding/public.py)
+    funding_file = snapshot / "funding.json"
+    if not funding_file.is_file():
+        raise RuntimeError(f"{funding_file} is missing, and the Funding and Map tabs need it. Run: make backup")
+    funding = json.loads(funding_file.read_text(encoding="utf-8"))
 
     work = Path(tempfile.mkdtemp(prefix="scout-site-"))
     old = os.environ.get("SCOUT_DB_PATH")
@@ -242,23 +284,23 @@ def build(out: Path, snapshot: Path = SNAPSHOT_DIR) -> dict:
         close_con()
         shutil.rmtree(work, ignore_errors=True)
 
+    meta["repo"] = REPO
+    # one file for each question the page asks its server, under the same name
+    data = {"meta": meta, "everything": items, "hiring": jobs, "funding": funding,
+            "backers": backers(funding, jobs["companies"])}
+    _check_public(data)
+
     if out.exists():
         shutil.rmtree(out)
-    (out / "data").mkdir(parents=True)
-    meta["repo"] = REPO
-    # who funds what, worked out from the full database by `make backup` (src/funding/public.py)
-    funding_file = snapshot / "funding.json"
-    if funding_file.exists():
-        shutil.copyfile(funding_file, out / "data" / "funding.json")
-        funding = json.loads(funding_file.read_text(encoding="utf-8"))
-        meta["funding"] = {"on_topic": sum(1 for o in funding["orgs"] if o["topics"])}
-    for name, data in (("meta", meta), ("items", items), ("hiring", jobs)):
-        (out / "data" / f"{name}.json").write_text(json.dumps(data, separators=(",", ":"), default=str), encoding="utf-8")
-    page = PAGE.read_text(encoding="utf-8").replace(
-        "<script>\nconst $ =", '<script>window.SCOUT_STATIC = "data/";</script>\n<script>\nconst $ =', 1)
-    if "window.SCOUT_STATIC" not in page:
-        raise RuntimeError("could not mark the page as static; has index.html's script changed?")
-    (out / "index.html").write_text(page, encoding="utf-8")
+    shutil.copytree(web, out)
+    (out / "data").mkdir()
+    for name, content in data.items():
+        (out / "data" / f"{name}.json").write_text(json.dumps(content, separators=(",", ":"), default=str), encoding="utf-8")
+    # tells the page to read those files (web/src/lib/api.ts)
+    page = (out / "index.html").read_text(encoding="utf-8")
+    if page.count("<head>") != 1:
+        raise RuntimeError("could not mark the page as the public copy; has web/index.html changed?")
+    (out / "index.html").write_text(page.replace("<head>", '<head>\n    <meta name="scout-data" content="data/" />'), encoding="utf-8")
     (out / ".nojekyll").write_text("", encoding="utf-8")
     return {"items": len(items), "companies": len(jobs["companies"]), "open roles": jobs["open"],
             "changes": len(jobs["changes"])}

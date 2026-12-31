@@ -57,6 +57,16 @@ def snapshot(tmp_path, monkeypatch):
     close_con()
     dest = tmp_path / "snapshot"
     backup.backup(source=db_path(), dest=dest)
+    (dest / "funding.json").write_text(json.dumps({
+        "topics": [{"key": "safety", "label": "AI safety"}],
+        "funders": [{"id": "ltff", "name": "LTFF", "kind": "philanthropy", "url": None}],
+        "orgs": [{"name": "Acme", "site": "acme.example", "description": None, "topics": ["safety"], "funders": ["ltff"],
+                  "grants": [], "hiring": {"company": "Acme", "open": 1}}]}))
+    web = tmp_path / "dist"
+    (web / "assets").mkdir(parents=True)
+    (web / "index.html").write_text("<html><head><title>Scout</title></head></html>")
+    (web / "assets" / "app.js").write_text("1")
+    monkeypatch.setattr(public_page, "WEB", web)
     yield dest
     con = get_con()
     for table in TABLES:
@@ -65,11 +75,12 @@ def snapshot(tmp_path, monkeypatch):
 
 def test_the_public_page_leaves_out_what_is_private(snapshot, tmp_path):
     out = tmp_path / "site"
-    public_page.build(out, snapshot=snapshot)
+    public_page.build(out, snapshot=snapshot, web=public_page.WEB)
     page = (out / "index.html").read_text()
-    assert 'window.SCOUT_STATIC = "data/"' in page and (out / ".nojekyll").exists()
+    assert '<meta name="scout-data" content="data/" />' in page and (out / ".nojekyll").exists()
+    assert (out / "assets" / "app.js").exists()
     meta = json.loads((out / "data" / "meta.json").read_text())
-    items = json.loads((out / "data" / "items.json").read_text())
+    items = json.loads((out / "data" / "everything.json").read_text())
     assert "writeups_dir" not in meta and meta["open_cards"] == [] and meta["repo"].startswith("https://github.com/")
     assert [i["title"] for i in items] == ["Post from Alpha Lab"]          # the source no longer followed is gone
     (item,) = items
@@ -80,7 +91,7 @@ def test_the_public_page_leaves_out_what_is_private(snapshot, tmp_path):
 
 def test_hiring_shows_only_boards_scout_follows(snapshot, tmp_path):
     out = tmp_path / "site"
-    public_page.build(out, snapshot=snapshot)
+    public_page.build(out, snapshot=snapshot, web=public_page.WEB)
     hiring = json.loads((out / "data" / "hiring.json").read_text())
     by_name = {c["name"]: c for c in hiring["companies"]}
     assert [r["title"] for r in by_name["Acme"]["roles"]] == ["Research Engineer"]   # not the talent pool
@@ -137,8 +148,8 @@ def test_the_public_page_carries_funding_worked_out_from_the_full_database(snaps
     from src.funding import public
 
     data = {
-        "funders": [{"id": "long-term-future-fund", "name": "LTFF", "kind": "philanthropy"},
-                    {"id": "us-national-science-foundation", "name": "NSF", "kind": "government"}],
+        "funders": [{"id": "long-term-future-fund", "name": "LTFF", "kind": "philanthropy", "url": None},
+                    {"id": "us-national-science-foundation", "name": "NSF", "kind": "government", "url": None}],
         "funder_names": {"long-term-future-fund": "LTFF", "us-national-science-foundation": "NSF"},
         "topics": [{"key": "safety", "label": "AI safety"}], "map_size": 1,
         "orgs": [
@@ -170,6 +181,31 @@ def test_the_public_page_carries_funding_worked_out_from_the_full_database(snaps
 
     (snapshot / "funding.json").write_text(json.dumps(view))
     out = tmp_path / "site"
-    public_page.build(out, snapshot=snapshot)
+    public_page.build(out, snapshot=snapshot, web=public_page.WEB)
     assert json.loads((out / "data" / "funding.json").read_text())["orgs"][0]["name"] == "Alpha"
-    assert json.loads((out / "data" / "meta.json").read_text())["funding"] == {"on_topic": 1}
+    assert json.loads((out / "data" / "backers.json").read_text())["on_topic"] == 1
+
+
+def test_the_map_is_joined_from_the_public_funding_file(snapshot, tmp_path):
+    public_page.build(tmp_path / "site", snapshot=snapshot, web=public_page.WEB)
+    backers = json.loads((tmp_path / "site" / "data" / "backers.json").read_text())
+    assert backers["companies"]["Acme"]["funders"] == ["ltff"] and backers["funders"][0]["name"] == "LTFF"
+
+
+@pytest.mark.parametrize("change", [
+    {"why": "a private reason"}, {"folder": "x"}, {"pick": {"picked_at": "2026-12-25", "folder": "x"}},
+    {"title": "see /Users/someone/code"}, {"summary": "\n/home/someone/notes"},
+])
+def test_the_build_stops_when_something_private_is_left_in(change):
+    item = {"item_id": "1", "title": "A post", "why": None, "pick": None, "url": "https://a.org/Users/someone"}
+    public_page._check_public({"everything": [item]})
+    with pytest.raises(RuntimeError, match="not public"):
+        public_page._check_public({"everything": [{**item, **change}]})
+
+
+def test_a_missing_page_or_funding_file_says_what_to_run(snapshot, tmp_path):
+    with pytest.raises(RuntimeError, match="make web"):
+        public_page.build(tmp_path / "site", snapshot=snapshot, web=tmp_path / "nowhere")
+    (snapshot / "funding.json").unlink()
+    with pytest.raises(RuntimeError, match="make backup"):
+        public_page.build(tmp_path / "site", snapshot=snapshot, web=public_page.WEB)

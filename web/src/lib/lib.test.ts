@@ -7,7 +7,7 @@ import { buildIndex, editDistance, highlightParts, search } from "./search"
 import { fundingFacets, funderTotals, sortOrgs, type FundingData, type Org } from "./funding"
 import { groupOf, onTab, researchFacets, sortItems, type Item, type Meta } from "./research"
 import { compare, parseSort } from "./sort"
-import { BLANK, parseState, toQuery } from "./url-state"
+import { BLANK, parseState, startQuery, toQuery } from "./url-state"
 
 const role = (title: string, more: Partial<ApiRole> = {}): ApiRole =>
   ({ title, location: "", department: "", url: "", posted: null, tags: "", kind: "Other", level: "Not stated", place: "Not stated", ...more })
@@ -211,4 +211,10 @@ describe("the map", () => {
     expect(routes(graph, "c:One", "c:One")).toEqual([])
     expect(inWords(graph, ["c:One", "t:safety", "c:Both", "f:y"])).toBe("One works on AI safety, which is worked on by Both, which is funded by Y")
   })
+})
+
+it("opens the tab an old link names, unless the address says otherwise", () => {
+  expect(startQuery("", "#hiring")).toBe("?tab=hiring")
+  expect(startQuery("?tab=map", "#hiring")).toBe("?tab=map")
+  expect(startQuery("", "#nonsense")).toBe("")
 })

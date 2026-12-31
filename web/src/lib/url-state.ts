@@ -27,6 +27,9 @@ export function parseState(query: string, facetKeys: readonly string[]): PageSta
   return { tab: TABS.includes(tab) ? tab : BLANK.tab, q: p.get("q") ?? "", view: p.get("view") ?? "", sort: p.get("sort") ?? "", all: p.get("all") === "1", chosen }
 }
 
+/** The address to start from. The page before this one named its tabs `#hiring`; those links still work. */
+export const startQuery = (query: string, hash: string) => (!query && TABS.includes(hash.slice(1)) ? `?tab=${hash.slice(1)}` : query)
+
 export function toQuery(s: PageState): string {
   const p = new URLSearchParams()
   if (s.tab !== BLANK.tab) p.set("tab", s.tab)
@@ -40,7 +43,7 @@ export function toQuery(s: PageState): string {
 }
 
 export function useUrlState(facetKeys: readonly string[]) {
-  const [state, setState] = useState(() => parseState(location.search, facetKeys))
+  const [state, setState] = useState(() => parseState(startQuery(location.search, location.hash), facetKeys))
   const current = useRef(state)
   const timer = useRef<number | undefined>(undefined)
 

@@ -24,7 +24,7 @@ import duckdb
 from src.db import close_con, db_path, get_con
 from src.watch import browse, store
 
-# the page, built from web/ by `make web` (static/index.html is now only the public copy's page)
+# the page, built from web/ by `make web`; the public copy (src/public_page.py) uses the same one
 WEB = Path(__file__).resolve().parents[2] / "web" / "dist"
 HEADER = "X-Scout-Page"
 # Scout has one database connection, opened and closed by each request that needs it
