@@ -43,7 +43,7 @@ jobs:
       - run: pip install -r requirements.txt
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "26"
           cache: npm
           cache-dependency-path: web/package-lock.json
       - name: Test and build the page's code
