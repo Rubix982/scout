@@ -38,5 +38,19 @@ export default defineConfig({
   base: "./",
   plugins: [react(), tailwindcss(), steadyFonts()],
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },
+  // Libraries apart from Scout's own code, so a change to Scout leaves them in the browser's
+  // cache. All of it still loads at once: splitting by tab would make switching tabs flash.
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: "react", test: /node_modules\/(react|react-dom|scheduler)\//, priority: 2 },
+            { name: "libraries", test: /node_modules\//, priority: 1 },
+          ],
+        },
+      },
+    },
+  },
   server: { proxy: { "/api": process.env.SCOUT_API ?? "http://127.0.0.1:8765" } },
 })
