@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 import tomllib
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
@@ -29,6 +30,18 @@ def _pattern(term: str) -> "re.Pattern[str]":
     if term.isupper() or (term[:-1].isupper() and term.endswith("s")):
         return re.compile(r"\b" + re.escape(term) + r"\b")
     return re.compile(r"\b" + re.escape(term) + r"s?\b", re.I)
+
+
+def folded(text: str) -> str:
+    """Text with case removed at least as widely as re.I removes it."""
+    return text.casefold().replace("i\u0307", "i").replace("\u0131", "i")
+
+
+@lru_cache(maxsize=None)
+def stem(term: str) -> str:
+    """What any match of the term's pattern contains, folded. Looking for it first is many
+    times faster than the pattern on a long page, and most terms are in no given page."""
+    return folded(term.removesuffix("*"))
 
 
 def load_seeds(path: Path = SEEDS_PATH) -> dict:

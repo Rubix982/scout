@@ -44,7 +44,7 @@ cd scout
 make venv        # creates .venv and installs pinned dependencies
 
 make watch       # the research watch: fetch every source, draft today's note
-make ui-service  # keep the watch page running at http://127.0.0.1:8765 (launchd)
+make ui-service  # build the page (needs Node 22) and keep it running at http://127.0.0.1:8765 (launchd)
 make schedule    # run the research watch once a day (launchd)
 
 make run         # the hiring watch: read companies/, find boards, snapshot roles, report
@@ -628,6 +628,11 @@ worked out by `make backup` from the full local database and saved next to the
 snapshot as `funding.json`: there, a description is only an organisation's own words
 from its site (none that names a founder), a grant's purpose shows only for government
 awards, and an entry whose site is a person's page is left out.
+
+The Map tab draws funders, hiring companies and topics as one graph. It starts with the
+companies that share funders; click a funder or topic to show the rest of its companies, or
+choose any two nodes to see how they connect. A company with no funder Scout knows of is not
+on it, and the page says how many there are.
 
 ```bash
 make funding                         # read every funder, then up to 150 company sites

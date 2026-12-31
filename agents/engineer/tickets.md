@@ -1128,3 +1128,182 @@ what a heading-check needs.
 **Artifacts:** `src/compass.py`, `src/cli.py`, `Makefile`, `README.md`,
 `tests/test_compass.py`, `~/.agent-memory/research/scout-role-corpus.md`
 **Closed:** 2026-09-10
+
+### E-014 · Hiring tab in shadcn/ui, beside the current page
+
+**Status:** closed
+**Type:** implement
+**Priority:** high
+**Created:** 2027-01-01
+**Updated:** 2027-01-01
+
+**Description:**
+The watch page is one hand-written `index.html` with three separate filter systems.
+Rebuild the Hiring tab in `web/` (Vite, React, TypeScript, Tailwind, shadcn/ui,
+TanStack Table), reading the existing `/api/hiring`. `src/watch/ui.py` serves the
+built app at `/next/`; the current page at `/` stays as it is, for comparison.
+
+**Acceptance:**
+- Every facet (kind, level, place, posted, board, company) takes several values, can
+  be searched, and counts what each choice would leave given the other filters.
+- Search ranks title matches first, forgives a typo, and marks what matched.
+- Columns sort from their headers. Filters, search, sort and view live in the URL and
+  survive a refresh. One button clears everything.
+- The Companies view, the last run's summary and its changes are carried over.
+- The filter component knows nothing about hiring, so Research and Funding can use it.
+- `make web` builds it; the filter logic and the `/next/` route have tests.
+
+**Out of scope:** the Research and Funding tabs, and the public copy on GitHub Pages.
+
+**Blockers:** none
+**Artifacts:** `web/`, `src/watch/ui.py` (`/next/`), `Makefile` (`web`, `web-dev`),
+`tests/test_ui_next.py`, `web/src/lib/lib.test.ts`
+
+**Found on the way:** the current page's "Posted in the last 30 days" leaves out roles
+from the last 7 days, because each role is put in one bucket only (521 roles shown
+instead of 655 on the run of 27 December 2026). The new page counts them in both. The
+current page is not changed.
+
+**Closed:** 2027-01-01
+
+### E-015 · Hiring: posting-date chart, who funds each company, and filters for both
+
+**Status:** closed
+**Type:** implement
+**Priority:** medium
+**Created:** 2027-01-01
+**Updated:** 2027-01-01
+
+**Description:**
+From the shadcn registry directory (740 registries), take only what shows data Scout has
+and the Hiring page hides. Add: a histogram of posting dates that is dragged to filter
+(`@drift-ui/histogram-range`), a side panel per company with what it does, its topics and
+its funders (`sheet`), and "Works on" and "Funded by" filters.
+
+**Acceptance:**
+- A company is joined to a funded organisation only when their sites do not disagree
+  (Alloy, alloy.com, is not alloy.ai).
+- Hiring shows at once; funding details arrive after, and their failure leaves the rest working.
+- `/api/funding` is worked out again only when the database has changed.
+- Companies with no funding record are labelled "Not known", never as unfunded.
+
+**Blockers:** none
+**Artifacts:** `web/src/components/posted-filter.tsx`, `company-panel.tsx`, `ui/histogram-range.tsx`,
+`src/funding/view.py::backers`, `src/watch/ui.py` (`/api/backers`), `tests/test_backers.py`
+
+**Found on the way, not fixed:** 441 of the 981 roles from 80,000 Hours carry a posting date
+between 2 and 13 January 2022. Whether the board sends these or Scout misreads them is not
+checked. The chart says how many roles are older than it draws, so they are not hidden.
+
+**Closed:** 2027-01-01
+
+### E-016 · New Hiring page: bring the tabs back, and make the last run scannable
+
+**Status:** closed
+**Type:** implement
+**Priority:** high
+**Created:** 2027-01-01
+**Updated:** 2027-01-01
+
+**Description:**
+The new page has no way to the other tabs except a "Current page" link, and its list of
+last-run changes is a wall of text. Show the same header and five tabs, with counts, on
+both pages; the four tabs not rebuilt yet open on the current page (`/#archive`), and its
+Hiring tab opens the new page when that is built. Move the changes into a side panel:
+one kind at a time, companies folded, one title per line, repeats counted.
+
+**Blockers:** none
+**Artifacts:** `web/src/components/site-header.tsx`, `last-run.tsx`, `src/watch/static/index.html` (tab links)
+**Closed:** 2027-01-01
+
+### E-017 · Every tab in the new design, at one address
+
+**Status:** closed
+**Type:** implement
+**Priority:** high
+**Created:** 2027-01-01
+**Updated:** 2027-01-01
+
+**Description:**
+Two pages with two designs at two addresses confuse. Rebuild New, Archive, Picked and
+Funding in `web/`, on the filter bar, search and table Hiring uses. `/` serves the new
+page, `/next/` redirects to it, and the old page is no longer served (decided 2027-01-01).
+
+**Acceptance:**
+- Nothing the old tabs do is lost: picking with a reason, unpicking, starting a writeup
+  (with the one-open-card warning), opening its folder, done, drop and reopen; the funders
+  table; grants with their links; the jump from an organisation to its open roles.
+- Picking an item does not make the funding data be worked out again.
+- An empty search says which other research tab has matches.
+- Write actions are tested on a throwaway database, never on ~/.scout.
+
+**Out of scope:** the public copy on GitHub Pages, which keeps the old page.
+
+**Blockers:** none
+**Artifacts:** `web/src/tabs/`, `web/src/components/`, `web/src/lib/`, `src/watch/ui.py`,
+`src/watch/browse.py::everything`, `tests/test_ui_page.py`
+
+**Left:** `src/watch/static/index.html` is kept only because `src/public_page.py` builds the
+public copy from it. It goes when the public copy uses the new page.
+
+**Closed:** 2027-01-01
+
+### E-018 · The page keeps its look and place while it loads
+
+**Status:** closed
+**Type:** implement
+**Priority:** high
+**Created:** 2027-01-01
+**Updated:** 2027-01-01
+
+**Description:**
+While the page loads, its title is drawn 612px wide in a fallback font and then shrinks to
+408px; the tabs move twice as their counts arrive; the placeholder is not shaped like the
+page. The fonts are found late, wait behind the data requests (the server answers one
+request at a time) and are downloaded again on every load (`no-store` on everything).
+
+**Acceptance:**
+- The title has one width from its first frame, on a first and on a repeat load.
+- On a repeat load the tabs do not move, and the search and filter box is where its
+  placeholder was.
+- Built files are kept by the browser; the page itself and the data are not.
+- A slow data request does not hold up the page's files. Database work stays one at a time.
+- The build fails if a font the first screen needs is not preloaded.
+
+**Blockers:** none
+**Artifacts:** `web/vite.config.ts` (`steadyFonts`), `web/src/components/placeholder.tsx`, `web/src/lib/counts.ts`,
+`src/watch/ui.py` (`TURN`, `KEEP`), `src/watch/topics.py::stem`, `tests/test_ui_page.py`, `tests/test_topic_stems.py`
+
+**Left:** on the very first visit in a browser there are no earlier counts to show, so the tabs
+still move as the counts arrive.
+
+**Closed:** 2027-01-01
+
+### E-019 · A map that joins Hiring and Funding
+
+**Status:** closed
+**Type:** implement
+**Priority:** medium
+**Created:** 2027-01-01
+**Updated:** 2027-01-01
+
+**Description:**
+Hiring and Funding share companies, but nothing shows how. Add a Map tab: funder, company
+and topic as nodes, a link where a funder funds a company or a company works on a topic.
+Of 373 hiring companies 90 have a funder Scout knows, and one funder links to 55 of them, so
+drawing everything gives one star. The map starts with the funders, the topics and the
+companies with two or more funders, and opens a node at a time.
+
+**Acceptance:**
+- Clicking a funder or topic fans out its companies, and clicking again folds them.
+- Clicking a company opens the panel Hiring uses. "Show on map" in both tabs' panels opens
+  the map with that company and its links lit.
+- Two nodes can be picked, and every shortest route between them is drawn and said in words.
+- The Hiring filters and search dim what does not match, and say how many matches are not drawn.
+- The page says how many hiring companies have no known funder.
+- What is open is in the address bar. Every node can be reached and used by keyboard.
+- The first layout does not move while the page loads.
+
+**Blockers:** none
+**Artifacts:** `web/src/lib/graph.ts`, `web/src/tabs/map.tsx`, `web/src/components/network.tsx`, `node-picker.tsx`
+**Closed:** 2027-01-01

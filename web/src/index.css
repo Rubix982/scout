@@ -1,0 +1,81 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/ibm-plex-sans";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/vt323";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "IBM Plex Sans Variable", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-display: "VT323", ui-monospace, monospace;
+  --font-heading: var(--font-sans);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-pick: var(--pick);
+  --color-funder: var(--funder);
+  --color-topic: var(--topic);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Scout's night wire desk, as shadcn theme variables: phosphor green, picks in amber. */
+:root {
+  color-scheme: dark;
+  --background: #06100a;
+  --foreground: #dcf5e3;
+  --card: #0a1810;
+  --card-foreground: #dcf5e3;
+  --popover: #0c1c13;
+  --popover-foreground: #dcf5e3;
+  --primary: #66e391;
+  --primary-foreground: #06100a;
+  --secondary: #143021;
+  --secondary-foreground: #dcf5e3;
+  --muted: #0f2116;
+  --muted-foreground: #8abf9c;
+  --accent: #143021;
+  --accent-foreground: #dcf5e3;
+  --destructive: #ff8f70;
+  --pick: #f5b041;
+  --funder: #6cc7f0;
+  --topic: #c9a6ff;
+  --border: #1f4029;
+  --input: #2a5437;
+  --ring: #66e391;
+  --radius: 0.5rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    scrollbar-gutter: stable;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}

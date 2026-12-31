@@ -93,7 +93,7 @@ funding-orgs:   # funded organisations on the watch's topics: make funding-orgs 
 
 .PHONY: ui
 # The watch page: everything collected, and the items picked for a writeup.
-ui:
+ui: web
 	$(PY) -m src.cli watch ui
 
 # Run `scout watch daily` once a day with launchd, the first time after WATCH_HOUR
@@ -123,8 +123,22 @@ unschedule:
 UI_PORT ?= 8765
 UI_PLIST := $(HOME)/Library/LaunchAgents/local.scout.ui.plist
 
+.PHONY: web
+# The page (shadcn/ui), tested and built into web/dist, where the server finds it. Needs Node 22.
+web: web/node_modules
+	cd web && npm test && npm run build
+
+.PHONY: web-dev
+# The page, reloading as you edit it; reads its data from the running watch page.
+web-dev: web/node_modules
+	cd web && npm run dev
+
+web/node_modules: web/package-lock.json
+	cd web && npm ci
+	touch web/node_modules
+
 .PHONY: ui-service
-ui-service:
+ui-service: web
 	mkdir -p $(HOME)/.scout/logs $(HOME)/Library/LaunchAgents
 	sed -e "s|@REPO@|$(CURDIR)|g" -e "s|@DATA@|$(HOME)/.scout|g" -e "s|@PORT@|$(UI_PORT)|g" \
 	  ops/scout-ui.plist.in > $(UI_PLIST)

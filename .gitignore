@@ -211,3 +211,6 @@ meta/you.json
 
 # the public page, built by `make page` (and by the pages workflow)
 _site/
+
+# shadcn/ui keeps its helpers in lib/, which the Python rules above ignore
+!web/src/lib/
