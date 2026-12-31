@@ -2,7 +2,8 @@
 """80,000 Hours job board as a role feed (E-012).
 
 Unlike the ATS adapters, this source needs **no board-token resolution**: the
-roles are already in a public Algolia index, so all 937 arrive in one request.
+roles are already in a public Algolia index. It returns at most 1,000 for one query,
+so a query that is cut off is split by date until every part fits.
 That sidesteps the constraint R-002 measured, where only 19% of employers could
 be resolved to a readable board.
 
@@ -21,6 +22,7 @@ from __future__ import annotations
 import json
 from datetime import datetime, timezone
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+from urllib.parse import urlencode
 
 from src.common.models import Role
 from src.db.init import get_con
@@ -39,11 +41,11 @@ INDEX = "jobs_prod"
 HITS_PER_PAGE = 1000
 QUERY_URL = f"https://{APP_ID}-dsn.algolia.net/1/indexes/{INDEX}/query"
 
-#: (status_code, body). status_code None on a transport error.
-PageFetcher = Callable[[int], Tuple[Optional[int], bytes]]
+#: (page) or (page, filter) -> (status_code, body). status_code None on a transport error.
+PageFetcher = Callable[..., Tuple[Optional[int], bytes]]
 
 
-def http_page_fetcher(page: int) -> Tuple[Optional[int], bytes]:
+def http_page_fetcher(page: int, where: str = "") -> Tuple[Optional[int], bytes]:
     import requests
 
     try:
@@ -55,7 +57,8 @@ def http_page_fetcher(page: int) -> Tuple[Optional[int], bytes]:
                 "Content-Type": "application/json",
                 "User-Agent": "scout/0.1 (+https://github.com/Rubix982/scout)",
             },
-            data=json.dumps({"params": f"query=&hitsPerPage={HITS_PER_PAGE}&page={page}"}),
+            data=json.dumps({"params": urlencode(
+                {"query": "", "hitsPerPage": HITS_PER_PAGE, "page": page, "filters": where})}),
             timeout=30,
         )
         return response.status_code, response.content
@@ -120,32 +123,61 @@ def parse_hits(hits: Sequence[Dict[str, Any]]) -> List[Role]:
     return roles
 
 
-def fetch_all_roles(fetch: PageFetcher = http_page_fetcher) -> Tuple[bool, List[Role]]:
-    """Fetch every page. Returns (ok, roles).
+def _fetch_hits(fetch: PageFetcher, low: Optional[int] = None, high: Optional[int] = None) -> Optional[Dict[str, dict]]:
+    """Every hit created from `low` up to `high`, by id; None if any could not be read.
 
-    `ok` is False if **any** page failed. A partial feed must not be treated as
-    complete, or the missing pages' roles would be closed as though the source
-    had dropped them.
+    The index returns 1,000 hits for a query at most and then reports a single page, so a
+    cut-off answer looks complete. Only `nbHits`, the number that match, tells them apart.
     """
-    roles: List[Role] = []
-    page = 0
+    bounds = [f"created_at >= {low}"] * (low is not None) + [f"created_at < {high}"] * (high is not None)
+    where = (" AND ".join(bounds),) if bounds else ()
+    hits: Dict[str, dict] = {}
+    page, read, total = 0, 0, 0
     while True:
-        status, body = fetch(page)
+        status, body = fetch(page, *where)
         if status != 200:
             logger.warning("[80K] page %d returned %s -- aborting", page, status)
-            return False, []
+            return None
         try:
             payload = json.loads(body)
         except Exception:
             logger.warning("[80K] page %d unparseable -- aborting", page)
-            return False, []
-
-        roles.extend(parse_hits(payload.get("hits") or []))
-        n_pages = int(payload.get("nbPages") or 1)
-        if page >= n_pages - 1:
+            return None
+        found = payload.get("hits") or []
+        for n, hit in enumerate(found):
+            key = hit.get("objectID") or hit.get("post_pk") if isinstance(hit, dict) else None
+            hits[str(key or f"{low}-{page}-{n}")] = hit
+        read += len(found)
+        total = max(total, int(payload.get("nbHits") or 0))
+        if page >= int(payload.get("nbPages") or 1) - 1:
             break
         page += 1
-    return True, roles
+    if read >= total:
+        return hits
+
+    dates = sorted(h["created_at"] for h in hits.values() if isinstance(h, dict) and isinstance(h.get("created_at"), int))
+    middle = dates[len(dates) // 2] if dates else None
+    if middle is None or middle == dates[0]:
+        logger.warning("[80K] %d of %d roles read and no date to split them by -- aborting", read, total)
+        return None
+    older, newer = _fetch_hits(fetch, low, middle), _fetch_hits(fetch, middle, high)
+    if older is None or newer is None:
+        return None
+    if len(older) + len(newer) < total:   # some have no date, or the index changed meanwhile
+        logger.warning("[80K] %d of %d roles read -- aborting", len(older) + len(newer), total)
+        return None
+    return {**older, **newer}
+
+
+def fetch_all_roles(fetch: PageFetcher = http_page_fetcher) -> Tuple[bool, List[Role]]:
+    """Fetch the whole feed. Returns (ok, roles).
+
+    `ok` is False if any part failed or fewer roles were read than the index reports.
+    A partial feed must not be treated as complete, or the missing roles would be closed
+    as though the source had dropped them.
+    """
+    hits = _fetch_hits(fetch)
+    return (False, []) if hits is None else (True, parse_hits(list(hits.values())))
 
 
 def _record_companies(roles: Sequence[Role]) -> int:

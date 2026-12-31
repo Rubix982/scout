@@ -110,7 +110,7 @@ def test_paginates_until_the_last_page():
 
     def fetch(p):
         calls.append(p)
-        return page([dict(HIT, post_pk=100 + p)], nb_pages=3)
+        return page([dict(HIT, post_pk=100 + p, objectID=str(100 + p))], nb_pages=3)
 
     ok, roles = fetch_all_roles(fetch)
     assert ok and calls == [0, 1, 2]
@@ -136,6 +136,37 @@ def test_unparseable_body_aborts():
 def test_transport_error_aborts():
     ok, roles = fetch_all_roles(lambda p: (None, b""))
     assert ok is False and roles == []
+
+
+class CutOff:
+    """An index that returns `most` hits for a query at most and says that is all, as Algolia does."""
+
+    def __init__(self, hits, most):
+        self.hits, self.most = hits, most
+
+    def __call__(self, p, where=""):
+        found = self.hits
+        for bound in filter(None, where.split(" AND ")):
+            _, sign, date = bound.split()
+            found = [h for h in found if h["created_at"] is not None
+                     and (h["created_at"] >= int(date) if sign == ">=" else h["created_at"] < int(date))]
+        return 200, json.dumps({"hits": found[: self.most], "nbPages": 1, "nbHits": len(found)}).encode()
+
+
+def _many(n, created=lambda i: 1700000000 + i // 3):
+    return [dict(HIT, post_pk=i + 1, objectID=str(i + 1), created_at=created(i)) for i in range(n)]
+
+
+@pytest.mark.parametrize("n", [10, 11, 57])
+def test_a_feed_longer_than_one_answer_is_read_whole(n):
+    ok, roles = fetch_all_roles(CutOff(_many(n), most=10))
+    assert ok and sorted(int(r.external_id) for r in roles) == list(range(1, n + 1))
+
+
+@pytest.mark.parametrize("created", [lambda i: 1700000000, lambda i: None if i == 12 else 1700000000 + i])
+def test_a_feed_that_cannot_be_read_whole_counts_as_failed(created):
+    """All of one date, so it cannot be split; or one with no date, so no part has it."""
+    assert fetch_all_roles(CutOff(_many(15, created), most=10)) == (False, [])
 
 
 # --- snapshot integration -----------------------------------------------------
@@ -170,7 +201,7 @@ def test_a_failed_feed_closes_nothing(db):
 
 
 def test_a_role_dropped_from_the_feed_is_closed(db):
-    run_feed_snapshot(start_run(), lambda p: page([HIT, dict(HIT, post_pk=999)]))
+    run_feed_snapshot(start_run(), lambda p: page([HIT, dict(HIT, post_pk=999, objectID="999")]))
     assert open_role_count() == 2
 
     ok, changes, _ = run_feed_snapshot(start_run(), lambda p: page([HIT]))
@@ -181,7 +212,7 @@ def test_a_role_dropped_from_the_feed_is_closed(db):
 
 def test_a_company_vanishing_entirely_has_its_roles_closed(db):
     """Source-level close: the feed is fetched whole, so absence is real."""
-    other = dict(HIT, post_pk=555, company_id="other-org", company_name="Other Org")
+    other = dict(HIT, post_pk=555, objectID="555", company_id="other-org", company_name="Other Org")
     run_feed_snapshot(start_run(), lambda p: page([HIT, other]))
     assert open_role_count() == 2
 

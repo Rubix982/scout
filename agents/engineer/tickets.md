@@ -1332,3 +1332,30 @@ from `web/`, reading JSON files in place of the server, and delete `src/watch/st
 **Artifacts:** `src/public_page.py` (`build`, `_check_public`), `web/src/lib/api.ts` (`PUBLIC`),
 `.github/workflows/pages.yml`, `tests/test_public_page.py`
 **Closed:** 2027-01-01
+
+### E-021 · The 80,000 Hours feed stops at 1,000 roles
+
+**Status:** closed
+**Type:** implement
+**Priority:** high
+**Created:** 2027-01-01
+**Updated:** 2027-01-01
+
+**Description:**
+The feed's search index returns at most 1,000 results for a query and then reports one page,
+so a cut-off answer looks complete. On 2027-01-01 it held 1,081 roles. Scout missed 81, and of
+the 45 it recorded as closed in that run 27 were still listed. Split a query that is cut off
+into ranges of `created_at`, and compare what was read with the total the index reports.
+
+**Acceptance:**
+- Every role the index reports is read, however many there are.
+- When fewer are read than reported, the fetch counts as failed and closes nothing.
+- The run of 2027-01-01 is made again, from the database as it was before it.
+
+**Blockers:** none
+**Artifacts:** `src/sources/eighty_k/feed.py` (`_fetch_hits`), `tests/test_eighty_k.py`
+
+**Left:** runs 9 to 11 were probably cut off too: run 11 left exactly 1,000 feed roles open. Their
+false closings stay in the history, and run 12 shows those roles as reopened.
+
+**Closed:** 2027-01-01
