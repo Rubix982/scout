@@ -9,6 +9,7 @@
 - [E-018] The page keeps its fonts and layout while it loads, and the funding data is worked out faster — `web/vite.config.ts`, `src/watch/ui.py`, `src/watch/topics.py`
 - [E-019] Map tab: funders, hiring companies and topics as one graph, opened a node at a time, with the routes between any two — `web/src/lib/graph.ts`, `web/src/tabs/map.tsx`
 - [E-020] The public page is the new design, map included, and the old page file is gone — `src/public_page.py`, `.github/workflows/pages.yml`
+- [E-021] The 80,000 Hours feed is read whole: its index cut answers off at 1,000 roles, and Scout recorded listed roles as closed — `src/sources/eighty_k/feed.py`
 
 ## 2026-09-10 · Session 2
 
