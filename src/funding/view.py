@@ -316,3 +316,23 @@ def funding(con=None) -> dict:
         "orgs": orgs,
         "map_size": len(map_rows),
     }
+
+
+def backers(data: dict, companies: List[dict]) -> dict:
+    """What `funding()` knows about the companies on the Hiring page, by company name.
+
+    `funding()` also joins on a name alone or on the first part of a site. That is loose
+    when both sites are known: Alloy at alloy.com is not alloy.ai. Those are left out here.
+    """
+    links = {c["name"]: site_domain(c["link"]) if c["link"] else None for c in companies}
+    found: Dict[str, dict] = {}
+    for o in data["orgs"]:
+        name = o["hiring"]["company"] if o["hiring"] else None
+        if name not in links or name in found:
+            continue
+        if links[name] and o["site"] and links[name] != o["site"]:
+            continue
+        found[name] = {k: o[k] for k in ("site", "description", "topics", "funders", "grants")}
+    funders = [{k: f[k] for k in ("id", "name", "kind", "url")} for f in data["funders"]]
+    return {"topics": data["topics"], "funders": funders, "companies": found,
+            "on_topic": sum(1 for o in data["orgs"] if o["topics"])}

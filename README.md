@@ -44,7 +44,7 @@ cd scout
 make venv        # creates .venv and installs pinned dependencies
 
 make watch       # the research watch: fetch every source, draft today's note
-make ui-service  # keep the watch page running at http://127.0.0.1:8765 (launchd)
+make ui-service  # build the page (needs Node 22) and keep it running at http://127.0.0.1:8765 (launchd)
 make schedule    # run the research watch once a day (launchd)
 
 make run         # the hiring watch: read companies/, find boards, snapshot roles, report

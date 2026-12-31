@@ -110,10 +110,10 @@ def _post(url, body, headers=None):
         return e.code, None
 
 
-def test_the_server_serves_the_page_and_guards_writes(server):
+def test_the_server_serves_items_and_guards_writes(server):   # the page itself: test_ui_page.py
     base, ids = server
-    with urllib.request.urlopen(base + "/") as r:
-        assert r.status == 200 and b"Scout" in r.read()
+    with urllib.request.urlopen(base + "/api/everything") as r:
+        assert {i["tab"] for i in json.loads(r.read())} == {"new", "archive"}
     with urllib.request.urlopen(base + "/api/items?tab=new") as r:
         assert json.loads(r.read())["total"] == 2
     assert _post(base + "/api/pick", {"item_id": ids["sae"]})[0] == 403            # no page header

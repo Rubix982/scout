@@ -132,6 +132,11 @@ def items(tab: str = "new", field: str = "", source: str = "", status: str = "",
     return {"total": len(rows), "items": [dict(asdict(i), status=i.status) for i in page]}
 
 
+def everything() -> List[dict]:
+    """Every item on a tab or picked, for the page that filters in the browser."""
+    return [dict(asdict(i), status=i.status, tab=_tab_of(i)) for i in all_items() if _tab_of(i) or i.pick]
+
+
 def meta() -> dict:
     """Counts for the tabs and filters, and how the last fetch went."""
     rows = all_items()
