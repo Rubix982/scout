@@ -28,6 +28,8 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-pick: var(--pick);
+  --color-funder: var(--funder);
+  --color-topic: var(--topic);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -57,6 +59,8 @@
   --accent-foreground: #dcf5e3;
   --destructive: #ff8f70;
   --pick: #f5b041;
+  --funder: #6cc7f0;
+  --topic: #c9a6ff;
   --border: #1f4029;
   --input: #2a5437;
   --ring: #66e391;

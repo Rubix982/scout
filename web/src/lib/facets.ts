@@ -45,4 +45,4 @@ export const toggle = (values: string[] = [], value: string) =>
   values.includes(value) ? values.filter((v) => v !== value) : [...values, value]
 
 /** How many filters each tab has, so the box is as tall before its data as after. */
-export const FILTER_COUNT: Record<string, number> = { new: 4, archive: 3, picked: 4, hiring: 8, funding: 5 }
+export const FILTER_COUNT: Record<string, number> = { new: 4, archive: 3, picked: 4, hiring: 8, funding: 5, map: 8 }

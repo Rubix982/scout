@@ -18,11 +18,14 @@ import type { PageState } from "@/lib/url-state"
 
 const link = "cursor-pointer text-left text-primary underline-offset-4 hover:underline"
 
-export function FundingTab({ data, state, update, onRoles }: {
+export function FundingTab({ data, state, update, onRoles, mapped, onMap }: {
   data: FundingData
   state: PageState
   update: (patch: Partial<PageState>) => void
   onRoles: (company: string) => void
+  /** whether the map has this organisation: it joins the two more strictly than this tab does */
+  mapped: (org: Org) => boolean
+  onMap: (company: string) => void
 }) {
   const { chosen } = state
   const fundersView = state.view === "funders"
@@ -112,7 +115,7 @@ export function FundingTab({ data, state, update, onRoles }: {
           <ShowMore limit={limit} total={orgs.length} showMore={showMore} />
         </>
       )}
-      <OrgPanel org={panel} data={data} onClose={() => setPanel(null)} onRoles={onRoles} />
+      <OrgPanel org={panel} data={data} onClose={() => setPanel(null)} onRoles={onRoles} onMap={panel && mapped(panel) ? onMap : undefined} />
     </main>
   )
 }

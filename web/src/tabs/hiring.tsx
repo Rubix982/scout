@@ -16,13 +16,14 @@ import { buildIndex, search } from "@/lib/search"
 import { parseSort, sortText } from "@/lib/sort"
 import type { PageState } from "@/lib/url-state"
 
-export function HiringTab({ data, backers, problem, state, update }: {
+export function HiringTab({ data, backers, problem, state, update, onMap }: {
   data: HiringData
   backers: Backers | null
   /** why there is no funding data, when there is none */
   problem: string
   state: PageState
   update: (patch: Partial<PageState>) => void
+  onMap: (company: string) => void
 }) {
   const { chosen, all } = state
   const companiesView = state.view === "companies"
@@ -84,6 +85,7 @@ export function HiringTab({ data, backers, problem, state, update }: {
       {!waiting && <ShowMore limit={limit} total={total} showMore={showMore} />}
       <CompanyPanel company={data.companies.find((c) => c.name === panel) ?? null} backers={backers} problem={problem}
         onClose={() => setPanel(null)}
+        action={(name) => <Button variant="outline" size="lg" onClick={() => onMap(name)}>Show on the map</Button>}
         onOnly={(name) => { setPanel(null); update({ q: "", chosen: { company: [name] } }) }} />
     </main>
   )

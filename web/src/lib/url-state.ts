@@ -13,7 +13,7 @@ export interface PageState {
   chosen: Selections
 }
 
-export const TABS = ["new", "archive", "picked", "hiring", "funding"]
+export const TABS = ["new", "archive", "picked", "hiring", "funding", "map"]
 export const BLANK: PageState = { tab: "new", q: "", view: "", sort: "", all: false, chosen: {} }
 
 export function parseState(query: string, facetKeys: readonly string[]): PageState {

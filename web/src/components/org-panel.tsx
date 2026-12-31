@@ -7,7 +7,7 @@ import { count, money, safeUrl } from "@/lib/format"
 import { DESCRIBED, type FundingData, type Org } from "@/lib/funding"
 
 /** One organisation: what it does, why it counts as on a topic, and every grant or listing. */
-export function OrgPanel({ org: o, data, onClose, onRoles }: { org: Org | null; data: FundingData; onClose: () => void; onRoles: (company: string) => void }) {
+export function OrgPanel({ org: o, data, onClose, onRoles, onMap }: { org: Org | null; data: FundingData; onClose: () => void; onRoles: (company: string) => void; onMap?: (company: string) => void }) {
   const topic = (key: string | null | undefined) => data.topics.find((t) => t.key === key)?.label ?? ""
   const site = safeUrl(o?.url)
   const byFocus = data.funders.filter((f) => o?.focus_from.includes(f.id))
@@ -45,7 +45,7 @@ export function OrgPanel({ org: o, data, onClose, onRoles }: { org: Org | null; 
                 <GrantList grants={o.grants} funders={data.funders} />
               </section>
             </div>
-            {o.hiring && <SheetFooter><Button size="lg" onClick={() => onRoles(o.hiring!.company)}>Show its {count(o.hiring.open, "open role")}</Button></SheetFooter>}
+            {o.hiring && <SheetFooter><Button size="lg" onClick={() => onRoles(o.hiring!.company)}>Show its {count(o.hiring.open, "open role")}</Button>{onMap && <Button variant="outline" size="lg" onClick={() => onMap(o.hiring!.company)}>Show on the map</Button>}</SheetFooter>}
           </>
         )}
       </SheetContent>

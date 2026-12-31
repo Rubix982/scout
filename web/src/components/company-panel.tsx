@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { GrantList } from "@/components/grant-list"
 import { Out } from "@/components/list-parts"
 import { Badge } from "@/components/ui/badge"
@@ -7,13 +8,15 @@ import { count, safeUrl } from "@/lib/format"
 import { companyStatus, type Backers, type Company } from "@/lib/hiring"
 
 /** One company: what it does, what it works on, who funds it, and a way to its roles. */
-export function CompanyPanel({ company, backers, problem, onClose, onOnly }: {
+export function CompanyPanel({ company, backers, problem, onClose, onOnly, action }: {
   company: Company | null
   backers: Backers | null
   /** why there is no funding data, when there is none */
   problem: string
   onClose: () => void
   onOnly: (name: string) => void
+  /** one more button, for a company whose funders or topics are known */
+  action?: (name: string) => ReactNode
 }) {
   const known = company && backers?.companies[company.name]
   const site = safeUrl(company?.link) ?? (known?.site ? `https://${known.site}/` : undefined)
@@ -55,6 +58,7 @@ export function CompanyPanel({ company, backers, problem, onClose, onOnly }: {
               {company.roles.length
                 ? <Button size="lg" onClick={() => onOnly(company.name)}>Show only its {count(company.roles.length, "open role")}</Button>
                 : <p className="text-muted-foreground">No open roles that Scout can see.</p>}
+              {known && company.roles.length > 0 && action?.(company.name)}
             </SheetFooter>
           </>
         )}
