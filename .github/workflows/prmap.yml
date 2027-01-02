@@ -19,4 +19,4 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: Rubix982/prmap@v0.2.0
+      - uses: Rubix982/prmap@v0.3.0
