@@ -36,6 +36,13 @@ snapshot:
 page: web
 	$(PY) -m src.public_page _site
 
+.PHONY: video
+# The video about Scout (docs/video/out/video.mp4), from the public page's data. WHAT=check or WHAT=storyboard is quicker.
+PATTERNBOOK ?= ../style
+WHAT ?= film
+video: page
+	docs/video/make.sh $(PATTERNBOOK) $(WHAT)
+
 .PHONY: backup
 # A compressed copy of the database, without private fields, in data/snapshot/.
 backup:

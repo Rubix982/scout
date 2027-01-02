@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-02 · Session 4
+
+- [E-022] A video that shows what Scout is for, built from the public page's data by `make video` — `docs/video/`
+
 ## 2027-01-01 · Session 3
 
 - [E-014] Hiring tab in shadcn/ui, beside the current page, at `/next/` — code in `web/`, built by `make web`

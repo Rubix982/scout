@@ -1359,3 +1359,30 @@ into ranges of `created_at`, and compare what was read with the total the index 
 false closings stay in the history, and run 12 shows those roles as reopened.
 
 **Closed:** 2027-01-01
+
+---
+
+### E-022 · A short video that shows what Scout is for
+
+**Status:** closed
+**Type:** implement
+**Priority:** high
+**Created:** 2027-01-02
+**Updated:** 2027-01-02
+
+**Description:**
+A silent video of under a minute and a half, 1080 x 1350, for a LinkedIn post introducing Scout to people
+outside interpretability. It follows one paper from Scout's note of 28 December 2026 to the
+published check, then one company (Goodfire) through its funder to five others that are hiring.
+An HTML page in `docs/video/`, filmed by patternbook's video kit, with its numbers read from the
+public copy's data, so that a new snapshot changes the film without retyping anything.
+
+**Acceptance:**
+- `make video PATTERNBOOK=../style` builds the data, runs the kit's checks and writes the film and its poster.
+- The kit's report has nothing left to fix, or what is left is explained here.
+- Nothing from `~/.scout` is in it beyond the one pick, which the published check already names.
+
+**Blockers:** none
+**Artifacts:** `docs/video/` (`index.html`, `data.py`, `screens.mjs`, `make.sh`), `make video`
+
+**Closed:** 2027-01-02
