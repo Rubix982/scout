@@ -37,8 +37,7 @@ def main(site: str) -> None:
         "asOf": hiring["run"]["at"][:10], "seen": SEEN, "sources": len(sources),
         "names": [SHORT.get(n, n) for n in sources if not n.startswith(people)],
         "roles": sum(open_now.values()), "companies": len(open_now), "funded": len(funded),
-        "company": {"name": COMPANY, "roles": open_now[COMPANY],
-                    "titles": [r["title"] for c in hiring["companies"] if c["name"] == COMPANY for r in c["roles"]]},
+        "company": {"name": COMPANY, "roles": open_now[COMPANY]},
         "funder": next(f["name"] for f in backers["funders"] if f["id"] == FUNDER),
         "others": [{"name": n, "roles": open_now[n]} for n in others],
     }

@@ -1371,7 +1371,7 @@ false closings stay in the history, and run 12 shows those roles as reopened.
 **Updated:** 2027-01-02
 
 **Description:**
-A silent video of about a minute, 1080 x 1350, for a LinkedIn post introducing Scout to people
+A silent video of under a minute and a half, 1080 x 1350, for a LinkedIn post introducing Scout to people
 outside interpretability. It follows one paper from Scout's note of 28 December 2026 to the
 published check, then one company (Goodfire) through its funder to five others that are hiring.
 An HTML page in `docs/video/`, filmed by patternbook's video kit, with its numbers read from the
@@ -1383,6 +1383,6 @@ public copy's data, so that a new snapshot changes the film without retyping any
 - Nothing from `~/.scout` is in it beyond the one pick, which the published check already names.
 
 **Blockers:** none
-**Artifacts:** `docs/video/` (`index.html`, `data.py`, `make.sh`), `make video`
+**Artifacts:** `docs/video/` (`index.html`, `data.py`, `screens.mjs`, `make.sh`), `make video`
 
 **Closed:** 2027-01-02

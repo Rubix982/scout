@@ -44,15 +44,7 @@ window.DATA = {
  "funded": 90,
  "company": {
   "name": "Goodfire",
-  "roles": 6,
-  "titles": [
-   "Research Fellow, AI Interpretability",
-   "Policy Lead",
-   "Expression of Interest, Senior Leadership",
-   "Machine Learning Engineer",
-   "Senior Founding Recruiter",
-   "Research Scientist"
-  ]
+  "roles": 6
  },
  "funder": "Menlo Ventures",
  "others": [
