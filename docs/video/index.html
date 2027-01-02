@@ -1,0 +1,218 @@
+<!doctype html>
+<!--
+  The video about Scout: one paper, from the day's note to a published check, then one company and the five others its
+  funder backs. Filmed by make.sh (patternbook's video kit). Every count comes from data.js, which data.py writes.
+  The slips become the squares of "sources read", four of those become the note, one of those the paper; the paper
+  becomes the first of the hiring squares, and six of those the companies on the map. Nothing is swapped for something else.
+  To preview, open it in a browser: space pauses, the arrow keys step a frame, ?t=12 opens at 12 s.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title></title>
+<style>
+  @font-face { font-family: Plex; src: url(fonts/plex-sans.woff2); font-weight: 100 700; }
+  @font-face { font-family: VT; src: url(fonts/vt323.woff2); }
+  :root { --ground: #dbe6dc; --ink: #10241a; --slip: #f6faf5; --line: #b4c7b8;
+          --desk: #0a1810; --on: #dcf5e3; --soft: #8abf9c; --cell: #1f4029; --green: #66e391; --pick: #f5b041; --funder: #6cc7f0; }
+  html, body { margin: 0; width: 1080px; height: 1350px; overflow: hidden; background: var(--ground); color: var(--ink); }
+  body { font-family: Plex, sans-serif; }
+  #stage { position: absolute; inset: 0; overflow: hidden; }
+  #title { position: absolute; left: 72px; width: 940px; font-size: 92px; line-height: 1.08; font-weight: 680; letter-spacing: -.02em; text-wrap: balance; }
+  #say { position: absolute; left: 72px; width: 940px; top: 76px; font-size: 58px; line-height: 1.2; font-weight: 560; letter-spacing: -.01em; text-wrap: pretty; }
+  .abs { position: absolute; box-sizing: border-box; }
+  #desk { background: var(--desk); border-radius: 22px; }
+  #mark { left: 108px; top: 352px; font: 76px/1 VT; color: var(--green); }
+  #day { right: 108px; top: 364px; font-size: 42px; color: var(--soft); }
+  .slip { background: var(--slip); border-radius: 10px; overflow: hidden; }
+  .slip span { color: var(--ink); position: absolute; left: 30px; top: 0; line-height: 92px; font-size: 42px; font-weight: 520; white-space: nowrap; }
+  .row { color: var(--on); overflow: hidden; }
+  .row .src { position: absolute; left: 36px; top: 24px; font-size: 46px; font-weight: 600; white-space: nowrap; }
+  .row .what { position: absolute; left: 36px; top: 84px; font-size: 40px; color: var(--soft); white-space: nowrap; }
+  #paper { color: var(--on); background: var(--cell); border-radius: 14px; overflow: hidden; backface-visibility: hidden; }
+  #paper .in { position: absolute; left: 44px; top: 40px; width: 776px; }
+  #paper .src { font-size: 44px; font-weight: 600; } #paper .big { font-size: 64px; line-height: 1.16; font-weight: 600; margin: 34px 0 32px; } #paper .out { font-size: 44px; color: var(--soft); }
+  #btn { left: 44px; bottom: 44px; width: 260px; height: 96px; border-radius: 12px; font-size: 46px; font-weight: 640; line-height: 90px; text-align: center; border: 3px solid var(--pick); }
+  #page { border-radius: 14px; overflow: hidden; backface-visibility: hidden; background: #0d0e12 url(check.png) 0 0 / 100% auto no-repeat; }
+  #total { left: 112px; top: 440px; font-size: 52px; font-weight: 600; color: var(--on); white-space: nowrap; }
+  #total b { font-size: 92px; font-weight: 660; letter-spacing: -.02em; }
+  .sq { background: var(--cell); }
+  .pill { border-radius: 14px; background: var(--cell); color: var(--on); overflow: hidden; }
+  .pill .n { position: absolute; left: 28px; top: 16px; font-size: 46px; font-weight: 620; white-space: nowrap; }
+  .pill .r { position: absolute; left: 28px; top: 70px; font-size: 40px; color: var(--soft); white-space: nowrap; }
+  .job { left: 108px; width: 864px; height: 84px; border-top: 2px solid var(--cell); font-size: 48px; line-height: 82px; letter-spacing: -.012em; color: var(--on); white-space: nowrap; }
+  #funder { background: #12384a; } #funder .r { color: var(--funder); }
+  #lines { position: absolute; left: 0; top: 0; pointer-events: none; } #lines path { fill: none; stroke: var(--funder); stroke-width: 7; stroke-linecap: round; } #lines circle { fill: var(--on); }
+  #key { left: 112px; top: 448px; color: var(--on); font-size: 48px; font-weight: 560; line-height: 64px; white-space: nowrap; }
+  #key i { display: inline-block; width: 34px; height: 34px; margin-right: 18px; vertical-align: -4px; background: var(--funder); } #key i.no { background: none; box-shadow: inset 0 0 0 4px var(--soft); }
+  #end { left: 112px; top: 540px; width: 860px; color: var(--on); }
+  #end .name { font: 300px/.8 VT; color: var(--green); margin: 0 0 70px -8px; } #end p { font-size: 62px; font-weight: 600; margin: 0 0 30px; white-space: nowrap; } #end .code { font-size: 48px; color: var(--soft); font-weight: 500; }
+</style>
+</head>
+<body>
+<div id="stage" style="perspective:2600px">
+  <div class="abs" id="desk"></div>
+  <div class="abs" id="mark">SCOUT</div><div class="abs" id="day"></div>
+  <svg id="lines" width="1080" height="1350"></svg>
+  <div id="squares"></div><div id="slips"></div>
+  <div class="abs" id="total"><b></b> open roles</div>
+  <div class="abs" id="key"><div><i></i><span id="yes"></span></div><div><i class="no"></i><span id="no"></span></div></div>
+  <div class="abs" id="paper"><div class="in"><div class="src">NSF-funded papers</div><div class="big">A new way to find the small part of an AI model that does one job</div><div class="out">Out since 21 December</div></div><div class="abs" id="btn"></div></div>
+  <div class="abs" id="page"></div>
+  <div class="abs pill" id="funder"><div class="n"></div><div class="r">funder</div></div>
+  <div class="abs" id="end"><div class="name">SCOUT</div><p>rubix982.github.io/scout</p><p class="code">github.com/Rubix982/scout</p></div>
+  <div id="title">I built Scout so I stop missing the AI research and companies I'd want to know about.</div>
+  <div id="say"></div>
+</div>
+<script src="timeline.js"></script>
+<script src="data.js"></script>
+<script>
+const { film, ramp, glide, between, place, captions, show, pen, penTime, beats, story, readFor, count, lerp, $ } = Timeline;
+const D = window.DATA, NF = new Intl.NumberFormat("en-GB"), unknown = D.companies - D.funded;
+const B = beats([
+  { id: "miss", role: "why", lead: 0, say: "I missed companies because I had never heard of them. New research is as easy to miss." },
+  { id: "read", moves: 4.6, say: `So I built Scout. Every day it reads ${D.sources} sources on how AI works, its safety and its ethics.` },
+  { id: "note", moves: 3.6, say: "On 28 December it found four new things." },
+  { id: "pick", moves: 4.6, say: "One was a paper from the week before. I picked it the next morning." },
+  { id: "check", moves: 4.2, say: "By 30 December I had re-run its test and written up what I found." },
+  { id: "hiring", moves: 4, say: `It follows hiring too: ${NF.format(D.roles)} open roles at ${D.companies} companies on 1 January.` },
+  { id: "one", moves: 2.5, say: `${D.company.name}, a lab whose research I follow, has ${D.company.roles} of them.` },
+  { id: "funder", moves: 4.6, say: `${D.funder} funds it, and five other companies that are hiring.` },
+  { id: "turn", role: "turn", moves: 3.4, say: "So one company I know leads me to five more I could have missed." },
+  { id: "limits", role: "limits", moves: 4, say: `For ${unknown} of the ${D.companies} companies, Scout doesn't know the funder yet.` },
+  { id: "where", min: 4.5, say: "Have a look around. The code is public too." },
+]);
+const w = B.when, TITLE = $("#title").textContent, OPEN = readFor(TITLE);
+document.title = TITLE;
+window.__story = story(B, OPEN);
+window.__poster = 2;   // the title, with the sources under it
+
+// Where things rest.
+const DESK = { x: 60, y: 320, w: 960, h: 880 }, LOW = { ...DESK, y: 1400 };
+const cellAt = (k) => ({ x: 112 + (k % 8) * 108, y: 500 + Math.floor(k / 8) * 128, w: 100, h: 112 });
+const rowAt = (k) => ({ x: 108, y: 450 + k * 178, w: 864, h: 158 });
+const PAPER = { x: 108, y: 450, w: 864, h: 690 };
+const COLS = 25, STEP = 34.4, sqAt = (k) => ({ x: 112 + (k % COLS) * STEP, y: 592 + Math.floor(k / COLS) * STEP, w: 28, h: 28 });
+const ONE = { x: 108, y: 450, w: 380, h: 132 }, FUND = { x: 108, y: 740, w: 380, h: 132 }, other = (k) => ({ x: 622, y: 450 + k * 142, w: 350, h: 132 });
+const make = (parent, cls, html = "") => { const e = document.createElement("div"); e.className = "abs " + cls; e.innerHTML = html; $(parent).append(e); return e; };
+
+// The slips: in rows that slide past, one square each once Scout has read them. Four of them are the note.
+const NOTE = [["NSF-funded papers", "New paper"], ["DARPA-funded papers", "New paper"], ["Google DeepMind", "New post"], ["Open Philanthropy papers", "New paper"]];
+const names = [...D.names, ...Array(D.sources - D.names.length).fill("")], LINES = 6, seed = Timeline.seeded(4);
+// They run off the frame on purpose, so the audit leaves the sliding names out; the note's rows are still read.
+const slips = names.map((n) => ({ n, k: 0, note: NOTE.findIndex(([s]) => s === n), e: make("#slips", "slip row", `<span data-audit-skip></span><div class="src"></div><div class="what"></div>`) }));
+slips.map((s) => [seed(), s]).sort((a, b) => a[0] - b[0]).forEach(([, s], k) => { s.k = k; });   // mixed, so the kinds aren't in blocks
+// The hiring squares: the first grows out of the paper; six of them are the companies on the map.
+const order = Array.from({ length: D.companies }, (_, k) => k), mixed = order.map((k) => [seed(), k]).sort((a, b) => a[0] - b[0]).map(([, k]) => k);
+const known = new Set(mixed.slice(0, D.funded)), cast = [D.company, ...D.others], castAt = mixed.slice(0, cast.length);
+const squares = order.map((k) => ({ k, e: make("#squares", "sq"), to: null }));
+const pills = cast.map((c, i) => { squares[castAt[i]].to = i; const e = make("#squares", "pill", `<div class="n">${c.name}</div><div class="r">${c.roles} open roles</div>`); return e; });
+$("#funder .n").textContent = D.funder;
+$("#yes").textContent = `${D.funded} with a known funder`; $("#no").textContent = `${unknown} without one`;
+const jobs = D.company.titles.map((j) => { const e = make("#squares", "job"); e.textContent = j; return e; });
+const NS = "http://www.w3.org/2000/svg", draw1 = (d) => { const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); $("#lines").append(p); return p; };
+const down = draw1(`M298 ${ONE.y + ONE.h} V${FUND.y}`), fan = D.others.map((_, k) => { const y = other(k).y + 66, x = FUND.x + FUND.w; return draw1(`M${x} ${FUND.y + 66} C ${x + 70} ${FUND.y + 66}, ${622 - 80} ${y}, 622 ${y}`); });
+const dots = D.others.map(() => { const c = document.createElementNS(NS, "circle"); c.setAttribute("r", 13); $("#lines").append(c); return c; });
+const PEN = 420;
+
+function setup() {
+  // each row's slips side by side, as wide as their names
+  const x = Array(LINES).fill(0);
+  for (const s of [...slips].sort((a, b) => a.k - b.k)) {
+    const line = s.k % LINES, span = $("span", s.e); span.textContent = s.n;
+    s.w = s.n ? span.getBoundingClientRect().width + 60 : 0; s.line = line; s.x = x[line]; x[line] += s.w ? s.w + 22 : 0;
+    if (s.note >= 0) { $(".src", s.e).textContent = NOTE[s.note][0]; $(".what", s.e).textContent = NOTE[s.note][1]; }
+  }
+  for (const s of slips) s.span = x[s.line];
+  // a caption that runs down behind the desk stops the film, and says which
+  for (const [, text] of B.says) {
+    $("#say").textContent = text;
+    const over = $("#say").getBoundingClientRect().bottom - (DESK.y - 12);
+    if (over > 0) throw new Error(`caption ${Math.ceil(over)} px too tall, shorten it: ${text}`);
+  }
+}
+
+film({
+  secs: OPEN + B.end,
+  setup: async () => { await document.fonts.load("500 42px Plex"); await document.fonts.load("76px VT"); setup(); },
+  draw: (time) => {
+    const t = Math.max(0, time - OPEN), up = glide(time, OPEN - 0.9, OPEN + 0.5), R = w("read"), N = w("note"), P = w("pick"), C = w("check"), H = w("hiring"), O = w("one"), F = w("funder"), T = w("turn"), L = w("limits"), E = w("where");
+    $("#title").style.top = 84 - 640 * up + "px"; show($("#title"), 1 - ramp(time, OPEN - 0.3, OPEN + 0.2));
+    captions($("#say"), B.says, t); if (time < OPEN + 0.6) show($("#say"), ramp(time, OPEN + 0.15, OPEN + 0.5));
+
+    // Scout's desk comes up under the slips and stays to the end.
+    place($("#desk"), between(LOW, DESK, glide(t, R, R + 1)));
+    show($("#mark"), ramp(t, R + 0.9, R + 1.2) * (1 - ramp(t, E, E + 0.3)));
+    const day = t < N ? `${D.sources} sources` : t < P ? "28 December" : t < C ? "29 December" : t < H ? "30 December" : "1 January", turnAt = [N, P, C, H].map((a) => Math.abs(t - a)).sort((a, b) => a - b)[0];
+    $("#day").textContent = day; show($("#day"), ramp(t, R + 1.2, R + 1.5) * ramp(turnAt, 0, 0.25) * (1 - ramp(t, E, E + 0.3)));
+
+    // The slips slide past; each goes to its square; four open into the note, and the first of those into the paper.
+    for (const s of slips) {
+      const drift = (time * 26) * (s.line % 2 ? 1 : -1) + (s.line % 2 ? -s.span + 1000 : 40);
+      const past = { x: s.x + drift, y: lerp(650, 400, up) + s.line * 118, w: s.w, h: 92 };
+      const a = R + 0.5 + 1.9 * (s.k / slips.length), go = glide(t, a, a + 0.9), cell = cellAt(s.k), lit = ramp(t, a + 0.9, a + 1.15);
+      const e = s.e, open = s.note >= 0 ? glide(t, N + 0.5 + s.note * 0.22, N + 1.5 + s.note * 0.22) : 0;
+      let r = between(s.w ? past : { ...cell, x: cell.x + 50, w: 0 }, cell, go); if (open) r = between(cell, rowAt(s.note), open);
+      if (s.note === 0 && t > P) r = between(rowAt(0), PAPER, glide(t, P, P + 1));
+      place(e, r);
+      const mark = s.note >= 0 ? ramp(t, N - 0.1, N + 0.3) : 0;
+      e.style.background = mark ? `color-mix(in srgb, #2f7a4c ${100 * mark * (1 - open)}%, #1f4029)` : `color-mix(in srgb, #1f4029 ${100 * go}%, #f6faf5)`;
+      show($("span", e), 1 - ramp(go, 0.05, 0.4));
+      for (const c of [".src", ".what"]) show($(c, e), ramp(open, 0.55, 0.9) * (s.note === 0 ? 1 - ramp(t, P, P + 0.25) : 1));
+      show(e, s.note < 0 ? 1 - ramp(t, N + 0.3, N + 0.8) : s.note === 0 ? 1 - ramp(t, P + 1, P + 1.1) : 1 - ramp(t, P + 0.05, P + 0.45));
+      e.style.transform = lit && !open && t < N ? `scale(${1 - 0.1 * Math.sin(Math.PI * lit)})` : "none";
+    }
+
+    // The paper is picked, and turns over into the page that came of it, which closes into the first hiring square.
+    const turn = glide(t, C, C + 1.3), close = glide(t, H, H + 0.9), picked = t >= P + 3.2;
+    const paper = $("#paper"), page = $("#page");
+    place(paper, PAPER); place(page, between(PAPER, sqAt(0), close));
+    paper.style.transform = `rotateY(${180 * turn}deg)`; page.style.transform = `rotateY(${180 * turn - 180}deg)`;
+    show(paper, turn < 0.5 ? ramp(t, P + 0.75, P + 1.1) : 0); show(page, turn >= 0.5 ? 1 - ramp(t, H + 0.8, H + 1) : 0);
+    page.style.backgroundPositionY = -90 * glide(t, C + 1.7, C + 3.6) + "px";
+    $("#btn").textContent = picked ? "Picked" : "Pick"; $("#btn").style.background = picked ? "var(--pick)" : "transparent"; $("#btn").style.color = picked ? "#06100a" : "var(--pick)";
+    $("#btn").style.transform = `scale(${1 - 0.08 * Math.sin(Math.PI * ramp(t, P + 3.1, P + 3.45))})`;
+
+    // One square for each company that is hiring.
+    count($("#total b"), 0, D.roles, glide(t, H + 0.9, H + 3)); $("#total b").textContent = NF.format(+$("#total b").textContent);
+    show($("#total"), ramp(t, H + 0.8, H + 1.1) * (1 - ramp(t, O, O + 0.35)));
+    const back = glide(t, L, L + 1), gone = ramp(t, O + 0.1, O + 0.9) * (1 - ramp(t, L + 0.3, L + 1)), last = ramp(t, E, E + 0.5);
+    for (const s of squares) {
+      const far = Math.hypot(s.k % COLS, Math.floor(s.k / COLS)) / 30, a = H + 0.7 + 1.7 * far, r = sqAt(s.k), u = glide(t, a, a + 0.5);
+      place(s.e, { x: r.x + 14 * (1 - u), y: r.y + 14 * (1 - u), w: 28 * u, h: 28 * u });
+      const tell = L + 1.2 + 1.8 * (s.k / D.companies), told = ramp(t, tell, tell + 0.25);
+      s.e.style.background = told && known.has(s.k) ? `color-mix(in srgb, #6cc7f0 ${100 * told}%, #2f7a4c)` : told ? `color-mix(in srgb, transparent ${100 * told}%, #2f7a4c)` : "#2f7a4c";
+      s.e.style.boxShadow = told && !known.has(s.k) ? `inset 0 0 0 3px rgba(138,191,156,${told})` : "none";
+      show(s.e, u ? (1 - gone) * (1 - last) * (s.to !== null && t > O && back < 1 ? 0 : 1) : 0);
+    }
+    pills.forEach((e, i) => {
+      const a = i ? F + 2 + (i - 1) * 0.3 : O + 0.2, home = i ? other(i - 1) : ONE, go = glide(t, a, a + 1) * (1 - back);
+      place(e, between(sqAt(castAt[i]), home, go));
+      const lit = i ? ramp(t, T + 1.2 + i * 0.22, T + 1.5 + i * 0.22) : ramp(t, T + 0.1, T + 0.4);
+      e.style.background = `color-mix(in srgb, #1f4029 ${100 * (go ? go : 0)}%, #2f7a4c)`; e.style.boxShadow = `inset 0 0 0 5px rgba(102,227,145,${lit * (1 - back)})`;
+      e.style.borderRadius = 14 * go + "px";
+      for (const c of [".n", ".r"]) show($(c, e), ramp(go, 0.75, 0.97));
+      show(e, t > O && back < 1 ? (i && t < a ? 1 - gone : 1) : 0);
+    });
+
+    jobs.forEach((e, k) => { const u = glide(t, O + 0.9 + k * 0.14, O + 1.6 + k * 0.14); e.style.top = 626 + k * 90 + 40 * (1 - u) + "px"; show(e, u * (1 - ramp(t, F, F + 0.4))); });
+
+    // The funder, its lines, and the way from one company to the five.
+    const gf = glide(t, F + 0.9, F + 1.6), off = 1 - ramp(t, L, L + 0.35);
+    pen(down, t, F + 0.4, PEN); place($("#funder"), between({ x: 290, y: FUND.y, w: 16, h: 8 }, FUND, gf));
+    for (const c of ["#funder .n", "#funder .r"]) show($(c), ramp(gf, 0.75, 0.97));
+    show($("#funder"), (gf > 0 ? 1 : 0) * off); $("#lines").style.opacity = off;
+    fan.forEach((p, k) => {
+      pen(p, t, F + 1.6 + k * 0.3, PEN);
+      const u = glide(t, T + 0.3, T + 1.5 + k * 0.22), c = dots[k], len = down.__len + 132 + p.__len, at = u * len;
+      const q = at < down.__len ? down.getPointAtLength(at) : at < down.__len + 132 ? { x: lerp(298, 488, (at - down.__len) / 132), y: FUND.y } : p.getPointAtLength(at - down.__len - 132);
+      c.setAttribute("cx", q.x); c.setAttribute("cy", q.y); c.style.visibility = u > 0 && u < 1 && !(at > down.__len && at < down.__len + 132) ? "visible" : "hidden";
+    });
+
+    show($("#key"), ramp(t, L + 1, L + 1.3) * (1 - last));
+    show($("#end"), ramp(t, E + 0.35, E + 0.8)); $("#end").style.top = lerp(600, 540, glide(t, E + 0.2, E + 1.1)) + "px";
+  },
+});
+</script>
+</body>
+</html>
