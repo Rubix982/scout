@@ -1,0 +1,22 @@
+# prmap comments on each pull request: what it breaks outside itself, and a map of who calls the changed code.
+# https://github.com/Rubix982/prmap/blob/main/docs/github-action.md
+name: prmap
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: prmap-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: Rubix982/prmap@v0.2.0
